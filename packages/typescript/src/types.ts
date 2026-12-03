@@ -150,11 +150,12 @@ export type Event = EventKind & { t_us: number; seq: number };
  */
 export interface MouseCondition { task: MouseTask; from: number; to: number }
 /**
- * PT-BR: Origem de uma sequência de referência ou ajustada de mouse.
- * EN: Provenance of a baseline or fitted mouse timeline.
+ * PT-BR: Origem de uma sequência de referência ou de um perfil ajustado.
+ * EN: Provenance of a baseline or fitted profile timeline.
  */
 export type Generator =
   | { kind: "baseline"; version: number }
+  | { kind: "timing_profile"; version: number; device: InputDevice; trained_unix_ms: number }
   | {
       kind: "mouse_model"; version: number; trained_unix_ms: number;
       fitted_layout_key: string; condition: MouseCondition;
@@ -365,4 +366,34 @@ export interface MouseValidation {
   layout_key: string;
   rounds: ValidationRound[];
   bundle: PlanBundle;
+}
+
+
+/**
+ * PT-BR: Dispositivo representado pelo perfil pessoal.
+ * EN: Device represented by a personal profile.
+ */
+export type InputDevice = "mouse" | "keyboard" | "touch";
+
+/**
+ * PT-BR: Operação de perfil para treinar, importar, exportar, consultar ou planejar.
+ * EN: Profile operation for training, import, export, inspection, or planning.
+ */
+export type ProfileRequest = { device: InputDevice; data_dir?: string } & (
+  | { action: "train"; collection_id: string; base?: ModelSource }
+  | { action: "import"; collection_id: string; path: string }
+  | { action: "export"; model: ModelSource; path: string }
+  | { action: "inspect"; model: ModelSource }
+  | { action: "plan"; model: ModelSource; recipe: Recipe }
+);
+
+/**
+ * PT-BR: Metadados e quantidade de rodadas do perfil ajustado.
+ * EN: Fitted profile metadata and round count.
+ */
+export interface ProfileInfo {
+  device: InputDevice;
+  collection_id: string;
+  trained_unix_ms: number;
+  samples: number;
 }

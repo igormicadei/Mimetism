@@ -1,4 +1,5 @@
 use super::{Correction, Planner, limit_duration};
+use crate::profiles::InputDevice;
 use crate::timeline::Key;
 use anyhow::{Result, ensure};
 use rand::{RngExt, seq::IndexedRandom};
@@ -87,7 +88,7 @@ enum Mistake {
     Word(Vec<char>),
 }
 
-impl Planner {
+impl Planner<'_> {
     pub(super) fn type_text(
         &mut self,
         text: &str,
@@ -116,7 +117,12 @@ impl Planner {
             limit_duration(correction.pause_ms, 10_000)?;
         }
 
-        self.delay(145, 310);
+        self.profile_delay(
+            InputDevice::Keyboard,
+            |p| p.reaction,
+            (145, 310),
+            (15, 5_000),
+        );
         if mistakes == Some(true) && correction.is_none() {
             self.type_with_mistakes(text, options);
             return Ok(());
@@ -258,9 +264,9 @@ impl Planner {
         let keys = units.map(|unit| Key::Unicode { unit });
         self.tap_keys(&keys[..count], None);
         if ch.is_whitespace() || matches!(ch, '.' | ',' | '!' | '?') {
-            self.delay(75, 185);
+            self.profile_delay(InputDevice::Keyboard, |p| p.word_gap, (75, 185), (5, 2_500));
         } else {
-            self.delay(26, 90);
+            self.profile_delay(InputDevice::Keyboard, |p| p.gap, (26, 90), (5, 1_200));
         }
     }
 
@@ -277,7 +283,7 @@ impl Planner {
         self.key(intended, false);
         self.delay(8, 20);
         self.key(wrong, false);
-        self.delay(26, 90);
+        self.profile_delay(InputDevice::Keyboard, |p| p.gap, (26, 90), (5, 1_200));
     }
 }
 

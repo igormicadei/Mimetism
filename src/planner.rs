@@ -1,5 +1,6 @@
 use crate::{
     model::{Layout, MouseButton, Point, Rect},
+    profiles::{InputDevice, Timing, TimingProfile},
     timeline::{
         Contact, EventKind, Generator, Key, MAX_DURATION_US, MAX_EVENTS, Timeline, TouchPhase,
         validate_layout,
@@ -158,6 +159,15 @@ pub struct Correction {
 }
 
 pub fn plan(recipe: &Recipe) -> Result<Timeline> {
+    plan_with_timing(recipe, None)
+}
+
+pub fn plan_profiled(recipe: &Recipe, profile: &TimingProfile) -> Result<Timeline> {
+    profile.validate()?;
+    plan_with_timing(recipe, Some(profile))
+}
+
+fn plan_with_timing(recipe: &Recipe, timing: Option<&TimingProfile>) -> Result<Timeline> {
     ensure!(
         (1..=256).contains(&recipe.actions.len()),
         "Supply 1 to 256 actions"
@@ -165,14 +175,19 @@ pub fn plan(recipe: &Recipe) -> Result<Timeline> {
     if let Some(layout) = &recipe.layout {
         validate_layout(layout)?;
     }
+    let generator = timing.map_or(
+        Generator::Baseline {
+            version: GENERATOR_VERSION,
+        },
+        |profile| Generator::TimingProfile {
+            version: profile.profile_version,
+            device: profile.device,
+            trained_unix_ms: profile.trained_unix_ms,
+        },
+    );
     let mut planner = Planner {
-        timeline: Timeline::new(
-            Generator::Baseline {
-                version: GENERATOR_VERSION,
-            },
-            recipe.seed,
-            recipe.layout.clone(),
-        ),
+        timeline: Timeline::new(generator, recipe.seed, recipe.layout.clone()),
+        timing,
         rng: SmallRng::seed_from_u64(recipe.seed),
         at_us: 0,
         cursor: recipe.mouse_start,
@@ -191,7 +206,8 @@ pub fn plan(recipe: &Recipe) -> Result<Timeline> {
     Ok(planner.timeline)
 }
 
-struct Planner {
+struct Planner<'a> {
+    timing: Option<&'a TimingProfile>,
     timeline: Timeline,
     rng: SmallRng,
     at_us: u64,
@@ -199,7 +215,7 @@ struct Planner {
     placed_cursor: bool,
 }
 
-impl Planner {
+impl Planner<'_> {
     fn action(&mut self, action: &Action) -> Result<()> {
         match action {
             Action::Wait { ms } => self.wait(*ms),
@@ -275,7 +291,12 @@ impl Planner {
                 }
             }
             Action::KeyTap { key, hold_ms } => {
-                self.delay(105, 220);
+                self.profile_delay(
+                    InputDevice::Keyboard,
+                    |p| p.reaction,
+                    (105, 220),
+                    (15, 5_000),
+                );
                 self.tap_keys(&[*key], limit_duration(*hold_ms, 10_000)?);
             }
             Action::KeyPress { key, down } => self.key(*key, *down),
@@ -288,7 +309,12 @@ impl Planner {
                     keys.iter().all(|key| matches!(key, Key::Scan { .. })),
                     "A chord requires physical scan codes"
                 );
-                self.delay(130, 270);
+                self.profile_delay(
+                    InputDevice::Keyboard,
+                    |p| p.reaction,
+                    (130, 270),
+                    (15, 5_000),
+                );
                 self.tap_keys(keys, limit_duration(*hold_ms, 10_000)?);
             }
             Action::TypeText {
@@ -319,12 +345,15 @@ impl Planner {
                     *count == 1 || hold.is_none_or(|ms| ms <= 150),
                     "Hold exceeds double-tap timing"
                 );
-                self.delay(115, 300);
+                self.profile_delay(InputDevice::Touch, |p| p.reaction, (115, 300), (15, 5_000));
                 for index in 0..*count {
                     if index != 0 {
-                        self.delay(90, 140);
+                        self.profile_delay(InputDevice::Touch, |p| p.gap, (90, 140), (25, 300));
                     }
-                    let ms = hold.unwrap_or_else(|| self.rng.random_range(65..=115));
+                    let max = if *count == 2 { 150 } else { 1_000 };
+                    let ms = hold.unwrap_or_else(|| {
+                        self.profile_ms(InputDevice::Touch, |p| p.hold, (65, 115), (15, max))
+                    });
                     self.gesture(ms, |_| [*point]);
                 }
             }
@@ -335,7 +364,7 @@ impl Planner {
                 flick,
             } => {
                 limit_duration(Some(*duration_ms), 10_000)?;
-                self.delay(115, 270);
+                self.profile_delay(InputDevice::Touch, |p| p.reaction, (115, 270), (15, 5_000));
                 self.gesture(*duration_ms, |t| {
                     [interpolate(*from, *to, if *flick { t } else { smooth(t) })]
                 });
@@ -355,7 +384,7 @@ impl Planner {
                         && (-360.0..=360.0).contains(degrees),
                     "Invalid two-finger span, scale, or rotation"
                 );
-                self.delay(130, 310);
+                self.profile_delay(InputDevice::Touch, |p| p.reaction, (130, 310), (15, 5_000));
                 self.gesture(*duration_ms, |t| {
                     let t = smooth(t);
                     let radius = f64::from(*span_px) * 0.5 * (1.0 + (*scale - 1.0) * t);
@@ -383,6 +412,30 @@ impl Planner {
         self.wait(ms);
     }
 
+    fn profile_ms(
+        &mut self,
+        device: InputDevice,
+        metric: fn(&TimingProfile) -> Timing,
+        fallback: (u32, u32),
+        bounds: (u32, u32),
+    ) -> u32 {
+        match self.timing.filter(|p| p.device == device) {
+            Some(profile) => metric(profile).sample(&mut self.rng, fallback, bounds),
+            None => self.rng.random_range(fallback.0..=fallback.1),
+        }
+    }
+
+    fn profile_delay(
+        &mut self,
+        device: InputDevice,
+        metric: fn(&TimingProfile) -> Timing,
+        fallback: (u32, u32),
+        bounds: (u32, u32),
+    ) {
+        let ms = self.profile_ms(device, metric, fallback, bounds);
+        self.wait(ms);
+    }
+
     fn interval(&mut self, duration: Option<u32>, min: u32, max: u32) {
         match duration {
             Some(ms) => self.wait(ms),
@@ -402,7 +455,11 @@ impl Planner {
         for key in keys {
             self.key(*key, true);
         }
-        self.interval(hold, 60, 108);
+        if let Some(ms) = hold {
+            self.wait(ms);
+        } else {
+            self.profile_delay(InputDevice::Keyboard, |p| p.hold, (60, 108), (5, 600));
+        }
         for key in keys.iter().rev() {
             self.key(*key, false);
         }
@@ -520,7 +577,11 @@ impl Planner {
         };
         let start = self.at_us;
         self.emit(frame(path(0.0), TouchPhase::Down));
-        let steps = duration_ms.div_ceil(16).max(2);
+        let frame_ms = self
+            .timing
+            .filter(|p| p.device == InputDevice::Touch)
+            .map_or(16, |p| p.frame.sample(&mut self.rng, (16, 16), (4, 100)));
+        let steps = duration_ms.div_ceil(frame_ms).max(2);
         // Windows expects the up frame at the last updated position.
         for index in 1..steps {
             self.at_us =

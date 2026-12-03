@@ -4,21 +4,56 @@
       "id": "collector-tests",
       "name": "Windows collection and recovery tests",
       "executable": "cargo",
-      "args": ["test", "--locked"],
+      "args": [
+        "test",
+        "--locked"
+      ],
       "timeoutMs": 120000
     },
     {
       "id": "mcp-tools-and-bundle",
       "name": "Mimetism MCP tools and Windows bundle",
       "executable": "python",
-      "args": ["tests/test_mcp.py"],
+      "args": [
+        "tests/test_mcp.py"
+      ],
       "timeoutMs": 180000
     },
     {
       "id": "published-docs",
       "name": "Published Pages and README links",
       "executable": "python",
-      "args": ["scripts/check_docs.py", "--deployed"],
+      "args": [
+        "scripts/check_docs.py",
+        "--deployed"
+      ],
+      "timeoutMs": 120000
+    },
+    {
+      "id": "portable-profiles",
+      "name": "Personal profile fitting, import, export, and planning",
+      "executable": "python",
+      "args": [
+        "tests/test_profiles.py"
+      ],
+      "timeoutMs": 120000
+    },
+    {
+      "id": "profile-dashboard",
+      "name": "Windows profile controls, transfer, and compact layout",
+      "executable": "python",
+      "args": [
+        "tests/test_profile_app.py"
+      ],
+      "timeoutMs": 120000
+    },
+    {
+      "id": "windows-release",
+      "name": "Published Windows archive checksum and profile smoke test",
+      "executable": "python",
+      "args": [
+        "tests/test_windows_release.py"
+      ],
       "timeoutMs": 120000
     }
   ]

@@ -27,6 +27,8 @@ from .types import (
     PlanSummary,
     PlaybackReport,
     Point,
+    ProfileInfo,
+    ProfileRequest,
     Recipe,
     Timeline,
 )
@@ -206,6 +208,13 @@ class Mimetism:
             path=os.fspath(path),
             data_dir=self.data_dir,
         )
+
+    def profile(self, request: ProfileRequest) -> ProfileInfo | Timeline:
+        """PT-BR: Treine, importe, exporte, consulte ou use um perfil pessoal de entrada.
+
+        EN: Train, import, export, inspect, or use a personal input profile.
+        """
+        return self._request("profile", request=request, data_dir=self.data_dir)
 
     def train_mouse(self, collection_id: str) -> ModelInfo:
         """PT-BR: Ajuste um perfil de mouse a partir da coleção, salve-o e retorne os metadados.

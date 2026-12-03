@@ -3,7 +3,7 @@
 Install the Windows x64 wheel with Python 3.11 or later.
 
 ```powershell
-python -m pip install C:\path\to\mimetism-0.2.0-py3-none-win_amd64.whl
+python -m pip install C:\path\to\mimetism-0.3.0-py3-none-win_amd64.whl
 ```
 
 ```python

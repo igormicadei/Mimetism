@@ -1,10 +1,12 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
-use mimetism::{model, planner, scheduler, timeline};
+use mimetism::{model, planner, profiles, scheduler, timeline};
 
 mod commands;
 #[cfg(all(windows, feature = "mcp"))]
 mod mcp;
+#[cfg(windows)]
+mod profile_store;
 #[cfg(windows)]
 mod sdk;
 mod storage;

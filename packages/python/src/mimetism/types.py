@@ -5,6 +5,7 @@ EN: Public recipe, layout, event, collection, and model contracts shared with th
 
 from typing import Literal, NotRequired, TypedDict
 
+InputDevice = Literal["mouse", "keyboard", "touch"]
 MouseButton = Literal["left", "right", "middle"]
 MouseTask = Literal[
     "point", "read", "double", "hold", "drag", "scroll_vertical", "scroll_horizontal"
@@ -356,11 +357,12 @@ MouseCondition = TypedDict(
 
 
 class Generator(TypedDict):
-    """PT-BR: Origem de uma sequência de referência ou ajustada de mouse.
+    """PT-BR: Origem de uma sequência de referência ou de um perfil ajustado.
 
-    EN: Provenance of a baseline or fitted mouse timeline.
+    EN: Provenance of a baseline or fitted profile timeline.
     """
-    kind: Literal["baseline", "mouse_model"]
+    kind: Literal["baseline", "mouse_model", "timing_profile"]
+    device: NotRequired[InputDevice]
     version: int
     trained_unix_ms: NotRequired[int]
     fitted_layout_key: NotRequired[str]
@@ -612,3 +614,75 @@ class MouseValidation(TypedDict):
     layout_key: str
     rounds: list[ValidationRound]
     bundle: PlanBundle
+
+
+class _ProfileOptions(TypedDict):
+    """PT-BR: Dispositivo do perfil e diretório opcional de coleções.
+
+    EN: Profile device and optional collection directory.
+    """
+    device: InputDevice
+    data_dir: NotRequired[str]
+
+
+class TrainProfile(_ProfileOptions):
+    """PT-BR: Treine com uma coleção e um perfil base opcional.
+
+    EN: Fit a collection from scratch or refine an optional base profile.
+    """
+    action: Literal["train"]
+    collection_id: str
+    base: NotRequired[ModelSource]
+
+
+class ImportProfile(_ProfileOptions):
+    """PT-BR: Instale um perfil salvo em uma coleção.
+
+    EN: Install a saved profile into a collection.
+    """
+    action: Literal["import"]
+    collection_id: str
+    path: str
+
+
+class ExportProfile(_ProfileOptions):
+    """PT-BR: Grave o perfil escolhido em um arquivo portátil.
+
+    EN: Write the selected profile to a portable file.
+    """
+    action: Literal["export"]
+    model: ModelSource
+    path: str
+
+
+class InspectProfile(_ProfileOptions):
+    """PT-BR: Consulte os metadados do perfil escolhido.
+
+    EN: Inspect the selected profile's metadata.
+    """
+    action: Literal["inspect"]
+    model: ModelSource
+
+
+class PlanProfile(_ProfileOptions):
+    """PT-BR: Planeje com um perfil de teclado ou toque.
+
+    EN: Plan with a fitted keyboard or touch profile.
+    """
+    action: Literal["plan"]
+    model: ModelSource
+    recipe: Recipe
+
+
+ProfileRequest = TrainProfile | ImportProfile | ExportProfile | InspectProfile | PlanProfile
+
+
+class ProfileInfo(TypedDict):
+    """PT-BR: Dispositivo, origem, tempo de ajuste e quantidade de rodadas do perfil.
+
+    EN: Profile device, collection, fit timestamp, and fitted round count.
+    """
+    device: InputDevice
+    collection_id: str
+    trained_unix_ms: int
+    samples: int

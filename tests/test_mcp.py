@@ -109,7 +109,7 @@ def test_catalog(client):
     tools = {tool["name"]: tool for tool in response["tools"]}
     expected = {
         "layout", "cursor_position", "example_recipe", "plan", "inspect",
-        "dry_run", "play", "load_plan", "save_plan", "launch_app",
+        "dry_run", "play", "load_plan", "save_plan", "launch_app", "profile",
         "list_collections", "create_collection", "collection", "export_collection",
         "train_mouse", "mouse_model", "plan_mouse", "validate_mouse",
         "saved_inference_plans",
@@ -150,6 +150,7 @@ def test_models(client, root, executable):
     fitted = client.call("train_mouse", collection_id=collection_id)
     assert fitted["audit"]["fit_samples"] == 6
     model = {"kind": "collection", "collection_id": collection_id}
+    assert client.call("profile", request={"action": "inspect", "device": "mouse", "model": model})["samples"] == 6
     assert client.call("mouse_model", model=model, layout=LAYOUT)["conditions"] == [CONDITION]
     timeline = client.call("plan_mouse", model=model, target={
         "layout": LAYOUT, "task": "point", "start": START, "target": TARGET, "seed": SEED,

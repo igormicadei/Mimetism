@@ -24,6 +24,7 @@ assert.equal((await client.savedInferencePlans(collection_id, { layout })).plans
 assert.equal((await client.trainMouse(collection_id)).audit.fit_samples, 6);
 
 const model = { kind: "collection", collection_id };
+assert.equal((await client.profile({ action: "inspect", device: "mouse", model })).samples, 6);
 const fitted = await client.planMouse(model, { ...target, seed });
 assert.equal(fitted.seed, seed);
 assert.equal(fitted.generator.kind, "mouse_model");

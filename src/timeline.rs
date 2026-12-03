@@ -1,4 +1,7 @@
-use crate::model::{Condition, Layout, MouseButton, Point, Rect};
+use crate::{
+    model::{Condition, Layout, MouseButton, Point, Rect},
+    profiles::InputDevice,
+};
 use anyhow::{Context, Result, ensure};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
@@ -74,6 +77,11 @@ pub struct Timeline {
 pub enum Generator {
     Baseline {
         version: u32,
+    },
+    TimingProfile {
+        version: u32,
+        device: InputDevice,
+        trained_unix_ms: u64,
     },
     MouseModel {
         version: u32,

@@ -3,6 +3,7 @@ use crate::{
     model::{Condition, Layout, MouseButton, Options, Point, Rect, Status, Task},
     planner::{self, Recipe},
     platform::{player, replay},
+    profile_store::ProfileRequest,
     scheduler,
     storage::{self, Collection},
     timeline::{self, PlanFile, Timeline},
@@ -36,6 +37,10 @@ struct Request {
 enum Action {
     #[cfg(feature = "mcp")]
     LaunchApp {
+        data_dir: Option<PathBuf>,
+    },
+    Profile {
+        request: ProfileRequest,
         data_dir: Option<PathBuf>,
     },
     Layout,
@@ -138,7 +143,7 @@ impl PlanSource {
 #[cfg_attr(feature = "mcp", derive(schemars::JsonSchema))]
 #[derive(Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
-enum ModelSource {
+pub(crate) enum ModelSource {
     Collection { collection_id: String },
     File { path: PathBuf },
 }
@@ -255,6 +260,15 @@ fn execute(action: Action, cancelled: impl Fn() -> bool) -> Result<Value> {
                 .spawn()
                 .context("Could not launch the Mimetism workspace")?;
             json!({"pid": child.id()})
+        }
+        Action::Profile {
+            mut request,
+            data_dir,
+        } => {
+            if let Some(directory) = data_dir {
+                request.default_data_dir(directory);
+            }
+            request.run()?
         }
         Action::Layout => to_value(player::live_layout()?)?,
         Action::CursorPosition => to_value(player::current_cursor()?)?,

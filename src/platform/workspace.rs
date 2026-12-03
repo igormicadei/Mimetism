@@ -23,6 +23,8 @@ const WIDTH_DIP: i32 = 1016;
 const HEIGHT_DIP: i32 = 656;
 pub const RAIL: i32 = 174;
 pub const BODY_LEFT: i32 = 199;
+pub const TRAINING_STATS_TOP: i32 = 155;
+const PROFILE_ACTIONS_WIDTH: i32 = 714;
 
 #[derive(Clone, Copy)]
 pub struct Frame {
@@ -72,8 +74,12 @@ impl Frame {
     }
 
     pub fn collection(self) -> Rect {
-        self.area(self.right - 373, 54, self.right - 164, 290)
+        self.area(self.right - 373, 59, self.right - 164, 290)
     }
+    pub fn profile_device(self) -> Rect {
+        self.area(BODY_LEFT + 77, 113, BODY_LEFT + 266, 250)
+    }
+
     pub fn full_screen(self) -> Rect {
         self.area(self.right - 149, 54, self.right, 91)
     }
@@ -97,6 +103,28 @@ impl Frame {
         self.area(x, 166, x + size - 5, 199)
     }
 
+    pub fn compact_profile_actions(self) -> bool {
+        self.right - BODY_LEFT < PROFILE_ACTIONS_WIDTH
+    }
+
+    pub fn profile_actions(self) -> [Rect; 4] {
+        if self.compact_profile_actions() {
+            let middle = (BODY_LEFT + self.right) / 2;
+            return [
+                self.area(BODY_LEFT, 551, middle - 5, 590),
+                self.area(middle + 5, 551, self.right, 590),
+                self.area(BODY_LEFT, 597, middle - 5, 635),
+                self.area(middle + 5, 597, self.right, 635),
+            ];
+        }
+        [
+            self.action(0, 124),
+            self.action(134, 114),
+            self.area(self.right - 294, 591, self.right - 152, 635),
+            self.area(self.right - 142, 591, self.right, 635),
+        ]
+    }
+
     pub fn action(self, offset: i32, width: i32) -> Rect {
         self.area(BODY_LEFT + offset, 591, BODY_LEFT + offset + width, 635)
     }
@@ -105,6 +133,39 @@ impl Frame {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn profile_actions_and_closed_picker_do_not_overlap_the_cards() {
+        for (width, height, dpi) in [
+            (700, 656, 96),
+            (836, 656, 96),
+            (1016, 656, 96),
+            (1254, 984, 144),
+            (1672, 1312, 192),
+        ] {
+            let frame = Frame::new(width, height, dpi);
+            let picker = frame.profile_device();
+            // The native dropdown rectangle includes its popup. Test the collapsed control.
+            let closed_picker = Rect {
+                bottom: picker.top + frame.px(36),
+                ..picker
+            };
+            let cards = frame.area(BODY_LEFT, TRAINING_STATS_TOP, frame.right, 242);
+            assert!(closed_picker.intersect(cards).is_none());
+            let actions = frame.profile_actions();
+            for (i, rect) in actions.into_iter().enumerate() {
+                assert_eq!(frame.bounds.intersect(rect), Some(rect));
+                assert!(rect.width() >= frame.px(110));
+                assert!(rect.top >= frame.area(BODY_LEFT, 549, frame.right, 550).bottom);
+                assert!(
+                    actions[..i]
+                        .iter()
+                        .all(|previous| previous.intersect(rect).is_none())
+                );
+            }
+            assert_eq!(actions[3].right, cards.right);
+        }
+    }
 
     #[test]
     fn the_shared_controls_and_actions_fit_the_workspace_at_high_dpi() {
@@ -120,6 +181,7 @@ mod tests {
                 frame.displays(),
                 frame.filter(4),
                 frame.action(333, 115),
+                frame.profile_device(),
             ] {
                 assert_eq!(frame.bounds.intersect(rect), Some(rect));
             }

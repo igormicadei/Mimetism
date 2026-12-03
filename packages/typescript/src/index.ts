@@ -9,7 +9,7 @@ import { join, resolve } from "node:path";
 import type {
   CollectionInfo, CollectionManifest, CollectionOptions, Layout, ModelInfo, ModelSource,
   MouseTarget, MouseValidation, Plan, PlanBundle, PlanSource, PlanSummary, PlaybackReport, Point,
-  Recipe, Seed, Timeline,
+  ProfileInfo, ProfileRequest, Recipe, Seed, Timeline,
 } from "./types.js";
 
 export type * from "./types.js";
@@ -264,6 +264,14 @@ export class Mimetism {
    */
   exportCollection(collectionId: string, path: string): Promise<void> {
     return this.request("export_collection", { data_dir: this.dataDir, collection_id: collectionId, path });
+  }
+
+  /**
+   * PT-BR: Treine, importe, exporte, consulte ou use um perfil pessoal de entrada.
+   * EN: Train, import, export, inspect, or use a personal input profile.
+   */
+  profile(request: ProfileRequest): Promise<ProfileInfo | Timeline> {
+    return this.request("profile", { request, data_dir: this.dataDir });
   }
 
   /**

@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "mimetism",
   "display_name": "Mimetism",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Plan, simulate, and play timed mouse, keyboard, and touchscreen input on Windows.",
   "author": {
     "name": "Igor Micadei",

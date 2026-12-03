@@ -1,7 +1,10 @@
 use crate::{
     model::{Condition, Layout, MouseButton, Point, Rect, Status, Summary, Task},
     storage::{self, Collection, RecordedEvent},
-    timeline::{BUNDLE_VERSION, EventKind, Generator, PlanFile, Timeline},
+    timeline::{
+        BUNDLE_VERSION, EventKind, Generator, MAX_DURATION_US, MAX_EVENTS, PlanFile, Timeline,
+        validate_layout,
+    },
 };
 use anyhow::{Context, Result, ensure};
 use rand::{RngExt, SeedableRng, rngs::SmallRng};
@@ -81,6 +84,12 @@ pub struct Profile {
     pub algorithm: String,
     pub collection_id: String,
     pub trained_unix_ms: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    source_collection_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    legacy_collection_id: Option<String>,
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    trial_ids: BTreeSet<String>,
     pub audit: Audit,
     pub holdout: Option<Holdout>,
     groups: Vec<Group>,
@@ -110,6 +119,38 @@ struct Sample {
     pick: Option<Motion>,
     item: Option<usize>,
     tail: Option<Tail>,
+}
+
+impl Sample {
+    fn valid(&self) -> bool {
+        let motion = |m: &Motion| {
+            m.onset_us <= MAX_DURATION_US
+                && m.duration_us <= MAX_DURATION_US
+                && m.difficulty.is_finite()
+                && m.shape.len() == PATH_STEPS + 1
+                && m.shape.iter().flatten().all(|value| value.abs() <= 2.0)
+        };
+        motion(&self.approach)
+            && self.drag.as_ref().is_none_or(motion)
+            && self.pick.as_ref().is_none_or(motion)
+            && self
+                .second_click
+                .is_none_or(|times| times.into_iter().all(|us| us <= MAX_DURATION_US))
+            && self.wheel.len() <= MAX_EVENTS
+            && self
+                .wheel
+                .iter()
+                .all(|wheel| wheel.at_us <= MAX_DURATION_US)
+            && self.tail.as_ref().is_none_or(|tail| {
+                tail.duration_us <= MAX_DURATION_US
+                    && tail.offsets.len() <= MAX_EVENTS
+                    && tail
+                        .offsets
+                        .iter()
+                        .flatten()
+                        .all(|value| value.abs() <= 1_000_000.0)
+            })
+    }
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -346,9 +387,34 @@ struct Row {
 
 impl Profile {
     pub fn train(collection: &Collection) -> Result<Self> {
+        Self::fit(collection, None)
+    }
+
+    pub fn fit(collection: &Collection, base: Option<Self>) -> Result<Self> {
+        let collection_id = &collection.manifest.collection_id;
+        let legacy_collection_id = base.as_ref().and_then(|profile| {
+            profile.legacy_collection_id.clone().or_else(|| {
+                profile.trial_ids.is_empty().then(|| {
+                    profile
+                        .source_collection_id
+                        .as_ref()
+                        .unwrap_or(&profile.collection_id)
+                        .clone()
+                })
+            })
+        });
+        ensure!(
+            legacy_collection_id.as_ref() != Some(collection_id),
+            "This older mouse model does not identify its original rounds. Fine-tune it with a new collection or train from scratch."
+        );
         let mut audit = Audit::from_collection(collection);
         let mut rows = Vec::new();
-        let mut layouts = BTreeMap::<String, Layout>::new();
+        let mut trial_ids = base
+            .as_ref()
+            .map_or_else(BTreeSet::new, |p| p.trial_ids.clone());
+        let mut layouts = base
+            .as_ref()
+            .map_or_else(BTreeMap::new, |p| p.layouts.clone());
         let sessions: BTreeMap<_, _> = collection
             .sessions
             .iter()
@@ -367,6 +433,9 @@ impl Profile {
             ))
         });
         for summary in candidates {
+            if trial_ids.contains(&summary.trial_id) {
+                continue;
+            }
             let Some(session) = sessions.get(summary.session_id.as_str()) else {
                 audit.excluded += 1;
                 continue;
@@ -390,6 +459,7 @@ impl Profile {
             });
             match result {
                 Ok(Some((sample, truncated))) => {
+                    trial_ids.insert(summary.trial_id.clone());
                     audit.early_movements += usize::from(sample.approach.onset_us < 80_000);
                     audit.truncated_tails += usize::from(truncated);
                     let layout = layouts
@@ -415,10 +485,17 @@ impl Profile {
                 Err(_) => audit.excluded += 1,
             }
         }
-        ensure!(
-            rows.len() >= 3,
-            "Collect at least three successful mouse rounds with timing and raw motion before training"
-        );
+        if base.is_some() {
+            ensure!(
+                !rows.is_empty(),
+                "Collect a new successful mouse round to fine-tune this profile"
+            );
+        } else {
+            ensure!(
+                rows.len() >= 3,
+                "Collect at least three successful mouse rounds with timing and raw motion before training"
+            );
+        }
         audit.fit_samples = rows.len();
         audit.layouts = layouts.len();
         let recent = collection
@@ -434,7 +511,7 @@ impl Profile {
             }
             Some(evaluate(&training, &test))
         });
-        let fits = fit_layouts(rows.iter());
+        let mut fits = fit_layouts(rows.iter());
         let mut groups = BTreeMap::<_, Vec<_>>::new();
         for row in rows {
             groups
@@ -442,6 +519,35 @@ impl Profile {
                 .or_default()
                 .push(row.sample);
         }
+        let trained_unix_ms = base.as_ref().map_or_else(storage::unix_ms, |p| {
+            storage::unix_ms().max(p.trained_unix_ms.saturating_add(1))
+        });
+        let holdout = if let Some(previous) = base {
+            for group in previous.groups {
+                groups
+                    .entry((group.layout_key, group.condition))
+                    .or_default()
+                    .extend(group.samples);
+            }
+            let mut motions = BTreeMap::<_, Vec<_>>::new();
+            for ((layout_key, condition), samples) in &groups {
+                let values = motions.entry(layout_key).or_default();
+                if !matches!(
+                    condition.task,
+                    Task::ScrollHorizontal | Task::ScrollVertical
+                ) {
+                    values.extend(samples.iter().map(|s| &s.approach));
+                }
+            }
+            fits = motions
+                .into_iter()
+                .map(|(key, values)| (key.clone(), TimingFit::new(values)))
+                .collect();
+            audit.fit_samples = groups.values().map(Vec::len).sum();
+            None
+        } else {
+            heldout
+        };
         let groups = groups
             .into_iter()
             .map(|((layout_key, condition), samples)| Group {
@@ -453,10 +559,13 @@ impl Profile {
         Ok(Self {
             model_version: MODEL_VERSION,
             algorithm: "Fitts timing and geometry-conditioned empirical trajectories".into(),
-            collection_id: collection.manifest.collection_id.clone(),
-            trained_unix_ms: storage::unix_ms(),
+            collection_id: collection_id.clone(),
+            trained_unix_ms,
+            source_collection_id: None,
+            legacy_collection_id,
+            trial_ids,
             audit,
-            holdout: heldout,
+            holdout,
             groups,
             fits,
             layouts,
@@ -470,14 +579,44 @@ impl Profile {
     pub fn load_file(path: &Path) -> Result<Self> {
         let profile: Self = storage::read_json(path)?;
         ensure!(
-            profile.model_version == MODEL_VERSION && !profile.groups.is_empty(),
+            profile.model_version == MODEL_VERSION
+                && uuid::Uuid::parse_str(&profile.collection_id).is_ok()
+                && !profile.groups.is_empty()
+                && profile
+                    .trial_ids
+                    .iter()
+                    .all(|id| uuid::Uuid::parse_str(id).is_ok()),
             "Unsupported mouse model format"
         );
+        for layout in profile.layouts.values() {
+            validate_layout(layout)?;
+        }
+        for group in &profile.groups {
+            ensure!(
+                group.condition.task.mouse()
+                    && profile.fits.contains_key(&group.layout_key)
+                    && !group.samples.is_empty()
+                    && group.samples.iter().all(Sample::valid),
+                "Invalid mouse model sample group"
+            );
+        }
         Ok(profile)
     }
 
     pub fn save(&self, folder: &Path) -> Result<()> {
-        storage::write_json(&folder.join(PROFILE_FILE), self)
+        self.save_file(&folder.join(PROFILE_FILE))
+    }
+
+    pub fn save_file(&self, path: &Path) -> Result<()> {
+        storage::write_json(path, self)
+    }
+
+    pub fn attach_to_collection(&mut self, collection_id: &str) {
+        if self.collection_id != collection_id {
+            self.source_collection_id
+                .get_or_insert_with(|| self.collection_id.clone());
+            self.collection_id = collection_id.to_owned();
+        }
     }
 
     pub fn layouts(&self) -> &BTreeMap<String, Layout> {

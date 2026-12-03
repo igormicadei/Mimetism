@@ -147,6 +147,7 @@ def main(root):
     assert model["audit"]["fit_samples"] == 6
     assert model["holdout"]["session_split"]
     model_ref = {"kind": "collection", "collection_id": collection_id}
+    assert client.profile({"action": "inspect", "device": "mouse", "model": model_ref})["samples"] == 6
     assert client.mouse_model(model_ref, layout=LAYOUT)["conditions"] == [CONDITION]
     model_file = root / "modelo de ação.json"
     shutil.copyfile(collection_path / "mouse-model.json", model_file)

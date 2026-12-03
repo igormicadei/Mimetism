@@ -11,6 +11,7 @@ use crate::{
         self, Condition, Counts, LEVEL_SIZE, Layout, Options, SCHEMA_VERSION, Setup, Status,
         Summary, Task, Trial, level_name, requirements,
     },
+    profiles::InputDevice,
     storage::{self, Collection, Event, Manifest, Session},
 };
 use anyhow::{Context, Result, bail, ensure};
@@ -71,6 +72,10 @@ const VALIDATE_MODEL: usize = 114;
 const NAV_COLLECT: usize = 115;
 const NAV_INFERENCE: usize = 116;
 const EXPORT_PLANS: usize = 117;
+const PROFILE_DEVICE: usize = 125;
+const FINE_TUNE: usize = 126;
+const IMPORT_PROFILE: usize = 127;
+const EXPORT_PROFILE: usize = 128;
 const TASK_GROUPS: usize = 120;
 const GROUP_LABELS: [&str; 5] = ["All", "Mouse", "Typing", "Touch", "Mixed"];
 const EDIT: usize = 201;
@@ -95,6 +100,10 @@ struct Selector {
     folder: HWND,
     full_screen: HWND,
     train_model: HWND,
+    profile_device: HWND,
+    fine_tune: HWND,
+    import_profile: HWND,
+    export_profile: HWND,
     validate_model: HWND,
     export_plans: HWND,
 }
@@ -442,10 +451,18 @@ impl App {
             exit: button(EXIT, "Save and exit")?,
             folder: button(OPEN_FOLDER, "Data folder")?,
             full_screen: button(FULL_SCREEN, "Full screen  ·  F11")?,
-            train_model: button(TRAIN_MODEL, "Train mouse model")?,
+            train_model: button(TRAIN_MODEL, "Train fresh")?,
+            profile_device: combo(PROFILE_DEVICE)?,
+            fine_tune: button(FINE_TUNE, "Fine-tune")?,
+            import_profile: button(IMPORT_PROFILE, "Import profile")?,
+            export_profile: button(EXPORT_PROFILE, "Export profile")?,
             validate_model: button(VALIDATE_MODEL, "Run 5 tests")?,
             export_plans: button(EXPORT_PLANS, "Export plans…")?,
         };
+        for device in InputDevice::ALL {
+            combo_add(self.selector.profile_device, device.label());
+        }
+        win::send(self.selector.profile_device, CB_SETCURSEL, 0, 0);
         for setup in [Setup::Single, Setup::Multi, Setup::Both] {
             combo_add(self.selector.setup, setup.label());
         }
@@ -482,6 +499,7 @@ impl App {
         self.dash_font = paint::font(self.dash_dpi, 16, 400);
         let s = &self.selector;
         let frame = Frame::new(bounds.right, bounds.bottom, self.dash_dpi);
+        let [train, tune, import, export] = frame.profile_actions();
         for list in [s.tasks, s.displays] {
             win::send(list, LB_SETITEMHEIGHT, 0, frame.px(31) as isize);
         }
@@ -495,7 +513,11 @@ impl App {
             (s.practice, frame.action(182, 96)),
             (s.coverage, frame.action(288, 98)),
             (s.exit, frame.exit()),
-            (s.train_model, frame.action(0, 178)),
+            (s.profile_device, frame.profile_device()),
+            (s.train_model, train),
+            (s.fine_tune, tune),
+            (s.import_profile, import),
+            (s.export_profile, export),
             (s.validate_model, frame.action(0, 162)),
             (s.export_plans, frame.action(172, 144)),
             (
@@ -532,6 +554,8 @@ impl App {
             win::send(window, WM_SETFONT, self.dash_font as usize, 1);
             move_child(window, rect.left, rect.top, rect.width(), rect.height());
         }
+        // Resizing can shift the entire frame outside the system's resize region.
+        self.invalidate(self.main);
     }
 
     fn dashboard_monitor(&self) -> Result<RECT> {
@@ -810,7 +834,7 @@ impl App {
 
     fn refresh_selector(&mut self) {
         if let (Some(trainer), Some(collection)) = (&mut self.trainer, &self.collection) {
-            trainer.audit = crate::training::Audit::from_collection(collection);
+            trainer.refresh_counts(collection);
         }
         let s = &self.selector;
         let saved = self.collection.is_some();
@@ -1630,7 +1654,14 @@ impl App {
             NAV_COLLECT => self.navigate(Page::Collect),
             NAV_TRAIN => self.navigate(Page::Train),
             NAV_INFERENCE => self.navigate(Page::Inference),
-            TRAIN_MODEL => self.start_model_training()?,
+            PROFILE_DEVICE if detail == CBN_SELCHANGE as usize => {
+                self.refresh_workspace_controls();
+                self.invalidate(self.main);
+            }
+            TRAIN_MODEL => self.start_model_training(false)?,
+            FINE_TUNE => self.start_model_training(true)?,
+            IMPORT_PROFILE => self.import_selected_profile()?,
+            EXPORT_PROFILE => self.export_selected_profile()?,
             VALIDATE_MODEL => self.start_model_validation()?,
             EXPORT_PLANS => self.export_model_plans()?,
             OPEN_FOLDER => {
@@ -1849,7 +1880,7 @@ impl App {
             );
             match self.page {
                 Page::Collect => self.paint_collection(canvas, frame),
-                Page::Train => paint::training(canvas, frame, trainer),
+                Page::Train => paint::training(canvas, frame, trainer, self.profile_device()),
                 Page::Inference => paint::inference(canvas, frame, trainer, &self.layout),
             }
         });
@@ -2085,9 +2116,21 @@ fn export_path(
     extension: &str,
     label: &str,
 ) -> Result<Option<PathBuf>> {
+    profile_file_dialog(owner, root, Some(filename), extension, label)
+}
+
+fn profile_file_dialog(
+    owner: HWND,
+    root: &Path,
+    filename: Option<&str>,
+    extension: &str,
+    label: &str,
+) -> Result<Option<PathBuf>> {
     let mut file = [0; 32768];
-    let default = win::wide(filename);
-    file[..default.len()].copy_from_slice(&default);
+    if let Some(filename) = filename {
+        let default = win::wide(filename);
+        file[..default.len()].copy_from_slice(&default);
+    }
     let filter = win::wide(&format!(
         "{label} (*.{extension})\0*.{extension}\0All files (*.*)\0*.*\0"
     ));
@@ -2101,14 +2144,27 @@ fn export_path(
         lpstrFilter: filter.as_ptr(),
         lpstrDefExt: extension.as_ptr(),
         lpstrInitialDir: initial.as_ptr(),
-        Flags: OFN_OVERWRITEPROMPT | OFN_PATHMUSTEXIST | OFN_NOCHANGEDIR,
+        Flags: OFN_PATHMUSTEXIST
+            | OFN_NOCHANGEDIR
+            | if filename.is_some() {
+                OFN_OVERWRITEPROMPT
+            } else {
+                OFN_FILEMUSTEXIST
+            },
         ..Default::default()
     };
-    if unsafe { GetSaveFileNameW(&mut dialog) } != 0 {
+    let accepted = unsafe {
+        if filename.is_some() {
+            GetSaveFileNameW(&mut dialog)
+        } else {
+            GetOpenFileNameW(&mut dialog)
+        }
+    };
+    if accepted != 0 {
         return Ok(Some(PathBuf::from(win::from_wide(&file))));
     }
     let error = unsafe { CommDlgExtendedError() };
-    ensure!(error == 0, "The export dialog returned error {error}");
+    ensure!(error == 0, "The file dialog returned error {error}");
     Ok(None)
 }
 

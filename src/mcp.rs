@@ -95,6 +95,11 @@ const TOOLS: &[(&str, &str, Effect)] = &[
         Effect::Replace,
     ),
     (
+        "profile",
+        "Train, import, export, inspect, or plan with a personal profile. Use request.action to choose the operation and request.device for mouse, keyboard, or touch. Omitting base on train fits from scratch. Supply base as a file or collection to fine-tune. Import and train replace the selected collection's profile for that device. Use plan_mouse for fitted mouse targets.",
+        Effect::Replace,
+    ),
+    (
         "launch_app",
         "Open the interactive Windows capture, training, and inference workspace. Returns the spawned process ID. A person completes the capture exercises in the workspace.",
         Effect::Create,

@@ -17,6 +17,7 @@ const HELP: &str = "Mimetism
   dry-run PLAN.json [--round N] [--report REPORT.json]
   play PLAN.json --window-title TITLE [--round N] [--report REPORT.json]
   [--data-dir DIRECTORY] [--train-mouse]
+  profile REQUEST.json [OUTPUT.json] (Windows)
   mcp [--data-dir DIRECTORY] (Windows, mcp feature)
 ";
 
@@ -38,7 +39,7 @@ pub fn run() -> Option<Result<()>> {
     }
     if !matches!(
         command,
-        "layout" | "example" | "plan" | "inspect" | "dry-run" | "play" | "--help"
+        "layout" | "example" | "plan" | "inspect" | "dry-run" | "play" | "profile" | "--help"
     ) {
         return None;
     }
@@ -66,6 +67,18 @@ fn execute(command: &str, args: &mut impl Iterator<Item = OsString>) -> Result<(
             let recipe = example(layout);
             planner::plan(&recipe).context("The example does not fit this display")?;
             write(Some(output), &recipe)?;
+        }
+        "profile" => {
+            #[cfg(windows)]
+            {
+                let input = path(args, "profile request JSON file")?;
+                let output = args.next().map(PathBuf::from);
+                ensure_end(args)?;
+                let request: crate::profile_store::ProfileRequest = storage::read_json(&input)?;
+                write(output, &request.run()?)?;
+            }
+            #[cfg(not(windows))]
+            bail!("Profile training and exchange require Windows");
         }
         "plan" => {
             let input = path(args, "recipe file")?;

@@ -16,6 +16,8 @@ ENTRY_POINTS = (
     "pt-BR/overview.html",
     "en/mcp.html",
     "pt-BR/mcp.html",
+    "en/profiles.html",
+    "pt-BR/profiles.html",
     "llms.txt",
     "api.json",
 )

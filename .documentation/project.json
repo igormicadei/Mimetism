@@ -14,7 +14,7 @@
   "draft": false,
   "audit": {
     "featuresReviewed": true,
-    "reviewedSourceFingerprint": "f8de7a053045c3a568498026aefc9d2525a0ea22e28afe35abb20ba22f81a9d9"
+    "reviewedSourceFingerprint": "347180b2e69da9be6dc5b0f52df0280df90c52ba07285df6e6db445166594b63"
   },
   "features": [
     {
@@ -218,12 +218,34 @@
         "playback",
         "walkthroughs"
       ]
+    },
+    {
+      "id": "personal-profiles",
+      "name": {
+        "en": "Personal profile training, fine-tuning and exchange",
+        "pt-BR": "Treino, refinamento e troca de perfis pessoais"
+      },
+      "sources": [
+        {
+          "path": "src/profile_store.rs"
+        },
+        {
+          "path": "src/platform/trainer.rs"
+        },
+        {
+          "path": "src/profiles.rs"
+        }
+      ],
+      "pages": [
+        "profiles",
+        "training"
+      ]
     }
   ],
   "externalCoverage": [
     {
       "path": "packages/typescript/src/index.ts",
-      "sha256": "518eaaabb60803f9b5132fb5db5368d5f5b267272f3bf191fa84de0e4e035f64",
+      "sha256": "ec8645fd8bb808fd8ab559c8cabcbe301b9eb40cb8f2dd01750b5a583ebffa47",
       "provider": "TypeScript 5.9.3 compiler AST and reviewed SDK declarations",
       "complete": true,
       "symbols": [
@@ -435,122 +457,130 @@
           "docEndLine": 264
         },
         {
-          "name": "Mimetism.trainMouse",
+          "name": "Mimetism.profile",
           "kind": "method",
           "line": 273,
-          "signature": "trainMouse(collectionId: string): Promise<ModelInfo>",
+          "signature": "profile(request: ProfileRequest): Promise<ProfileInfo | Timeline>",
           "docStartLine": 269,
           "docEndLine": 272
         },
         {
-          "name": "Mimetism.mouseModel",
+          "name": "Mimetism.trainMouse",
           "kind": "method",
           "line": 281,
-          "signature": "mouseModel(model: ModelSource, options: { layout?: Layout } = {}): Promise<ModelInfo>",
+          "signature": "trainMouse(collectionId: string): Promise<ModelInfo>",
           "docStartLine": 277,
           "docEndLine": 280
         },
         {
-          "name": "Mimetism.planMouse",
+          "name": "Mimetism.mouseModel",
           "kind": "method",
           "line": 289,
-          "signature": "planMouse(model: ModelSource, target: MouseTarget): Promise<Timeline>",
+          "signature": "mouseModel(model: ModelSource, options: { layout?: Layout } = {}): Promise<ModelInfo>",
           "docStartLine": 285,
           "docEndLine": 288
         },
         {
-          "name": "Mimetism.validateMouse",
+          "name": "Mimetism.planMouse",
           "kind": "method",
           "line": 297,
-          "signature": "validateMouse(model: ModelSource, options: ValidationOptions = {}): Promise<MouseValidation>",
+          "signature": "planMouse(model: ModelSource, target: MouseTarget): Promise<Timeline>",
           "docStartLine": 293,
           "docEndLine": 296
         },
         {
-          "name": "Mimetism.savedInferencePlans",
+          "name": "Mimetism.validateMouse",
           "kind": "method",
           "line": 305,
-          "signature": "savedInferencePlans(collectionId: string, options: { layout?: Layout } = {}): Promise<PlanBundle>",
+          "signature": "validateMouse(model: ModelSource, options: ValidationOptions = {}): Promise<MouseValidation>",
           "docStartLine": 301,
           "docEndLine": 304
         },
         {
+          "name": "Mimetism.savedInferencePlans",
+          "kind": "method",
+          "line": 313,
+          "signature": "savedInferencePlans(collectionId: string, options: { layout?: Layout } = {}): Promise<PlanBundle>",
+          "docStartLine": 309,
+          "docEndLine": 312
+        },
+        {
           "name": "Mimetism.layout",
           "kind": "method",
-          "line": 315,
+          "line": 323,
           "signature": "layout(): Promise<Layout>",
-          "docStartLine": 311,
-          "docEndLine": 314
+          "docStartLine": 319,
+          "docEndLine": 322
         },
         {
           "name": "Mimetism.cursorPosition",
           "kind": "method",
-          "line": 320,
+          "line": 328,
           "signature": "cursorPosition(): Promise<Point>",
-          "docStartLine": 316,
-          "docEndLine": 319
+          "docStartLine": 324,
+          "docEndLine": 327
         },
         {
           "name": "Mimetism.exampleRecipe",
           "kind": "method",
-          "line": 325,
+          "line": 333,
           "signature": "exampleRecipe(): Promise<Recipe>",
-          "docStartLine": 321,
-          "docEndLine": 324
+          "docStartLine": 329,
+          "docEndLine": 332
         },
         {
           "name": "Mimetism.plan",
           "kind": "method",
-          "line": 330,
+          "line": 338,
           "signature": "plan(recipe: Recipe): Promise<Timeline>",
-          "docStartLine": 326,
-          "docEndLine": 329
+          "docStartLine": 334,
+          "docEndLine": 337
         },
         {
           "name": "Mimetism.loadPlan",
           "kind": "method",
-          "line": 335,
+          "line": 343,
           "signature": "loadPlan(path: string): Promise<Plan>",
-          "docStartLine": 331,
-          "docEndLine": 334
+          "docStartLine": 339,
+          "docEndLine": 342
         },
         {
           "name": "Mimetism.savePlan",
           "kind": "method",
-          "line": 340,
+          "line": 348,
           "signature": "savePlan(plan: Plan, path: string): Promise<void>",
-          "docStartLine": 336,
-          "docEndLine": 339
+          "docStartLine": 344,
+          "docEndLine": 347
         },
         {
           "name": "Mimetism.inspect",
           "kind": "method",
-          "line": 346,
-          "signature": "inspect(plan: PlanSource, options: RoundOptions = {}): Promise<PlanSummary[]>",
-          "docStartLine": 342,
-          "docEndLine": 345
-        },
-        {
-          "name": "Mimetism.dryRun",
-          "kind": "method",
           "line": 354,
-          "signature": "dryRun(plan: PlanSource, options: RoundOptions = {}): Promise<PlaybackReport>",
+          "signature": "inspect(plan: PlanSource, options: RoundOptions = {}): Promise<PlanSummary[]>",
           "docStartLine": 350,
           "docEndLine": 353
         },
         {
-          "name": "Mimetism.play",
+          "name": "Mimetism.dryRun",
           "kind": "method",
           "line": 362,
-          "signature": "play(plan: PlanSource, options: PlayOptions): Promise<PlaybackReport>",
+          "signature": "dryRun(plan: PlanSource, options: RoundOptions = {}): Promise<PlaybackReport>",
           "docStartLine": 358,
           "docEndLine": 361
+        },
+        {
+          "name": "Mimetism.play",
+          "kind": "method",
+          "line": 370,
+          "signature": "play(plan: PlanSource, options: PlayOptions): Promise<PlaybackReport>",
+          "docStartLine": 366,
+          "docEndLine": 369
         }
       ]
     },
     {
       "path": "packages/typescript/src/types.ts",
-      "sha256": "482dfaa91a21a201688c0eb412f210f6452cb6248ab97db6ff2c63e84bd81c65",
+      "sha256": "c35f595ed30328cd5a6c0c500631240cfe44718e04e75d801b321e39fd93d3cc",
       "provider": "TypeScript 5.9.3 compiler AST and reviewed SDK declarations",
       "complete": true,
       "symbols": [
@@ -717,169 +747,193 @@
           "name": "Generator",
           "kind": "class",
           "line": 156,
-          "signature": "export type Generator =\n  | { kind: \"baseline\"; version: number }\n  | {\n      kind: \"mouse_model\"; version: number; trained_unix_ms: number;\n      fitted_layout_key: string; condition: MouseCondition;\n    }",
+          "signature": "export type Generator =\n  | { kind: \"baseline\"; version: number }\n  | { kind: \"timing_profile\"; version: number; device: InputDevice; trained_unix_ms: number }\n  | {\n      kind: \"mouse_model\"; version: number; trained_unix_ms: number;\n      fitted_layout_key: string; condition: MouseCondition;\n    }",
           "docStartLine": 152,
           "docEndLine": 155
         },
         {
           "name": "Timeline",
           "kind": "class",
-          "line": 167,
+          "line": 168,
           "signature": "export interface Timeline",
-          "docStartLine": 163,
-          "docEndLine": 166
+          "docStartLine": 164,
+          "docEndLine": 167
         },
         {
           "name": "PlanBundle",
           "kind": "class",
-          "line": 172,
+          "line": 173,
           "signature": "export interface PlanBundle",
-          "docStartLine": 168,
-          "docEndLine": 171
+          "docStartLine": 169,
+          "docEndLine": 172
         },
         {
           "name": "Plan",
           "kind": "class",
-          "line": 177,
+          "line": 178,
           "signature": "export type Plan = Timeline | PlanBundle",
-          "docStartLine": 173,
-          "docEndLine": 176
+          "docStartLine": 174,
+          "docEndLine": 177
         },
         {
           "name": "PlanSource",
           "kind": "class",
-          "line": 182,
+          "line": 183,
           "signature": "export type PlanSource = Plan | string",
-          "docStartLine": 178,
-          "docEndLine": 181
+          "docStartLine": 179,
+          "docEndLine": 182
         },
         {
           "name": "PlanSummary",
           "kind": "class",
-          "line": 187,
+          "line": 188,
           "signature": "export interface PlanSummary",
-          "docStartLine": 183,
-          "docEndLine": 186
+          "docStartLine": 184,
+          "docEndLine": 187
         },
         {
           "name": "Dispatch",
           "kind": "class",
-          "line": 202,
+          "line": 203,
           "signature": "export interface Dispatch",
-          "docStartLine": 198,
-          "docEndLine": 201
+          "docStartLine": 199,
+          "docEndLine": 202
         },
         {
           "name": "Cleanup",
           "kind": "class",
-          "line": 213,
+          "line": 214,
           "signature": "export interface Cleanup",
-          "docStartLine": 209,
-          "docEndLine": 212
+          "docStartLine": 210,
+          "docEndLine": 213
         },
         {
           "name": "PlaybackReport",
           "kind": "class",
-          "line": 218,
+          "line": 219,
           "signature": "export interface PlaybackReport",
-          "docStartLine": 214,
-          "docEndLine": 217
+          "docStartLine": 215,
+          "docEndLine": 218
         },
         {
           "name": "CollectionOptions",
           "kind": "class",
-          "line": 230,
+          "line": 231,
           "signature": "export interface CollectionOptions",
-          "docStartLine": 226,
-          "docEndLine": 229
+          "docStartLine": 227,
+          "docEndLine": 230
         },
         {
           "name": "CollectionManifest",
           "kind": "class",
-          "line": 239,
+          "line": 240,
           "signature": "export interface CollectionManifest",
-          "docStartLine": 235,
-          "docEndLine": 238
+          "docStartLine": 236,
+          "docEndLine": 239
         },
         {
           "name": "CaptureSession",
           "kind": "class",
-          "line": 251,
+          "line": 252,
           "signature": "export interface CaptureSession",
-          "docStartLine": 247,
-          "docEndLine": 250
+          "docStartLine": 248,
+          "docEndLine": 251
         },
         {
           "name": "Audit",
           "kind": "class",
-          "line": 267,
+          "line": 268,
           "signature": "export interface Audit",
-          "docStartLine": 263,
-          "docEndLine": 266
+          "docStartLine": 264,
+          "docEndLine": 267
         },
         {
           "name": "CollectionInfo",
           "kind": "class",
-          "line": 283,
+          "line": 284,
           "signature": "export interface CollectionInfo",
-          "docStartLine": 279,
-          "docEndLine": 282
+          "docStartLine": 280,
+          "docEndLine": 283
         },
         {
           "name": "ModelSource",
           "kind": "class",
-          "line": 296,
+          "line": 297,
           "signature": "export type ModelSource = { kind: \"collection\"; collection_id: string } | { kind: \"file\"; path: string }",
-          "docStartLine": 292,
-          "docEndLine": 295
+          "docStartLine": 293,
+          "docEndLine": 296
         },
         {
           "name": "Holdout",
           "kind": "class",
-          "line": 301,
+          "line": 302,
           "signature": "export interface Holdout",
-          "docStartLine": 297,
-          "docEndLine": 300
+          "docStartLine": 298,
+          "docEndLine": 301
         },
         {
           "name": "ModelInfo",
           "kind": "class",
-          "line": 316,
+          "line": 317,
           "signature": "export interface ModelInfo",
-          "docStartLine": 312,
-          "docEndLine": 315
+          "docStartLine": 313,
+          "docEndLine": 316
         },
         {
           "name": "ScrollList",
           "kind": "class",
-          "line": 330,
+          "line": 331,
           "signature": "export interface ScrollList",
-          "docStartLine": 326,
-          "docEndLine": 329
+          "docStartLine": 327,
+          "docEndLine": 330
         },
         {
           "name": "MouseTarget",
           "kind": "class",
-          "line": 335,
+          "line": 336,
           "signature": "export interface MouseTarget",
-          "docStartLine": 331,
-          "docEndLine": 334
+          "docStartLine": 332,
+          "docEndLine": 335
         },
         {
           "name": "ValidationRound",
           "kind": "class",
-          "line": 352,
+          "line": 353,
           "signature": "export interface ValidationRound",
-          "docStartLine": 348,
-          "docEndLine": 351
+          "docStartLine": 349,
+          "docEndLine": 352
         },
         {
           "name": "MouseValidation",
           "kind": "class",
-          "line": 363,
+          "line": 364,
           "signature": "export interface MouseValidation",
-          "docStartLine": 359,
-          "docEndLine": 362
+          "docStartLine": 360,
+          "docEndLine": 363
+        },
+        {
+          "name": "InputDevice",
+          "kind": "class",
+          "line": 376,
+          "signature": "export type InputDevice = \"mouse\" | \"keyboard\" | \"touch\"",
+          "docStartLine": 372,
+          "docEndLine": 375
+        },
+        {
+          "name": "ProfileRequest",
+          "kind": "class",
+          "line": 382,
+          "signature": "export type ProfileRequest = { device: InputDevice; data_dir?: string } & (\n  | { action: \"train\"; collection_id: string; base?: ModelSource }\n  | { action: \"import\"; collection_id: string; path: string }\n  | { action: \"export\"; model: ModelSource; path: string }\n  | { action: \"inspect\"; model: ModelSource }\n  | { action: \"plan\"; model: ModelSource; recipe: Recipe }\n)",
+          "docStartLine": 378,
+          "docEndLine": 381
+        },
+        {
+          "name": "ProfileInfo",
+          "kind": "class",
+          "line": 394,
+          "signature": "export interface ProfileInfo",
+          "docStartLine": 390,
+          "docEndLine": 393
         }
       ]
     }
@@ -947,6 +1001,14 @@
                 "en": "Capture your own samples",
                 "pt-BR": "Capture suas amostras"
               }
+            },
+            {
+              "type": "link",
+              "text": {
+                "en": "Download and train a personal profile",
+                "pt-BR": "Baixe e treine um perfil pessoal"
+              },
+              "href": "profiles"
             }
           ]
         },
@@ -1102,8 +1164,8 @@
             {
               "type": "paragraph",
               "text": {
-                "en": "Run the appropriate command in your consuming project with the path to the artifact you built. The commands below show paths from the Mimetism repository root at SDK version 0.2.0. Both SDKs resolve the bundled executable by default. Supply an executable override when developing against a compatible local build.",
-                "pt-BR": "Execute o comando correspondente no projeto consumidor com o caminho para o artefato compilado. Os comandos abaixo usam caminhos relativos à raiz do repositório Mimetism na versão 0.2.0 dos SDKs. Ambos localizam o executável incluído por padrão. Informe um executável alternativo para desenvolver com uma compilação local compatível."
+                "en": "Run the appropriate command in your consuming project with the path to the artifact you built. The commands below show paths from the Mimetism repository root at SDK version 0.3.0. Both SDKs resolve the bundled executable by default. Supply an executable override when developing against a compatible local build.",
+                "pt-BR": "Execute o comando correspondente no projeto consumidor com o caminho para o artefato compilado. Os comandos abaixo usam caminhos relativos à raiz do repositório Mimetism na versão 0.3.0 dos SDKs. Ambos localizam o executável incluído por padrão. Informe um executável alternativo para desenvolver com uma compilação local compatível."
               }
             },
             {
@@ -1113,7 +1175,7 @@
                 "en": "Install in the selected Python environment or Node.js project",
                 "pt-BR": "Instale no ambiente Python ou projeto Node.js escolhido"
               },
-              "code": "python -m pip install .\\dist\\mimetism-0.2.0-py3-none-win_amd64.whl\nnpm install .\\dist\\mimetism-0.2.0.tgz"
+              "code": "python -m pip install .\\dist\\mimetism-0.3.0-py3-none-win_amd64.whl\nnpm install .\\dist\\mimetism-0.3.0.tgz"
             },
             {
               "type": "paragraph",
@@ -1335,8 +1397,8 @@
             {
               "type": "paragraph",
               "text": {
-                "en": "The built-in fit is for mouse input. Keyboard and touch captures are available for analysis and export and use seeded baseline behavior in generated recipes. A general dropdown discovery or selection API is described in the design proposal as future work.",
-                "pt-BR": "O ajuste integrado cobre entradas de mouse. As capturas de teclado e toque podem ser analisadas e exportadas, e as receitas geradas usam comportamentos de referência com semente para esses dispositivos. A proposta de design descreve uma futura API genérica de descoberta ou seleção em listas suspensas."
+                "en": "The mouse fit learns trajectories and timing. Keyboard and touch profiles learn timing from captured rounds. Seeded recipes remain available for planning before training. A general dropdown discovery API remains in the design proposal.",
+                "pt-BR": "O ajuste de mouse aprende trajetórias e tempos. Perfis de teclado e toque aprendem tempos com rodadas capturadas. Receitas com semente continuam disponíveis antes do treino. A descoberta de listas suspensas consta na proposta de design."
               }
             }
           ]
@@ -1539,8 +1601,8 @@
               "type": "steps",
               "items": [
                 {
-                  "en": "Select a saved collection and open Train model. Choose Train mouse model after recording successful mouse exercises.",
-                  "pt-BR": "Selecione uma coleção salva e abra Train model. Escolha Train mouse model depois de registrar exercícios de mouse bem-sucedidos."
+                  "en": "Select a saved collection and open Train model. Choose Train fresh after recording successful mouse exercises.",
+                  "pt-BR": "Selecione uma coleção salva e abra Train model. Escolha Train fresh depois de registrar exercícios de mouse bem-sucedidos."
                 },
                 {
                   "en": "Review recorded and fitted samples, the mouse path, and timing on held-out data when available. Save more samples for conditions that lack coverage.",
@@ -1573,6 +1635,14 @@
                 "en": "When a session split is available the trainer evaluates timing on the latest session using earlier data, then refits with the usable successful rounds. Cue-to-action, movement, and button-hold values are mean absolute errors in milliseconds. Review the number of scored approaches alongside the errors. Layout and exercise coverage determine where the fit can be used.",
                 "pt-BR": "Quando é possível separar as sessões, o treinador avalia os tempos da sessão mais recente usando dados anteriores e depois refaz o ajuste com as rodadas bem-sucedidas aproveitáveis. Os tempos entre sinal e ação, de movimento e de pressão do botão são erros absolutos médios em milissegundos. Leia os erros junto com o número de aproximações pontuadas. A cobertura por arranjo e exercício determina onde o ajuste pode ser usado."
               }
+            },
+            {
+              "type": "link",
+              "text": {
+                "en": "Train fresh, import, export, or fine-tune a profile",
+                "pt-BR": "Treine do zero, importe, exporte ou refine um perfil"
+              },
+              "href": "profiles"
             }
           ]
         },
@@ -1659,6 +1729,302 @@
               "text": {
                 "en": "See the collection and model method reference",
                 "pt-BR": "Veja a referência de métodos de coleções e modelos"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "profiles",
+      "title": {
+        "en": "Train and share personal profiles",
+        "pt-BR": "Treine e compartilhe perfis pessoais"
+      },
+      "sources": [
+        {
+          "path": "README.md"
+        },
+        {
+          "path": "src/profile_store.rs"
+        },
+        {
+          "path": "src/profiles.rs"
+        },
+        {
+          "path": "src/training.rs"
+        },
+        {
+          "path": "src/planner.rs"
+        },
+        {
+          "path": "src/platform/trainer.rs"
+        },
+        {
+          "path": "src/platform/paint/dashboard.rs"
+        },
+        {
+          "path": "src/commands.rs"
+        },
+        {
+          "path": "src/sdk.rs"
+        },
+        {
+          "path": "src/mcp.rs"
+        },
+        {
+          "path": "scripts/build_windows_release.py"
+        },
+        {
+          "path": "tests/test_profiles.py"
+        },
+        {
+          "path": "tests/test_profile_app.py"
+        }
+      ],
+      "sections": [
+        {
+          "id": "download",
+          "title": {
+            "en": "Get the Windows training app",
+            "pt-BR": "Obtenha o aplicativo de treino para Windows"
+          },
+          "blocks": [
+            {
+              "type": "steps",
+              "items": [
+                {
+                  "en": "Download the Windows x64 ZIP from GitHub Releases and extract it. Open mimetism.exe to collect data and train on that Windows desktop.",
+                  "pt-BR": "Baixe o ZIP para Windows x64 no GitHub Releases e extraia. Abra mimetism.exe para coletar dados e treinar nesse desktop Windows."
+                },
+                {
+                  "en": "To build locally, clone the repository and build with Rust and the Windows MSVC tools. Choose the requested command below to run the app or build the same portable archive.",
+                  "pt-BR": "Para compilar localmente, clone o repositório e use Rust com as ferramentas Windows MSVC. Escolha o comando abaixo para abrir o aplicativo ou gerar o mesmo arquivo portátil."
+                }
+              ]
+            },
+            {
+              "type": "link",
+              "href": "https://github.com/igormicadei/Mimetism/releases/latest",
+              "text": {
+                "en": "Download the latest Windows release",
+                "pt-BR": "Baixe a versão mais recente para Windows"
+              }
+            },
+            {
+              "type": "code",
+              "language": "powershell",
+              "caption": {
+                "en": "Compile and open the desktop app",
+                "pt-BR": "Compile e abra o aplicativo"
+              },
+              "code": "cargo build --release --locked\n.\\target\\release\\mimetism.exe"
+            },
+            {
+              "type": "code",
+              "language": "powershell",
+              "caption": {
+                "en": "Build the portable Windows archive and SHA-256 checksum",
+                "pt-BR": "Gere o arquivo portátil para Windows e o checksum SHA-256"
+              },
+              "code": "python scripts/build_windows_release.py"
+            }
+          ]
+        },
+        {
+          "id": "fresh",
+          "title": {
+            "en": "Start with a new dataset",
+            "pt-BR": "Comece com uma nova coleção de dados"
+          },
+          "blocks": [
+            {
+              "type": "steps",
+              "items": [
+                {
+                  "en": "In Collect data, choose New collection and select the relevant mouse, typing, or touch exercises. Start a level to save the dataset and collect rounds, or resume it later.",
+                  "pt-BR": "Em Collect data, escolha New collection e selecione os exercícios de mouse, digitação ou toque relevantes. Inicie um nível para salvar a coleção e gravar rodadas ou retome-a depois."
+                },
+                {
+                  "en": "Open Train model and choose Mouse, Keyboard, or Touch in Profile. Select Train fresh after at least three successful rounds with usable timing for the selected device.",
+                  "pt-BR": "Abra Train model e escolha Mouse, Keyboard ou Touch em Profile. Selecione Train fresh após pelo menos três rodadas bem-sucedidas com tempos aproveitáveis para o dispositivo."
+                },
+                {
+                  "en": "Review the fitted round count and timing. Choose Export profile to save the model as portable JSON.",
+                  "pt-BR": "Confira a contagem de rodadas ajustadas e os tempos. Escolha Export profile para salvar o modelo como JSON portátil."
+                }
+              ]
+            },
+            {
+              "type": "image",
+              "src": "assets/profiles.png",
+              "alt": {
+                "en": "Keyboard profile dashboard with fitted timing and the Train fresh, Fine-tune, Import profile and Export profile controls",
+                "pt-BR": "Painel de perfil de teclado com tempos ajustados e os controles Train fresh, Fine-tune, Import profile e Export profile"
+              },
+              "caption": {
+                "en": "The profile selector and training actions share the same page for all devices.",
+                "pt-BR": "O seletor e as ações de treino ficam na mesma página para todos os dispositivos."
+              }
+            }
+          ]
+        },
+        {
+          "id": "refine",
+          "title": {
+            "en": "Import and fine-tune an existing profile",
+            "pt-BR": "Importe e refine um perfil existente"
+          },
+          "blocks": [
+            {
+              "type": "steps",
+              "items": [
+                {
+                  "en": "Select the destination collection and the device. Choose Import profile and open a matching JSON file. The profile is immediately available in that collection.",
+                  "pt-BR": "Selecione a coleção de destino e o dispositivo. Escolha Import profile e abra um JSON compatível. O perfil fica disponível imediatamente na coleção."
+                },
+                {
+                  "en": "Record new rounds for the same device in that collection. Return to Train model and choose Fine-tune to add the new successful rounds to the active profile.",
+                  "pt-BR": "Grave novas rodadas para o mesmo dispositivo nessa coleção. Volte a Train model e escolha Fine-tune para adicionar as novas rodadas bem-sucedidas ao perfil ativo."
+                },
+                {
+                  "en": "Export the updated profile to share or move it. Train fresh fits only the selected collection and replaces its active profile for that device.",
+                  "pt-BR": "Exporte o perfil atualizado para compartilhar ou transferir. Train fresh ajusta apenas a coleção selecionada e substitui o perfil ativo desse dispositivo."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Current profiles track the identifiers of fitted trials and skip repeats during refinement. Older mouse profiles lack those identifiers. Fine-tune a legacy mouse profile against a separate new collection, or use Train fresh to fit again from its original collection.",
+                "pt-BR": "Perfis atuais registram identificadores de rodadas ajustadas e ignoram repetições no refinamento. Perfis de mouse antigos não têm esses identificadores. Refine um perfil de mouse antigo usando uma nova coleção separada ou use Train fresh para reajustar sua coleção original."
+              }
+            }
+          ]
+        },
+        {
+          "id": "models",
+          "title": {
+            "en": "What each profile carries",
+            "pt-BR": "O que cada perfil carrega"
+          },
+          "blocks": [
+            {
+              "type": "table",
+              "headers": [
+                {
+                  "en": "Device",
+                  "pt-BR": "Dispositivo"
+                },
+                {
+                  "en": "File and fitted behavior",
+                  "pt-BR": "Arquivo e comportamento ajustado"
+                }
+              ],
+              "rows": [
+                [
+                  {
+                    "en": "Mouse",
+                    "pt-BR": "Mouse"
+                  },
+                  {
+                    "en": "mouse-model.json. Reuses the existing trajectory model, including reaction, path, buttons, wheel and movement after a click. Separate display layouts and exercises retain separate fitted conditions.",
+                    "pt-BR": "mouse-model.json. Reaproveita o modelo de trajetórias existente, incluindo reação, percurso, botões, roda e movimento após clicar. Arranjos e exercícios diferentes mantêm condições de ajuste separadas."
+                  }
+                ],
+                [
+                  {
+                    "en": "Keyboard",
+                    "pt-BR": "Teclado"
+                  },
+                  {
+                    "en": "keyboard-profile.json. Learns cue-to-key timing, key hold, gaps between keys, and pauses after spaces. The recipe still controls whether typing mistakes are permitted.",
+                    "pt-BR": "keyboard-profile.json. Aprende o tempo do sinal à primeira tecla, duração da pressão, intervalos entre teclas e pausas após espaços. A receita continua controlando a permissão de erros de digitação."
+                  }
+                ],
+                [
+                  {
+                    "en": "Touch",
+                    "pt-BR": "Toque"
+                  },
+                  {
+                    "en": "touch-profile.json. Learns reaction time, tap contact duration, double-tap spacing and contact frame intervals from successful exercises. The recipe supplies geometry and any explicit gesture duration.",
+                    "pt-BR": "touch-profile.json. Aprende tempo de reação, duração do contato, espaçamento entre toques duplos e intervalos entre quadros com exercícios bem-sucedidos. A receita informa a geometria e os tempos explícitos dos gestos."
+                  }
+                ]
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Profile files contain derived model parameters and trial identifiers. Use the separate collection export to transfer raw sample streams. The app’s animated Inference tests are for mouse models. Use a profiled keyboard or touch plan and dry_run to inspect its timing.",
+                "pt-BR": "Arquivos de perfil contêm parâmetros derivados do modelo e identificadores de rodadas. Use a exportação separada da coleção para transferir amostras brutas. Os testes animados em Inference tests são para modelos de mouse. Use um plano com perfil de teclado ou toque e dry_run para inspecionar os tempos."
+              }
+            }
+          ]
+        },
+        {
+          "id": "engine",
+          "title": {
+            "en": "Use portable profiles from the engine",
+            "pt-BR": "Use perfis portáteis no motor"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "The profile operation accepts actions train, import, export, inspect and plan. Select mouse, keyboard or touch with device. For train and import supply a collection_id. For inspect, export and plan supply model as a file path reference or collection ID reference. Export and import also take a path. Leave base out to train fresh, or supply a file or collection model reference to refine it. A data_dir override uses a different collections folder.",
+                "pt-BR": "A operação profile aceita as ações train, import, export, inspect e plan. Selecione mouse, keyboard ou touch em device. Para train e import, informe collection_id. Para inspect, export e plan, forneça model como referência a um arquivo ou ID de coleção. Export e import também recebem path. Omita base para treinar do zero ou informe uma referência a arquivo ou coleção para refinar. data_dir permite usar outra pasta de coleções."
+              }
+            },
+            {
+              "type": "code",
+              "language": "json",
+              "caption": {
+                "en": "Example request to fine-tune a keyboard profile",
+                "pt-BR": "Exemplo para refinar um perfil de teclado"
+              },
+              "code": "{\n  \"action\": \"train\",\n  \"device\": \"keyboard\",\n  \"collection_id\": \"<collection UUID>\",\n  \"base\": {\n    \"kind\": \"file\",\n    \"path\": \"keyboard-profile.json\"\n  }\n}"
+            },
+            {
+              "type": "code",
+              "language": "powershell",
+              "caption": {
+                "en": "Submit a saved profile request and write its result",
+                "pt-BR": "Envie uma solicitação salva de perfil e grave o resultado"
+              },
+              "code": ".\\mimetism.exe profile request.json result.json | Out-Host"
+            },
+            {
+              "type": "code",
+              "language": "json",
+              "caption": {
+                "en": "Generate a timed keyboard plan from a portable file",
+                "pt-BR": "Gere um plano temporizado de teclado a partir de um arquivo portátil"
+              },
+              "code": "{\n  \"action\": \"plan\",\n  \"device\": \"keyboard\",\n  \"model\": {\n    \"kind\": \"file\",\n    \"path\": \"keyboard-profile.json\"\n  },\n  \"recipe\": {\n    \"seed\": 21,\n    \"actions\": [\n      {\n        \"action\": \"type_text\",\n        \"text\": \"Hello\",\n        \"mistakes\": false\n      }\n    ]\n  }\n}"
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "The same request can be sent to Mimetism.profile in Python and Node.js or to the profile MCP tool as its request argument. Profile calls return metadata, or a Timeline for plan. For mouse inference, use the existing plan_mouse operation with an imported collection or an exported mouse-model.json.",
+                "pt-BR": "A mesma solicitação pode ser enviada a Mimetism.profile no Python e Node.js ou à ferramenta profile do MCP no argumento request. As chamadas retornam metadados ou uma Timeline para plan. Para inferência de mouse, use a operação plan_mouse com uma coleção importada ou um mouse-model.json exportado."
+              }
+            },
+            {
+              "type": "link",
+              "href": "api",
+              "text": {
+                "en": "Python and Node.js method reference",
+                "pt-BR": "Referência dos métodos em Python e Node.js"
+              }
+            },
+            {
+              "type": "link",
+              "href": "mcp",
+              "text": {
+                "en": "MCP client setup",
+                "pt-BR": "Configuração do cliente MCP"
               }
             }
           ]
@@ -2334,6 +2700,30 @@
               }
             }
           ]
+        },
+        {
+          "id": "personal-profiles",
+          "title": {
+            "en": "Personal profiles",
+            "pt-BR": "Perfis pessoais"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Call profile(request) in either SDK to train, import, export, inspect, or plan with a personal profile. Transfer commands return ProfileInfo with the device, collection ID, fit time, and fitted round count. A plan request returns a Timeline.",
+                "pt-BR": "Chame profile(request) em qualquer SDK para treinar, importar, exportar, consultar ou planejar com um perfil pessoal. Comandos de transferência retornam ProfileInfo com dispositivo, ID da coleção, instante do ajuste e quantidade de rodadas. Uma solicitação plan retorna uma Timeline."
+              }
+            },
+            {
+              "type": "link",
+              "text": {
+                "en": "See the profile request fields",
+                "pt-BR": "Veja os campos da solicitação de perfil"
+              },
+              "href": "profiles"
+            }
+          ]
         }
       ]
     },
@@ -2652,6 +3042,16 @@
                     "en": "Prints command syntax.",
                     "pt-BR": "Mostra a sintaxe dos comandos."
                   }
+                ],
+                [
+                  {
+                    "en": "mimetism.exe profile REQUEST.json [OUTPUT.json]",
+                    "pt-BR": "mimetism.exe profile REQUEST.json [OUTPUT.json]"
+                  },
+                  {
+                    "en": "Runs a JSON profile command such as training, import, export or planning.",
+                    "pt-BR": "Executa um comando JSON de perfil como treino, importação, exportação ou planejamento."
+                  }
                 ]
               ]
             },
@@ -2669,6 +3069,14 @@
                 "pt-BR": "Configuração e referência de ferramentas MCP"
               },
               "href": "mcp"
+            },
+            {
+              "type": "link",
+              "text": {
+                "en": "Profile command examples",
+                "pt-BR": "Exemplos de comandos de perfil"
+              },
+              "href": "profiles"
             }
           ]
         },
@@ -3171,6 +3579,16 @@
                     "en": "Send real mouse, keyboard, or touch input to the named foreground Windows window. Returns a dispatch report.",
                     "pt-BR": "Envie entradas reais de mouse, teclado ou toque à janela Windows indicada em primeiro plano. Retorna um relatório de envio."
                   }
+                ],
+                [
+                  {
+                    "en": "profile",
+                    "pt-BR": "profile"
+                  },
+                  {
+                    "en": "Train fresh or refine a mouse, keyboard, or touch profile. Import, export, inspect, or plan from a compatible file or collection.",
+                    "pt-BR": "Treine do zero ou refine um perfil de mouse, teclado ou toque. Importe, exporte, consulte ou planeje a partir de um arquivo ou coleção compatível."
+                  }
                 ]
               ]
             },
@@ -3188,6 +3606,14 @@
                 "en": "Shared data shapes for collections, models, and plans",
                 "pt-BR": "Estruturas compartilhadas de coleções, modelos e planos"
               }
+            },
+            {
+              "type": "link",
+              "text": {
+                "en": "Profile training and exchange",
+                "pt-BR": "Treino e troca de perfis"
+              },
+              "href": "profiles"
             }
           ]
         },
@@ -3602,6 +4028,7 @@
         "features",
         "walkthroughs",
         "training",
+        "profiles",
         "advanced",
         "playback"
       ]

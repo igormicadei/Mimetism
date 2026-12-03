@@ -3,7 +3,7 @@
 Install the tarball in a Windows x64 project with Node.js 22 or later.
 
 ```powershell
-npm install C:\path\to\mimetism-0.2.0.tgz
+npm install C:\path\to\mimetism-0.3.0.tgz
 ```
 
 ```typescript

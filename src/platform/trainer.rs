@@ -1,31 +1,108 @@
-use super::{App, Page, enable, export_path, replay, win};
+use super::{App, Page, dialog, enable, export_path, profile_file_dialog, replay, win};
 use crate::{
+    model::Status,
+    profile_store::{StoredProfile, matches_device},
     storage::{self, Collection},
     training::{Audit, PROFILE_FILE, Profile, ValidationReport},
 };
 use anyhow::{Context, Result, ensure};
+use mimetism::profiles::{InputDevice, TimingProfile};
 use std::{
     collections::BTreeSet,
     sync::mpsc::{self, Receiver, TryRecvError},
     thread,
 };
-use windows_sys::Win32::UI::WindowsAndMessaging::{SW_HIDE, SW_SHOWNA, ShowWindow};
+use windows_sys::Win32::UI::WindowsAndMessaging::{
+    CB_GETCURSEL, IDYES, MB_DEFBUTTON2, MB_ICONWARNING, MB_YESNO, SW_HIDE, SW_SHOWNA, ShowWindow,
+};
 
 pub(super) struct Trainer {
     pub audit: Audit,
     pub profile: Option<Profile>,
     pub validation: Option<ValidationReport>,
     pub note: String,
-    job: Option<Receiver<Result<Profile>>>,
+    timing: [Option<TimingProfile>; 2],
+    counts: [usize; 2],
+    sessions: [usize; 2],
+    job: Option<Receiver<Result<StoredProfile>>>,
 }
 
 impl Trainer {
     pub fn is_training(&self) -> bool {
         self.job.is_some()
     }
+
+    pub fn timing(&self, device: InputDevice) -> Option<&TimingProfile> {
+        match device {
+            InputDevice::Keyboard => self.timing[0].as_ref(),
+            InputDevice::Touch => self.timing[1].as_ref(),
+            InputDevice::Mouse => None,
+        }
+    }
+
+    pub fn recognized(&self, device: InputDevice) -> usize {
+        match device {
+            InputDevice::Mouse => self.audit.recognized,
+            InputDevice::Keyboard => self.counts[0],
+            InputDevice::Touch => self.counts[1],
+        }
+    }
+
+    pub fn sessions(&self, device: InputDevice) -> usize {
+        match device {
+            InputDevice::Mouse => self.audit.sessions,
+            InputDevice::Keyboard => self.sessions[0],
+            InputDevice::Touch => self.sessions[1],
+        }
+    }
+
+    pub fn refresh_counts(&mut self, collection: &Collection) {
+        self.audit = Audit::from_collection(collection);
+        for (index, device) in [InputDevice::Keyboard, InputDevice::Touch]
+            .into_iter()
+            .enumerate()
+        {
+            let eligible = collection.summaries.iter().filter(|round| {
+                round.usable()
+                    && round.status == Status::Recognized
+                    && matches_device(round.trial.condition.task, device)
+            });
+            self.counts[index] = eligible.clone().count();
+            self.sessions[index] = eligible
+                .map(|r| &r.session_id)
+                .collect::<BTreeSet<_>>()
+                .len();
+        }
+    }
+
+    fn has_profile(&self, device: InputDevice) -> bool {
+        if device == InputDevice::Mouse {
+            self.profile.is_some()
+        } else {
+            self.timing(device).is_some()
+        }
+    }
+
+    fn set_profile(&mut self, value: StoredProfile) {
+        match value {
+            StoredProfile::Mouse(mouse) => {
+                self.profile = Some(*mouse);
+                self.validation = None;
+            }
+            StoredProfile::Timing(profile) => {
+                let index = usize::from(profile.device == InputDevice::Touch);
+                self.timing[index] = Some(profile);
+            }
+        }
+    }
 }
 
 impl App {
+    pub(super) fn profile_device(&self) -> InputDevice {
+        let index = win::send(self.selector.profile_device, CB_GETCURSEL, 0, 0).max(0) as usize;
+        InputDevice::ALL.get(index).copied().unwrap_or_default()
+    }
+
     pub(super) fn refresh_workspace_controls(&self) {
         let s = &self.selector;
         let trainer = self.trainer.as_ref();
@@ -43,7 +120,15 @@ impl App {
         {
             toggle(handle, collecting);
         }
-        toggle(s.train_model, self.page == Page::Train);
+        for handle in [
+            s.profile_device,
+            s.train_model,
+            s.fine_tune,
+            s.import_profile,
+            s.export_profile,
+        ] {
+            toggle(handle, self.page == Page::Train);
+        }
         toggle(s.validate_model, self.page == Page::Inference);
         toggle(s.export_plans, self.page == Page::Inference);
         enable(s.collection, !is_busy && self.job.is_none());
@@ -51,10 +136,15 @@ impl App {
             s.delete,
             !is_busy && self.collection.is_some() && self.job.is_none(),
         );
-        enable(
-            s.train_model,
-            !is_busy && trainer.is_some_and(|trainer| trainer.audit.recognized >= 3),
-        );
+        let device = self.profile_device();
+        let ready = !is_busy && self.job.is_none() && self.collection.is_some();
+        let has_profile = trainer.is_some_and(|trainer| trainer.has_profile(device));
+        let recognized = trainer.map_or(0, |trainer| trainer.recognized(device));
+        enable(s.profile_device, !is_busy);
+        enable(s.train_model, ready && recognized >= 3);
+        enable(s.fine_tune, ready && has_profile && recognized > 0);
+        enable(s.import_profile, ready);
+        enable(s.export_profile, ready && has_profile);
         enable(
             s.validate_model,
             !is_busy
@@ -74,7 +164,7 @@ impl App {
             if is_busy {
                 "Training…"
             } else {
-                "Train mouse model"
+                "Train fresh"
             },
         );
         for tab in s.nav {
@@ -95,12 +185,16 @@ impl App {
             return;
         };
         let mut trainer = Trainer {
-            audit: Audit::from_collection(collection),
+            audit: Audit::default(),
             profile: None,
             validation: None,
             note: String::new(),
+            timing: [None, None],
+            counts: [0; 2],
+            sessions: [0; 2],
             job: None,
         };
+        trainer.refresh_counts(collection);
         if collection.path.join(PROFILE_FILE).is_file() {
             match Profile::load(&collection.path) {
                 Ok(profile) if profile.collection_id == collection.manifest.collection_id => {
@@ -117,10 +211,23 @@ impl App {
                 Err(error) => trainer.note = format!("Could not open the saved profile. {error:#}"),
             }
         }
+        for device in [InputDevice::Keyboard, InputDevice::Touch] {
+            let path = collection.path.join(device.file_name());
+            if path.is_file() {
+                match StoredProfile::read(device, &path) {
+                    Ok(profile) => trainer.set_profile(profile),
+                    Err(error) => {
+                        trainer.note =
+                            format!("Could not open the {} profile. {error:#}", device.label())
+                    }
+                }
+            }
+        }
         self.trainer = Some(trainer);
     }
 
-    pub(super) fn start_model_training(&mut self) -> Result<()> {
+    pub(super) fn start_model_training(&mut self, fine_tune: bool) -> Result<()> {
+        let device = self.profile_device();
         let collection = self
             .collection
             .as_ref()
@@ -128,18 +235,25 @@ impl App {
         let trainer = self
             .trainer
             .as_mut()
-            .context("Open the mouse model screen first")?;
+            .context("Open the training screen first")?;
         ensure!(trainer.job.is_none(), "Training is already running");
         let root = self.root.clone();
         let collection_id = collection.manifest.collection_id.clone();
         let (tx, rx) = mpsc::sync_channel(1);
         trainer.job = Some(rx);
-        trainer.note = "Checking the trial files and fitting the mouse model…".into();
+        trainer.note = format!(
+            "{} the {} profile…",
+            if fine_tune { "Fine-tuning" } else { "Fitting" },
+            device.label().to_lowercase()
+        );
         thread::spawn(move || {
-            let fit = || -> Result<Profile> {
+            let fit = || -> Result<StoredProfile> {
                 let collection = Collection::open(&root, &collection_id)?;
-                let trained = Profile::train(&collection)?;
-                trained.save(&collection.path)?;
+                let base = fine_tune
+                    .then(|| StoredProfile::read(device, &collection.path.join(device.file_name())))
+                    .transpose()?;
+                let trained = StoredProfile::fit(&collection, device, base)?;
+                trained.save(&collection)?;
                 Ok(trained)
             };
             let _ = tx.send(fit());
@@ -158,9 +272,12 @@ impl App {
         };
         match job.try_recv() {
             Ok(Ok(profile)) => {
-                trainer.note = "Profile saved to this collection.".into();
-                trainer.validation = None;
-                trainer.profile = Some(profile);
+                trainer.note = format!(
+                    "{} profile saved with {} fitted rounds.",
+                    profile.device().label(),
+                    profile.info().samples
+                );
+                trainer.set_profile(profile);
             }
             Ok(Err(error)) => trainer.note = format!("Training failed. {error:#}"),
             Err(TryRecvError::Empty) => return,
@@ -169,6 +286,78 @@ impl App {
         trainer.job = None;
         self.refresh_workspace_controls();
         self.invalidate(self.main);
+    }
+
+    pub(super) fn import_selected_profile(&mut self) -> Result<()> {
+        let device = self.profile_device();
+        let collection = self
+            .collection
+            .as_ref()
+            .context("Select a saved collection first")?;
+        let trainer = self
+            .trainer
+            .as_mut()
+            .context("Open the training screen first")?;
+        ensure!(
+            !trainer.is_training(),
+            "Finish the current training job first"
+        );
+        let Some(path) =
+            profile_file_dialog(self.main, &self.root, None, "json", "Input profiles")?
+        else {
+            return Ok(());
+        };
+        if collection.path.join(device.file_name()).is_file()
+            && dialog(
+                self.main,
+                "Replace profile",
+                &format!(
+                    "Replace the {} profile in this collection?",
+                    device.label().to_lowercase()
+                ),
+                MB_YESNO | MB_ICONWARNING | MB_DEFBUTTON2,
+            ) != IDYES
+        {
+            return Ok(());
+        }
+        let imported = StoredProfile::import(collection, device, &path)?;
+        trainer.set_profile(imported);
+        trainer.note = format!(
+            "{} profile imported. Add new rounds and choose Fine-tune to update it.",
+            device.label()
+        );
+        self.refresh_workspace_controls();
+        self.invalidate(self.main);
+        Ok(())
+    }
+
+    pub(super) fn export_selected_profile(&mut self) -> Result<()> {
+        let device = self.profile_device();
+        let collection = self
+            .collection
+            .as_ref()
+            .context("Select a saved collection first")?;
+        let trainer = self
+            .trainer
+            .as_mut()
+            .context("Open the training screen first")?;
+        ensure!(
+            !trainer.is_training(),
+            "Finish the current training job first"
+        );
+        let profile = StoredProfile::read(device, &collection.path.join(device.file_name()))?;
+        if let Some(path) = export_path(
+            self.main,
+            &self.root,
+            device.file_name(),
+            "json",
+            "Input profiles",
+        )? {
+            profile.write(&path)?;
+            trainer.note = format!("{} profile exported.", device.label());
+            self.invalidate(self.main);
+        }
+        Ok(())
     }
 
     pub(super) fn start_model_validation(&mut self) -> Result<()> {

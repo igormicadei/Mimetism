@@ -4,9 +4,10 @@ use crate::{
     platform::{
         trainer::Trainer,
         win,
-        workspace::{BODY_LEFT, Frame, Page, RAIL},
+        workspace::{BODY_LEFT, Frame, Page, RAIL, TRAINING_STATS_TOP},
     },
 };
+use mimetism::profiles::InputDevice;
 use windows_sys::Win32::{
     Graphics::Gdi::{
         DT_CENTER, DT_END_ELLIPSIS, DT_LEFT, DT_RIGHT, DT_SINGLELINE, DT_VCENTER, DT_WORDBREAK,
@@ -375,15 +376,19 @@ pub fn collection(c: &Canvas, frame: Frame, d: Dashboard<'_>) {
     );
 }
 
-fn stats(c: &Canvas, frame: Frame, values: [(&str, String); 3]) {
+fn stats(c: &Canvas, frame: Frame, top: i32, values: [(&str, String); 3]) {
     let width = (frame.right - BODY_LEFT - 24) / 3;
     for (i, (label, value)) in values.into_iter().enumerate() {
         let left = BODY_LEFT + i as i32 * (width + 12);
-        let right = left + width;
-        c.card(frame.area(left, 119, right, 206), Some(WHITE), Some(LINE));
+        let right = if i == 2 { frame.right } else { left + width };
+        c.card(
+            frame.area(left, top, right, top + 87),
+            Some(WHITE),
+            Some(LINE),
+        );
         c.text(
             &value,
-            frame.area(left + 16, 129, right - 10, 169),
+            frame.area(left + 16, top + 10, right - 10, top + 50),
             28,
             650,
             ACCENT,
@@ -391,7 +396,7 @@ fn stats(c: &Canvas, frame: Frame, values: [(&str, String); 3]) {
         );
         c.text(
             label,
-            frame.area(left + 16, 175, right - 10, 197),
+            frame.area(left + 16, top + 56, right - 10, top + 78),
             14,
             500,
             MUTED,
@@ -400,13 +405,25 @@ fn stats(c: &Canvas, frame: Frame, values: [(&str, String); 3]) {
     }
 }
 
-pub fn training(c: &Canvas, frame: Frame, trainer: Option<&Trainer>) {
+pub fn training(c: &Canvas, frame: Frame, trainer: Option<&Trainer>, device: InputDevice) {
     let a = |l, t, r, b| frame.area(l, t, r, b);
+    c.text(
+        "Profile",
+        a(BODY_LEFT, 113, BODY_LEFT + 69, 142),
+        13,
+        600,
+        MUTED,
+        DT_SINGLELINE | DT_VCENTER,
+    );
+    if device != InputDevice::Mouse {
+        timing_training(c, frame, trainer, device);
+        return;
+    }
     let Some(trainer) = trainer else {
         empty_model(
             c,
             frame,
-            "Select a saved collection to train a mouse model.",
+            "Select a saved collection, or create a new one in Collect data.",
         );
         return;
     };
@@ -414,6 +431,7 @@ pub fn training(c: &Canvas, frame: Frame, trainer: Option<&Trainer>) {
     stats(
         c,
         frame,
+        TRAINING_STATS_TOP,
         [
             ("Recorded mouse rounds", trainer.audit.rounds.to_string()),
             (
@@ -425,23 +443,23 @@ pub fn training(c: &Canvas, frame: Frame, trainer: Option<&Trainer>) {
     );
 
     let split = frame.split;
-    c.card(a(BODY_LEFT, 222, split, 484), Some(WHITE), Some(LINE));
+    c.card(a(BODY_LEFT, 259, split, 484), Some(WHITE), Some(LINE));
     c.card(
-        a(split + 13, 222, frame.right, 484),
+        a(split + 13, 259, frame.right, 484),
         Some(WHITE),
         Some(LINE),
     );
     c.text(
         "Mouse path",
-        a(BODY_LEFT + 16, 234, split - 10, 266),
+        a(BODY_LEFT + 16, 271, split - 10, 303),
         20,
         650,
         INK,
         DT_SINGLELINE,
     );
     c.text(
-        "Timing on held-out data",
-        a(split + 30, 234, frame.right - 12, 266),
+        "Holdout timing",
+        a(split + 30, 271, frame.right - 12, 303),
         20,
         650,
         INK,
@@ -451,7 +469,7 @@ pub fn training(c: &Canvas, frame: Frame, trainer: Option<&Trainer>) {
         let (recorded, fitted) = profile.plot();
         model_path_chart(
             c,
-            a(BODY_LEFT + 24, 291, split - 25, 405),
+            a(BODY_LEFT + 24, 323, split - 25, 418),
             &recorded,
             &fitted,
         );
@@ -480,7 +498,7 @@ pub fn training(c: &Canvas, frame: Frame, trainer: Option<&Trainer>) {
                     "{} fit rounds · {} held out",
                     heldout.train_trials, heldout.test_trials
                 ),
-                a(split + 30, 274, frame.right - 14, 303),
+                a(split + 30, 305, frame.right - 14, 331),
                 14,
                 400,
                 MUTED,
@@ -500,7 +518,7 @@ pub fn training(c: &Canvas, frame: Frame, trainer: Option<&Trainer>) {
             .into_iter()
             .enumerate()
             {
-                let y = 310 + i as i32 * 33;
+                let y = 333 + i as i32 * 29;
                 c.text(
                     &text,
                     a(split + 30, y, frame.right - 14, y + 27),
@@ -512,7 +530,7 @@ pub fn training(c: &Canvas, frame: Frame, trainer: Option<&Trainer>) {
             }
             c.text(
                 &format!("Mean absolute error · {} scored", heldout.scored_approaches),
-                a(split + 30, 418, frame.right - 14, 467),
+                a(split + 30, 424, frame.right - 14, 472),
                 14,
                 400,
                 MUTED,
@@ -521,7 +539,7 @@ pub fn training(c: &Canvas, frame: Frame, trainer: Option<&Trainer>) {
         } else {
             c.text(
                 "A second capture session enables held-out timing evaluation.",
-                a(split + 30, 282, frame.right - 16, 444),
+                a(split + 30, 315, frame.right - 16, 444),
                 15,
                 400,
                 MUTED,
@@ -531,7 +549,7 @@ pub fn training(c: &Canvas, frame: Frame, trainer: Option<&Trainer>) {
     } else {
         c.text(
             "Train to see the fitted path.",
-            a(BODY_LEFT + 18, 287, split - 18, 436),
+            a(BODY_LEFT + 18, 315, split - 18, 436),
             15,
             400,
             MUTED,
@@ -539,7 +557,7 @@ pub fn training(c: &Canvas, frame: Frame, trainer: Option<&Trainer>) {
         );
         c.text(
             "Add a second capture session to evaluate timings on held-out rounds.",
-            a(split + 30, 287, frame.right - 18, 436),
+            a(split + 30, 315, frame.right - 18, 436),
             15,
             400,
             MUTED,
@@ -560,7 +578,7 @@ pub fn training(c: &Canvas, frame: Frame, trainer: Option<&Trainer>) {
     );
     c.text(
         &status,
-        a(BODY_LEFT, 506, frame.right, 531),
+        a(BODY_LEFT, 493, frame.right, 516),
         14,
         500,
         MUTED,
@@ -578,7 +596,132 @@ pub fn training(c: &Canvas, frame: Frame, trainer: Option<&Trainer>) {
     };
     c.text(
         &note,
-        a(BODY_LEFT, 538, frame.right, 576),
+        a(
+            BODY_LEFT,
+            516,
+            frame.right,
+            if frame.compact_profile_actions() {
+                549
+            } else {
+                576
+            },
+        ),
+        15,
+        600,
+        TEAL,
+        DT_WORDBREAK | DT_END_ELLIPSIS,
+    );
+}
+
+fn timing_training(c: &Canvas, frame: Frame, trainer: Option<&Trainer>, device: InputDevice) {
+    let Some(trainer) = trainer else {
+        empty_model(
+            c,
+            frame,
+            "Select a saved collection, or create a new one in Collect data.",
+        );
+        return;
+    };
+    let a = |l, t, r, b| frame.area(l, t, r, b);
+    let profile = trainer.timing(device);
+    let recognized = trainer.recognized(device);
+    let keyboard = device == InputDevice::Keyboard;
+    stats(
+        c,
+        frame,
+        TRAINING_STATS_TOP,
+        [
+            ("Recognized rounds", recognized.to_string()),
+            (
+                "Fitted rounds",
+                profile.map_or_else(|| "—".into(), |p| p.trial_ids.len().to_string()),
+            ),
+            ("Capture sessions", trainer.sessions(device).to_string()),
+        ],
+    );
+    c.card(a(BODY_LEFT, 259, frame.right, 486), Some(WHITE), Some(LINE));
+    c.text(
+        if keyboard {
+            "Typing timing"
+        } else {
+            "Touch timing"
+        },
+        a(BODY_LEFT + 18, 272, frame.right - 14, 304),
+        20,
+        650,
+        INK,
+        DT_SINGLELINE,
+    );
+    if let Some(profile) = profile {
+        let metrics = if keyboard {
+            [
+                ("Cue to first key", profile.reaction),
+                ("Key hold", profile.hold),
+                ("Between keys", profile.gap),
+                ("After a space", profile.word_gap),
+            ]
+        } else {
+            [
+                ("Cue to first contact", profile.reaction),
+                ("Tap contact", profile.hold),
+                ("Between taps", profile.gap),
+                ("Contact frame interval", profile.frame),
+            ]
+        };
+        for (index, (name, distribution)) in metrics.into_iter().enumerate() {
+            let y = 311 + 37 * index as i32;
+            let value = distribution
+                .mean_ms()
+                .map_or_else(|| "—".into(), |ms| format!("{ms:.0} ms"));
+            c.text(
+                name,
+                a(BODY_LEFT + 20, y, frame.right - 112, y + 29),
+                16,
+                500,
+                INK,
+                DT_SINGLELINE | DT_VCENTER,
+            );
+            c.text(
+                &value,
+                a(frame.right - 107, y, frame.right - 20, y + 29),
+                16,
+                650,
+                ACCENT,
+                DT_RIGHT | DT_SINGLELINE | DT_VCENTER,
+            );
+            if index < metrics.len() - 1 {
+                c.fill(a(BODY_LEFT + 20, y + 33, frame.right - 20, y + 34), LINE);
+            }
+        }
+    } else {
+        c.text(
+            "Train fresh from successful rounds, or import a profile for this device.",
+            a(BODY_LEFT + 20, 317, frame.right - 22, 441),
+            15,
+            400,
+            MUTED,
+            DT_WORDBREAK,
+        );
+    }
+    let note = if !trainer.note.is_empty() {
+        trainer.note.as_str()
+    } else if profile.is_some() {
+        "Collect new rounds and choose Fine-tune to add them to this profile."
+    } else {
+        "Collect three successful rounds to train a fresh profile."
+    };
+    c.text(
+        note,
+        a(
+            BODY_LEFT,
+            513,
+            frame.right,
+            if frame.compact_profile_actions() {
+                549
+            } else {
+                576
+            },
+        ),
         15,
         600,
         TEAL,
@@ -635,6 +778,7 @@ pub fn inference(c: &Canvas, frame: Frame, trainer: Option<&Trainer>, layout: &L
     stats(
         c,
         frame,
+        119,
         [
             ("Last run accepted", outcomes),
             ("Actions replayed", actions),

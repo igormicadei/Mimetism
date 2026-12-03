@@ -2,6 +2,7 @@ import {
   Mimetism,
   type AppProcess,
   type PlaybackSignal,
+  type ProfileRequest,
   type Recipe,
   type Timeline,
 } from "mimetism";
@@ -22,6 +23,15 @@ export async function plan(client: Mimetism): Promise<Timeline> {
     }
   }
   return timeline;
+}
+
+export async function profile(client: Mimetism): Promise<number> {
+  const request: ProfileRequest = {
+    action: "inspect", device: "mouse", model: { kind: "file", path: "profile.json" },
+  };
+  const result = await client.profile(request);
+  if ("samples" in result) return result.samples;
+  throw new Error("Expected profile information");
 }
 
 export function launch(client: Mimetism): AppProcess {

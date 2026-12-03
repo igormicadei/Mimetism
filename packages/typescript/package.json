@@ -1,6 +1,6 @@
 {
   "name": "mimetism",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Node SDK for Mimetism collection, planning, training and Windows playback",
   "type": "commonjs",
   "main": "./dist/index.js",
