@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "mimetism": {
+      "command": "mimetism",
+      "args": [
+        "mcp"
+      ]
+    }
+  }
+}

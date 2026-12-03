@@ -1,0 +1,34 @@
+{
+  "manifest_version": "0.3",
+  "name": "mimetism",
+  "display_name": "Mimetism",
+  "version": "0.1.0",
+  "description": "Plan, simulate, and play timed mouse, keyboard, and touchscreen input on Windows.",
+  "author": {
+    "name": "Igor Micadei",
+    "url": "https://github.com/igormicadei"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/igormicadei/Mimetism.git"
+  },
+  "homepage": "https://igormicadei.github.io/Mimetism/en/mcp.html",
+  "documentation": "https://igormicadei.github.io/Mimetism/en/mcp.html",
+  "support": "https://github.com/igormicadei/Mimetism/issues",
+  "server": {
+    "type": "binary",
+    "entry_point": "server/mimetism.exe",
+    "mcp_config": {
+      "command": "${__dirname}/server/mimetism.exe",
+      "args": [
+        "mcp"
+      ]
+    }
+  },
+  "tools_generated": true,
+  "compatibility": {
+    "platforms": [
+      "win32"
+    ]
+  }
+}

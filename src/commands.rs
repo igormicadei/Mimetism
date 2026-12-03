@@ -17,6 +17,7 @@ const HELP: &str = "Mimetism
   dry-run PLAN.json [--round N] [--report REPORT.json]
   play PLAN.json --window-title TITLE [--round N] [--report REPORT.json]
   [--data-dir DIRECTORY] [--train-mouse]
+  mcp [--data-dir DIRECTORY] (Windows, mcp feature)
 ";
 
 pub fn run() -> Option<Result<()>> {
@@ -26,6 +27,14 @@ pub fn run() -> Option<Result<()>> {
     #[cfg(windows)]
     if command == "sdk" {
         return Some(ensure_end(&mut args).and_then(|()| crate::sdk::run()));
+    }
+    if command == "mcp" {
+        #[cfg(all(windows, feature = "mcp"))]
+        return Some(crate::mcp::run(args));
+        #[cfg(not(all(windows, feature = "mcp")))]
+        return Some(Err(anyhow::anyhow!(
+            "MCP requires Windows and a build with --features mcp"
+        )));
     }
     if !matches!(
         command,

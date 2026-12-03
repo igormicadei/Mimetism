@@ -9,6 +9,7 @@ pub const MAX_DURATION_US: u64 = 30 * 60 * 1_000_000;
 pub const MAX_TOUCH_CONTACTS: usize = 256;
 pub const BUNDLE_VERSION: u32 = 1;
 
+#[cfg_attr(feature = "mcp", derive(schemars::JsonSchema))]
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum PlanFile {
@@ -56,6 +57,7 @@ impl PlanFile {
     }
 }
 
+#[cfg_attr(feature = "mcp", derive(schemars::JsonSchema))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Timeline {
     pub schema_version: u32,
@@ -66,6 +68,7 @@ pub struct Timeline {
     pub events: Vec<Event>,
 }
 
+#[cfg_attr(feature = "mcp", derive(schemars::JsonSchema))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum Generator {
@@ -80,6 +83,7 @@ pub enum Generator {
     },
 }
 
+#[cfg_attr(feature = "mcp", derive(schemars::JsonSchema))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Event {
     pub t_us: u64,
@@ -88,6 +92,7 @@ pub struct Event {
     pub kind: EventKind,
 }
 
+#[cfg_attr(feature = "mcp", derive(schemars::JsonSchema))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum EventKind {
@@ -98,6 +103,7 @@ pub enum EventKind {
     TouchFrame { contacts: Vec<Contact> },
 }
 
+#[cfg_attr(feature = "mcp", derive(schemars::JsonSchema))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "mode", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Key {
@@ -120,6 +126,7 @@ impl Key {
     }
 }
 
+#[cfg_attr(feature = "mcp", derive(schemars::JsonSchema))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Contact {
     pub id: u32,
@@ -146,6 +153,7 @@ impl Contact {
     }
 }
 
+#[cfg_attr(feature = "mcp", derive(schemars::JsonSchema))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum TouchPhase {

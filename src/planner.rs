@@ -15,17 +15,23 @@ pub use typing::{KeyboardLayout, MistakeCharacters, TypingLanguage};
 
 pub const GENERATOR_VERSION: u32 = 2;
 
+#[cfg_attr(feature = "mcp", derive(schemars::JsonSchema))]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Recipe {
+    /// Seeds the planner. Reuse the same recipe and generator version to reproduce a plan.
     pub seed: u64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    /// Display snapshot for actions that use physical desktop coordinates.
     pub layout: Option<Layout>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    /// Starting pointer position for mouse paths, in signed physical desktop pixels.
     pub mouse_start: Option<Point>,
+    #[cfg_attr(feature = "mcp", schemars(length(min = 1, max = 256)))]
     pub actions: Vec<Action>,
 }
 
+#[cfg_attr(feature = "mcp", derive(schemars::JsonSchema))]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "action", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Action {
@@ -82,6 +88,8 @@ pub enum Action {
     TypeText {
         text: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
+        /// Allow seeded mistakes when true. False types the requested text even with a correction.
+        /// When omitted, a supplied correction still applies.
         mistakes: Option<bool>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         keyboard_layout: Option<KeyboardLayout>,
@@ -127,6 +135,7 @@ const fn unit_scale() -> f64 {
     1.0
 }
 
+#[cfg_attr(feature = "mcp", derive(schemars::JsonSchema))]
 #[derive(Debug, Clone, Copy, Default, Serialize, Deserialize)]
 #[serde(tag = "mode", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Follow {
@@ -138,6 +147,7 @@ pub enum Follow {
     },
 }
 
+#[cfg_attr(feature = "mcp", derive(schemars::JsonSchema))]
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Correction {

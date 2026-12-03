@@ -100,6 +100,20 @@ const report = await client.dryRun(plan);
 
 Set `mistakes` to `false` for exact text with variable key timing, or `true` for seeded slips and timed corrections. The planner supports US, ABNT2, and legacy French AZERTY layouts, language-specific close-word lists, and letters-only or ASCII-digits-only mistakes.
 
+## MCP server for agents
+
+Install the Windows server from GitHub with the current Rust MSVC toolchain and Visual Studio C++ build tools.
+
+```powershell
+cargo install --locked --git https://github.com/igormicadei/Mimetism.git --branch main --bin mimetism --features mcp
+```
+
+Register `mimetism mcp` as a local stdio server. In Codex, run `codex mcp add mimetism -- mimetism mcp`. For other clients, start with the [stdio configuration](integrations/mcp/mcp.json).
+
+The server exposes tools for plan generation, dry runs, collections, mouse training, and playback in a named foreground window. For clients that install MCP Bundles, run `python scripts/build_mcp_bundle.py` to build the Windows x64 bundle from its [manifest](integrations/mcp/manifest.json).
+
+[MCP setup and tool reference](https://igormicadei.github.io/Mimetism/en/mcp.html) · [Servidor MCP em português](https://igormicadei.github.io/Mimetism/pt-BR/mcp.html)
+
 ## Status
 
 The app, SDK packages, and desktop playback target Windows. Mouse fitting uses CPU statistics and recorded motion. Keyboard and touch currently use seeded baseline generators. SDK packages are built from source and installed from local artifacts. The repository does not yet declare a software license.

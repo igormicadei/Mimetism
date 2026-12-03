@@ -30,9 +30,14 @@ struct Request {
     action: Action,
 }
 
+#[cfg_attr(feature = "mcp", derive(schemars::JsonSchema))]
 #[derive(Deserialize)]
 #[serde(tag = "op", rename_all = "snake_case")]
 enum Action {
+    #[cfg(feature = "mcp")]
+    LaunchApp {
+        data_dir: Option<PathBuf>,
+    },
     Layout,
     CursorPosition,
     ExampleRecipe,
@@ -48,15 +53,22 @@ enum Action {
     },
     Inspect {
         plan: PlanSource,
+        /// One-based round number when the plan is a bundle.
+        #[cfg_attr(feature = "mcp", schemars(range(min = 1)))]
         round: Option<usize>,
     },
     DryRun {
         plan: PlanSource,
+        /// One-based round number when the plan is a bundle.
+        #[cfg_attr(feature = "mcp", schemars(range(min = 1)))]
         round: Option<usize>,
     },
     Play {
         plan: PlanSource,
+        /// One-based round number when the plan is a bundle.
+        #[cfg_attr(feature = "mcp", schemars(range(min = 1)))]
         round: Option<usize>,
+        /// Exact title of the target window. The window must be visible and in the foreground.
         window_title: String,
     },
     ListCollections {
@@ -94,6 +106,8 @@ enum Action {
         data_dir: Option<PathBuf>,
         model: ModelSource,
         layout: Option<Layout>,
+        /// Number of simulated rounds. Defaults to five.
+        #[cfg_attr(feature = "mcp", schemars(range(min = 1, max = 50)))]
         rounds: Option<usize>,
         seed: Option<u64>,
     },
@@ -104,6 +118,7 @@ enum Action {
     },
 }
 
+#[cfg_attr(feature = "mcp", derive(schemars::JsonSchema))]
 #[derive(Deserialize)]
 #[serde(untagged)]
 enum PlanSource {
@@ -120,6 +135,7 @@ impl PlanSource {
     }
 }
 
+#[cfg_attr(feature = "mcp", derive(schemars::JsonSchema))]
 #[derive(Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 enum ModelSource {
@@ -139,29 +155,42 @@ impl ModelSource {
     }
 }
 
+#[cfg_attr(feature = "mcp", derive(schemars::JsonSchema))]
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct MouseTarget {
+    /// Recorded display snapshot. Omit to use the current Windows layout.
     layout: Option<Layout>,
+    #[cfg_attr(feature = "mcp", schemars(schema_with = "mouse_task_schema"))]
     task: Task,
     start: Point,
     target: Rect,
     seed: u64,
     #[serde(default)]
     button: MouseButton,
+    /// Required for drag and located on the starting display.
     drag_source: Option<Rect>,
+    /// Required for scroll. The target rectangle is the visible list area.
     list: Option<ScrollList>,
     hold_us: Option<u64>,
     follow_us: Option<u64>,
     double_click_us: Option<u64>,
 }
 
+#[cfg_attr(feature = "mcp", derive(schemars::JsonSchema))]
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct ScrollList {
     row_px: i32,
     max_offset_px: f64,
+    /// Zero-based item index.
     item: usize,
+}
+
+#[cfg(feature = "mcp")]
+fn mouse_task_schema(_: &mut schemars::SchemaGenerator) -> schemars::Schema {
+    let tasks: Vec<_> = Task::ALL.into_iter().filter(|task| task.mouse()).collect();
+    schemars::json_schema!({"type": "string", "enum": tasks})
 }
 
 pub fn run() -> Result<()> {
@@ -174,7 +203,17 @@ pub fn run() -> Result<()> {
             request.protocol_version == PROTOCOL_VERSION,
             "Unsupported SDK protocol version"
         );
-        execute(request.action, input)
+        if !matches!(request.action, Action::Play { .. }) {
+            return execute(request.action, || false);
+        }
+        let cancelled = Arc::new(AtomicBool::new(false));
+        let signal = Arc::clone(&cancelled);
+        // Closing the request pipe cancels even if the client process exits unexpectedly.
+        thread::spawn(move || {
+            let _ = input.read(&mut [0]);
+            signal.store(true, Ordering::Release);
+        });
+        execute(request.action, || cancelled.load(Ordering::Acquire))
     })();
     let response = match response {
         Ok(value) => json!({"protocol_version": PROTOCOL_VERSION, "ok": true, "result": value}),
@@ -189,8 +228,34 @@ pub fn run() -> Result<()> {
     Ok(())
 }
 
-fn execute(action: Action, mut input: impl Read + Send + 'static) -> Result<Value> {
+#[cfg(feature = "mcp")]
+pub(crate) fn action_schema() -> schemars::Schema {
+    schemars::schema_for!(Action)
+}
+
+#[cfg(feature = "mcp")]
+pub(crate) fn execute_tool(arguments: Value, cancelled: impl Fn() -> bool) -> Result<Value> {
+    let action = serde_json::from_value(arguments).context("Invalid Mimetism tool arguments")?;
+    execute(action, cancelled)
+}
+
+fn execute(action: Action, cancelled: impl Fn() -> bool) -> Result<Value> {
     Ok(match action {
+        #[cfg(feature = "mcp")]
+        Action::LaunchApp { data_dir } => {
+            use std::process::{Command, Stdio};
+            let mut command = Command::new(std::env::current_exe()?);
+            if let Some(directory) = data_dir {
+                command.arg("--data-dir").arg(directory);
+            }
+            let child = command
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .spawn()
+                .context("Could not launch the Mimetism workspace")?;
+            json!({"pid": child.id()})
+        }
         Action::Layout => to_value(player::live_layout()?)?,
         Action::CursorPosition => to_value(player::current_cursor()?)?,
         Action::ExampleRecipe => {
@@ -221,16 +286,7 @@ fn execute(action: Action, mut input: impl Read + Send + 'static) -> Result<Valu
         } => {
             let plan = plan.read()?;
             let selected = plan.select_one(round)?;
-            let cancelled = Arc::new(AtomicBool::new(false));
-            let signal = Arc::clone(&cancelled);
-            // Closing the request pipe cancels even if the client process exits unexpectedly.
-            thread::spawn(move || {
-                let _ = input.read(&mut [0]);
-                signal.store(true, Ordering::Release);
-            });
-            to_value(player::play_controlled(selected, &window_title, || {
-                cancelled.load(Ordering::Acquire)
-            })?)?
+            to_value(player::play_controlled(selected, &window_title, cancelled)?)?
         }
         Action::ListCollections { data_dir } => to_value(storage::list(&root(data_dir)?)?)?,
         Action::CreateCollection {

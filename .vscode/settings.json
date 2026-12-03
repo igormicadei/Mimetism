@@ -8,6 +8,13 @@
       "timeoutMs": 120000
     },
     {
+      "id": "mcp-tools-and-bundle",
+      "name": "Mimetism MCP tools and Windows bundle",
+      "executable": "python",
+      "args": ["tests/test_mcp.py"],
+      "timeoutMs": 180000
+    },
+    {
       "id": "published-docs",
       "name": "Published Pages and README links",
       "executable": "python",

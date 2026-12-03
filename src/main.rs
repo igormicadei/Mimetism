@@ -3,6 +3,8 @@
 use mimetism::{model, planner, scheduler, timeline};
 
 mod commands;
+#[cfg(all(windows, feature = "mcp"))]
+mod mcp;
 #[cfg(windows)]
 mod sdk;
 mod storage;

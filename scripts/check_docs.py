@@ -11,7 +11,14 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / ".documentation/site"
 PAGES_PREFIX = "https://igormicadei.github.io/Mimetism/"
-ENTRY_POINTS = ("en/overview.html", "pt-BR/overview.html", "llms.txt", "api.json")
+ENTRY_POINTS = (
+    "en/overview.html",
+    "pt-BR/overview.html",
+    "en/mcp.html",
+    "pt-BR/mcp.html",
+    "llms.txt",
+    "api.json",
+)
 
 
 def check_readme() -> None:

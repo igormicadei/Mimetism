@@ -12,3 +12,5 @@
 /packages/typescript/package.json text eol=lf
 /.documentation/project.json text eol=lf
 /.documentation/site-overrides.css text eol=lf
+/Cargo.lock text eol=lf
+/integrations/mcp/*.json text eol=lf

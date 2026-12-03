@@ -13,6 +13,28 @@ TARGET = "x86_64-pc-windows-msvc"
 BINARY = "mimetism.exe"
 
 
+def build_runtime(target_dir: Path, *, features: str | None = None) -> Path:
+    """Compile the native runtime with the CRT linked into the executable."""
+    env = os.environ.copy()
+    env["CARGO_ENCODED_RUSTFLAGS"] = "-C\x1ftarget-feature=+crt-static"
+    command = [
+        "cargo",
+        "build",
+        "--release",
+        "--locked",
+        "--bin",
+        "mimetism",
+        "--target",
+        TARGET,
+        "--target-dir",
+        str(target_dir),
+    ]
+    if features:
+        command.extend(["--features", features])
+    subprocess.run(command, cwd=ROOT, env=env, check=True)
+    return target_dir / TARGET / "release" / BINARY
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out-dir", type=Path, default=ROOT / "dist")
@@ -28,26 +50,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix="mimetism-packages-") as temporary:
         stage = Path(temporary)
         target_dir = stage / "target"
-        env = os.environ.copy()
-        env["CARGO_ENCODED_RUSTFLAGS"] = "-C\x1ftarget-feature=+crt-static"
-        subprocess.run(
-            [
-                "cargo",
-                "build",
-                "--release",
-                "--locked",
-                "--bin",
-                "mimetism",
-                "--target",
-                TARGET,
-                "--target-dir",
-                str(target_dir),
-            ],
-            cwd=ROOT,
-            env=env,
-            check=True,
-        )
-        binary = target_dir / TARGET / "release" / BINARY
+        binary = build_runtime(target_dir)
         wheel_project = stage / "python"
         node_project = stage / "typescript"
         outputs = stage / "output"

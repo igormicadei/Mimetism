@@ -4,6 +4,7 @@ use anyhow::{Result, ensure};
 use rand::{RngExt, seq::IndexedRandom};
 use serde::{Deserialize, Serialize};
 
+#[cfg_attr(feature = "mcp", derive(schemars::JsonSchema))]
 #[derive(Debug, Clone, Copy, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum KeyboardLayout {
@@ -13,6 +14,7 @@ pub enum KeyboardLayout {
     Azerty,
 }
 
+#[cfg_attr(feature = "mcp", derive(schemars::JsonSchema))]
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 pub enum TypingLanguage {
     #[serde(rename = "en")]
@@ -23,6 +25,7 @@ pub enum TypingLanguage {
     French,
 }
 
+#[cfg_attr(feature = "mcp", derive(schemars::JsonSchema))]
 #[derive(Debug, Clone, Copy, Default, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum MistakeCharacters {
