@@ -1,0 +1,44 @@
+<!doctype html>
+<html class='no-js' lang='pt-BR' data-carbon-theme='white'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>
+<meta name='generator' content='Custom Agents Documentation'><meta name='description' content='Primeiros passos · Mimetism'><title>Primeiros passos · Mimetism</title>
+<link rel='stylesheet' href='../assets/site.css'><link rel='preload' href='../assets/fonts/IBMPlexSans-Regular.woff2' as='font' type='font/woff2' crossorigin><link rel='preload' href='../assets/fonts/IBMPlexSans-Light.woff2' as='font' type='font/woff2' crossorigin><link rel='alternate' hreflang='en' href='../en/quickstart.html'>
+<link rel='alternate' type='text/markdown' href='quickstart.md'><link rel='alternate' type='text/plain' href='../llms.txt' title='LLM documentation index'>
+<script defer src='../assets/site.js'></script></head>
+<body><a class='skip' href='#content'>Ir para o conteúdo</a>
+<header class='shell-header cds--g100'><button id='menu' class='menu-button' type='button' aria-label='Menu' aria-expanded='false' aria-controls='navigation'><svg viewBox='0 0 32 32' aria-hidden='true'><path d='M4 8h24v2H4zm0 7h24v2H4zm0 7h24v2H4z'/></svg></button>
+<a class='brand' href='overview.html'><span class='brand-name'>Mimetism</span><span class='brand-divider' aria-hidden='true'>/</span><span class='brand-version'>0.2.0</span></a>
+<a class='locale-switch cds--btn cds--btn--tertiary' lang='en' aria-label='Mudar idioma para English' href='../en/quickstart.html'><svg viewBox='0 0 32 32' aria-hidden='true'><path d='M16 2a14 14 0 1 0 0 28 14 14 0 0 0 0-28Zm9.8 13h-4.1a21 21 0 0 0-1.8-8.1A12.1 12.1 0 0 1 25.8 15ZM16 4.1c1.5 1.8 3 5.5 3.5 10.9h-7C13 9.6 14.5 5.9 16 4.1ZM12.1 6.9a21 21 0 0 0-1.8 8.1H6.2a12.1 12.1 0 0 1 5.9-8.1ZM6.2 17h4.1a21 21 0 0 0 1.8 8.1A12.1 12.1 0 0 1 6.2 17ZM16 27.9c-1.5-1.8-3-5.5-3.5-10.9h7c-.5 5.4-2 9.1-3.5 10.9Zm3.9-2.8a21 21 0 0 0 1.8-8.1h4.1a12.1 12.1 0 0 1-5.9 8.1Z'/></svg><span>English</span></a></header>
+<div class='mobile-backdrop' id='nav-backdrop' aria-hidden='true' hidden></div>
+<div class='docs-shell'><nav id='navigation' class='side-nav' aria-label='Navegação'>
+<form class='search-shell cds--search' role='search'><label for='search'>Buscar na documentação</label><div class='search-field'><svg class='search-icon' viewBox='0 0 32 32' aria-hidden='true'><path d='M21 3a10 10 0 1 0 6.3 17.8l6.4 6.4-1.4 1.4-6.4-6.4A10 10 0 0 0 21 3Zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16Z'/></svg>
+<input id='search' name='q' type='search' autocomplete='off' spellcheck='false' placeholder='Buscar…' aria-controls='search-results' aria-describedby='search-help search-status' aria-keyshortcuts='Control+K Meta+K /' data-none='Nenhum resultado' data-clear='Limpar busca' data-count='resultado(s)' data-error='Busca indisponível. Use a navegação ou a exportação Markdown.' data-locale='pt-BR'><button id='search-clear' type='button' class='search-clear' aria-label='Limpar busca' hidden><svg viewBox='0 0 32 32' aria-hidden='true'><path d='m8.7 7.3 8.3 8.3 8.3-8.3 1.4 1.4-8.3 8.3 8.3 8.3-1.4 1.4-8.3-8.3-8.3 8.3-1.4-1.4 8.3-8.3-8.3-8.3z'/></svg></button></div>
+<p id='search-help' class='search-hint'>Use / ou Ctrl+K para buscar</p><div id='search-status' class='search-status' role='status' aria-live='polite'></div><ul id='search-results' class='search-results' aria-label='Resultados' hidden></ul></form>
+<div class='nav-heading'>Biblioteca</div><div class='nav-groups'><details class='nav-group' id='nav-start' open><summary aria-controls='nav-start-items'><span>Comece aqui</span><svg class='nav-chevron' viewBox='0 0 16 16' aria-hidden='true'><path d='m4 6 4 4 4-4z'/></svg></summary><div class='nav-group-items' id='nav-start-items'><a class='nav-link' href='overview.html'>Mimetism</a><a class='nav-link' href='install.html'>Instalação</a><a class='nav-link' href='quickstart.html' aria-current="page">Primeiros passos</a></div></details><details class='nav-group' id='nav-guides'><summary aria-controls='nav-guides-items'><span>Guias</span><svg class='nav-chevron' viewBox='0 0 16 16' aria-hidden='true'><path d='m4 6 4 4 4-4z'/></svg></summary><div class='nav-group-items' id='nav-guides-items'><a class='nav-link' href='features.html'>Recursos de entrada</a><a class='nav-link' href='walkthroughs.html'>Capturar dados</a><a class='nav-link' href='training.html'>Ajustar e testar um modelo de mouse</a><a class='nav-link' href='advanced.html'>Receitas e gestos</a><a class='nav-link' href='playback.html'>Reproduzir um plano no Windows</a></div></details><details class='nav-group' id='nav-reference'><summary aria-controls='nav-reference-items'><span>Referência</span><svg class='nav-chevron' viewBox='0 0 16 16' aria-hidden='true'><path d='m4 6 4 4 4-4z'/></svg></summary><div class='nav-group-items' id='nav-reference-items'><a class='nav-link' href='api.html'>API Python e Node.js</a><a class='nav-link' href='reference.html'>Referência da CLI e do JSON</a><a class='nav-link' href='adaptation.html'>Integração em Rust</a><a class='nav-link' href='edge-cases.html'>Arranjos e compatibilidade</a></div></details><details class='nav-group' id='nav-help'><summary aria-controls='nav-help-items'><span>Ajuda</span><svg class='nav-chevron' viewBox='0 0 16 16' aria-hidden='true'><path d='m4 6 4 4 4-4z'/></svg></summary><div class='nav-group-items' id='nav-help-items'><a class='nav-link' href='faq.html'>Perguntas frequentes</a><a class='nav-link' href='troubleshooting.html'>Solução de problemas</a><a class='nav-link' href='contributing.html'>Desenvolvimento e documentação</a></div></details></div>
+</nav>
+<main id='content' class='article' tabindex='-1'><div class='eyebrow'>Mimetism / Primeiros passos</div><h1>Primeiros passos</h1>
+<section aria-labelledby='cli'><h2 id='cli'>Gere um plano pela CLI</h2><ol><li>Compile o executável de release conforme a página Instalação.</li><li>Gere uma receita de exemplo para a tela principal e edite-a se quiser.</li><li>Crie um plano, inspecione os eventos por dispositivo e execute a simulação com o relógio virtual.</li></ol><figure class='code'><figcaption>Comece na raiz do repositório Mimetism</figcaption><pre tabindex='0' aria-label='Comece na raiz do repositório Mimetism'><code>$app = &#x27;.\target\release\mimetism.exe&#x27;
+&amp; $app example recipe.json | Out-Host
+&amp; $app plan recipe.json plan.json | Out-Host
+&amp; $app inspect plan.json | Out-Host
+&amp; $app dry-run plan.json --report dry-run.json | Out-Host</code></pre></figure><p>Uma simulação concluída gera um relatório de envio sem injetar entradas no sistema. Com a mesma semente, receita e versão do gerador, os tempos e a ordem dos eventos são reproduzíveis.</p></section><section aria-labelledby='sdks'><h2 id='sdks'>Gere um plano de teclado com um SDK</h2><figure class='code'><figcaption>Planeje e verifique texto exato com o SDK Python</figcaption><pre tabindex='0' aria-label='Planeje e verifique texto exato com o SDK Python'><code>from mimetism import Mimetism
+
+client = Mimetism()
+plan = client.plan({
+    &quot;seed&quot;: 42,
+    &quot;actions&quot;: [
+        {&quot;action&quot;: &quot;type_text&quot;, &quot;text&quot;: &quot;Olá, Mimetism!&quot;, &quot;mistakes&quot;: False},
+    ],
+})
+assert client.dry_run(plan)[&quot;status&quot;] == &quot;completed&quot;
+client.save_plan(plan, &quot;typing-plan.json&quot;)</code></pre></figure><figure class='code'><figcaption>Planeje e verifique texto exato com o SDK Node.js</figcaption><pre tabindex='0' aria-label='Planeje e verifique texto exato com o SDK Node.js'><code>import { Mimetism, type Recipe } from &quot;mimetism&quot;;
+
+const client = new Mimetism();
+const recipe: Recipe = {
+  seed: 42,
+  actions: [{ action: &quot;type_text&quot;, text: &quot;Olá, Mimetism!&quot;, mistakes: false }],
+};
+const plan = await client.plan(recipe);
+const report = await client.dryRun(plan);
+if (report.status !== &quot;completed&quot;) throw new Error(report.error);
+await client.savePlan(plan, &quot;typing-plan.json&quot;);</code></pre></figure><p><a href='playback.html'>Reproduza um plano salvo em uma janela de teste</a></p></section><footer><strong>Fontes</strong><p>src/commands.rs, src/planner.rs, tests/sdk_python.py, tests/sdk_node.mjs</p><a class='markdown-link' href='quickstart.md'>Markdown ↗</a></footer></main>
+<aside class='toc' aria-label='Nesta página'><strong>Nesta página</strong><a href='#cli'>Gere um plano pela CLI</a><a href='#sdks'>Gere um plano de teclado com um SDK</a></aside></div></body></html>

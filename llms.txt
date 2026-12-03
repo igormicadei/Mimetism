@@ -1,0 +1,45 @@
+# Mimetism
+
+> library · 0.2.0
+
+## pt-BR
+
+- [Mimetism](pt-BR/overview.md)
+- [Instalação](pt-BR/install.md)
+- [Primeiros passos](pt-BR/quickstart.md)
+- [Recursos de entrada](pt-BR/features.md)
+- [Capturar dados](pt-BR/walkthroughs.md)
+- [Ajustar e testar um modelo de mouse](pt-BR/training.md)
+- [Receitas e gestos](pt-BR/advanced.md)
+- [API Python e Node.js](pt-BR/api.md)
+- [Integração em Rust](pt-BR/adaptation.md)
+- [Arranjos e compatibilidade](pt-BR/edge-cases.md)
+- [Referência da CLI e do JSON](pt-BR/reference.md)
+- [Reproduzir um plano no Windows](pt-BR/playback.md)
+- [Perguntas frequentes](pt-BR/faq.md)
+- [Solução de problemas](pt-BR/troubleshooting.md)
+- [Desenvolvimento e documentação](pt-BR/contributing.md)
+## en
+
+- [Mimetism](en/overview.md)
+- [Installation](en/install.md)
+- [Quickstart](en/quickstart.md)
+- [Input capabilities](en/features.md)
+- [Capture data](en/walkthroughs.md)
+- [Fit and test a mouse model](en/training.md)
+- [Recipes and gestures](en/advanced.md)
+- [Python and Node.js API](en/api.md)
+- [Rust integration](en/adaptation.md)
+- [Layouts and compatibility](en/edge-cases.md)
+- [CLI and JSON reference](en/reference.md)
+- [Play a plan on Windows](en/playback.md)
+- [FAQ](en/faq.md)
+- [Troubleshooting](en/troubleshooting.md)
+- [Development and documentation](en/contributing.md)
+
+## Full exports
+
+- [Português](pt-BR/llms-full.txt)
+- [English](en/llms-full.txt)
+- [Both languages](llms-full.txt)
+- [API and coverage](api.json)

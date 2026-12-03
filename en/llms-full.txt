@@ -1,0 +1,3697 @@
+# Mimetism (en)
+
+Version: 0.2.0
+Source revision: 917a333c53a55d56716303328a2d250f933354fd
+Source fingerprint: 6a85f613bcc0f4501707e4052d999087da2ec6cae49c648c44dc62c1f617bbde
+
+# Mimetism
+
+## From recorded input to a repeatable plan
+
+Mimetism is a Windows workspace and library for generating human-paced mouse, keyboard, and touchscreen input. Capture your own interaction patterns in the desktop app, fit a mouse profile, or start from a seeded baseline recipe. A plan is an ordered JSON timeline you can inspect, simulate, save, or play in a Windows test window.
+
+![Collect data dashboard with exercises, training setup and progress](../assets/collect.png)
+
+A saved collection in the Windows workspace. The screenshots in these guides use a synthetic demo collection.
+
+[Generate your first plan](quickstart.md)
+
+[Capture your own samples](walkthroughs.md)
+
+## Choose an entry point
+
+| Entry point | Use it for |
+| --- | --- |
+| Windows app | Capture, coverage, training, and animated inference tests. |
+| CLI | File-based planning, inspection, dry runs, playback, and headless mouse training. |
+| Python / Node.js | Application workflows, model and collection operations, and typed recipes. |
+| Rust | In-process baseline planning, timeline validation, and custom scheduling backends. |
+
+## Sources
+
+- README.md
+- src/lib.rs
+- src/platform/mod.rs
+- src/sdk.rs
+
+
+---
+
+# Installation
+
+## Build requirements
+
+Build the desktop app on Windows with a Rust toolchain that supports edition 2024, the Windows MSVC target, and Visual Studio C++ build tools. Package builds target Windows x64 and include the executable. Python consumers need Python 3.11 or later. Node.js consumers need Node.js 22 or later.
+
+Build and launch the workspace from the repository root
+
+```powershell
+cargo build --release --locked
+.\target\release\mimetism.exe
+```
+
+Build SDK artifacts under dist
+
+```powershell
+python scripts/build_packages.py
+```
+
+## Install the SDK artifacts
+
+Run the appropriate command in your consuming project with the path to the artifact you built. The commands below show paths from the Mimetism repository root at SDK version 0.2.0. Both SDKs resolve the bundled executable by default. Supply an executable override when developing against a compatible local build.
+
+Install in the selected Python environment or Node.js project
+
+```powershell
+python -m pip install .\dist\mimetism-0.2.0-py3-none-win_amd64.whl
+npm install .\dist\mimetism-0.2.0.tgz
+```
+
+Remove the Python SDK with python -m pip uninstall mimetism or the Node.js SDK with npm uninstall mimetism. Collections are files in the Windows data root and can be backed up or removed independently.
+
+## Sources
+
+- Cargo.toml
+- packages/python/pyproject.toml
+- packages/typescript/package.json
+- scripts/build_packages.py
+- packages/python/setup.py
+
+
+---
+
+# Quickstart
+
+## Generate a plan with the CLI
+
+1. Build the release executable as described in Installation.
+2. Generate a sample recipe for your primary display and edit it if desired.
+3. Create a plan, inspect events by device, and run it against the virtual clock.
+
+Start in the Mimetism repository root
+
+```powershell
+$app = '.\target\release\mimetism.exe'
+& $app example recipe.json | Out-Host
+& $app plan recipe.json plan.json | Out-Host
+& $app inspect plan.json | Out-Host
+& $app dry-run plan.json --report dry-run.json | Out-Host
+```
+
+A completed dry run produces a dispatch report and issues zero desktop input. The same seed, recipe, and generator version produce repeatable timing and event ordering.
+
+## Generate a keyboard plan with an SDK
+
+Plan and check exact text with the Python SDK
+
+```python
+from mimetism import Mimetism
+
+client = Mimetism()
+plan = client.plan({
+    "seed": 42,
+    "actions": [
+        {"action": "type_text", "text": "Olá, Mimetism!", "mistakes": False},
+    ],
+})
+assert client.dry_run(plan)["status"] == "completed"
+client.save_plan(plan, "typing-plan.json")
+```
+
+Plan and check exact text with the Node.js SDK
+
+```typescript
+import { Mimetism, type Recipe } from "mimetism";
+
+const client = new Mimetism();
+const recipe: Recipe = {
+  seed: 42,
+  actions: [{ action: "type_text", text: "Olá, Mimetism!", mistakes: false }],
+};
+const plan = await client.plan(recipe);
+const report = await client.dryRun(plan);
+if (report.status !== "completed") throw new Error(report.error);
+await client.savePlan(plan, "typing-plan.json");
+```
+
+[Play a saved plan in a test window](playback.md)
+
+## Sources
+
+- src/commands.rs
+- src/planner.rs
+- tests/sdk_python.py
+- tests/sdk_node.mjs
+
+
+---
+
+# Input capabilities
+
+## Capture, planning, and fitted models
+
+| Input | Capture exercises | Generated plans |
+| --- | --- | --- |
+| Mouse | Point and click, click and read, double-click, hold, drag and drop, vertical and horizontal wheel. | Seeded recipes and fitted mouse timelines. Both support motion after a click. |
+| Keyboard | Copy English or Portuguese sentences and correct prepared text. | Seeded Unicode typing, physical scan-code actions, chords, and optional corrected mistakes. |
+| Touch | Tap, double-tap, hold, drag and drop, flick, pan, edge swipe, and two- or three-finger exercises. | Seeded taps, strokes, flicks, and combined two-finger pinch, spread, rotate, and pan. Custom timelines allow additional contacts within backend limits. |
+| Mixed | Dropdown selection and focus-and-type exercises. | Sequences combine mouse, keyboard, and touch in caller-specified order. The caller supplies target geometry and waits. |
+
+The built-in fit is for mouse input. Keyboard and touch captures are available for analysis and export and use seeded baseline behavior in generated recipes. A general dropdown discovery or selection API is described in the design proposal as future work.
+
+## Sources
+
+- src/model.rs
+- src/planner.rs
+- src/planner/typing.rs
+- src/training.rs
+- src/platform/game.rs
+
+
+---
+
+# Capture data
+
+## Create or resume a collection
+
+1. Open Collect data. In Collection choose New collection or an existing collection. Use Full screen or F11 to expand the dashboard.
+2. For a new collection, choose Single display, Multiple displays, or Both setups. Use the exercise group buttons to change the selection and click individual rows to fine-tune the exercises and displays.
+3. Choose Practice for three uncounted rounds. Choose Start level or Resume collection to save rounds.
+4. Read the instruction by the target and act at your usual pace. In pointing practice, rest the cursor on the start marker until the next cue appears.
+
+![Fullscreen pointing practice with a rest marker](../assets/practice.png)
+
+The practice arena places the cue near the target and keeps Pause in the upper-right corner.
+
+## Work through the exercise families
+
+- Mouse. Follow the target cue to click, read, double-click or hold. Drag the tile to its outline or use the indicated wheel to find the requested item. After a click, move or rest your hand as you normally would.
+- Typing. Copy or edit the phrase and submit it. Natural corrections are recorded during the round.
+- Touch. Use the number of fingers shown for taps, holds, drags, swipes, pinches, rotations, or transforms. The active touchscreen must report enough simultaneous contacts.
+- Mixed input. Select the requested option in the dropdown or use the prompted device to focus the input field before you type.
+
+## Check coverage, stop, and continue later
+
+1. Check the progress panel and Coverage for outstanding exercises and regions. A level contains 20 usable rounds when enough challenges remain.
+2. Press Esc or choose Pause during a round to return to the dashboard. Choose Save and exit, then reopen the same collection to continue another day.
+3. Choose Finish when offered to stop at the initial calibration target, or keep collecting. Use Export for a JSON Lines copy and Data folder to locate the files. Delete permanently removes the selected collection after confirmation.
+
+The coverage target depends on exercises and layout. Point and click targets 150 usable trials on a single display, 60 for each selected display in a multi-display setup, and 30 for each eligible directed crossing. Crossings also need 20 recognized trials. Point and tap exercise zones cover the center, edges and corners. Touch is limited to the digitizer area and supported contact count.
+
+Usable and recognized rounds are tracked separately. A complete miss can contribute to usable coverage but does not satisfy recognized quotas. Practice and interrupted rounds are excluded. Monitor arrangement, bounds, DPI, and rotation influence layout-specific coverage. Switch to the intended Windows display setup when recording the other part of a Both setups collection.
+
+## Collection data and timing
+
+Collections default to %LOCALAPPDATA%\\Mimetism\\Collections. An existing legacy HumanInteraction folder is used if the new folder is absent. Change the root with --data-dir, Python data_dir, or Node.js dataDir. Keep one writer per root and back up the collection directory before deleting it or sharing data.
+
+The manifest stores selected exercises and setup. Session files store clock origin, display geometry and input settings. Trial JSON Lines contain the cue, outcome, and ordered events including device data and text edits during exercises. Capture is limited to the active round in the game’s own windows. Cue time is a paint-submission estimate of visual presentation. Raw motion units and cursor pixels are separate fields.
+
+## Sources
+
+- src/platform/mod.rs
+- src/platform/paint.rs
+- src/platform/paint/dashboard.rs
+- src/platform/game.rs
+- src/model.rs
+- src/storage.rs
+
+
+---
+
+# Fit and test a mouse model
+
+## Train model
+
+1. Select a saved collection and open Train model. Choose Train mouse model after recording successful mouse exercises.
+2. Review recorded and fitted samples, the mouse path, and timing on held-out data when available. Save more samples for conditions that lack coverage.
+
+![Train model dashboard with sample counts, trajectory and holdout timing](../assets/train.png)
+
+Train model shows the number of fitted samples and the holdout timing errors in milliseconds.
+
+The CPU trainer audits trial streams and fits recognized mouse rounds. The profile estimates approach timing from movement distance and target size, adapts recorded paths and samples timings for press, release, scroll, and post-click motion where captured. It saves mouse-model.json in the collection. It uses statistical fits and templates without CUDA.
+
+When a session split is available the trainer evaluates timing on the latest session using earlier data, then refits with the usable successful rounds. Cue-to-action, movement, and button-hold values are mean absolute errors in milliseconds. Review the number of scored approaches alongside the errors. Layout and exercise coverage determine where the fit can be used.
+
+## Inference tests
+
+1. With the same collection selected, open Inference tests and choose Run 5 tests once a fitted exercise matches the current display layout.
+2. Watch the turquoise marker as the adapter replays timed events inside the game. Review the recognized outcomes and applied actions in the results.
+3. Choose Export plans… to save the most recent run as a plan bundle. Run a fresh test if a legacy report lacks its original layout.
+
+![Inference dashboard with the Run 5 tests and Export plans controls](../assets/inference.png)
+
+Run 5 tests is available when a fitted exercise matches the current layout.
+
+The adapter evaluates against the game’s scoring rules and saves mouse-validation.json. It does not send events to other software or contribute to the human sample count. Use desktop playback and the receiving application’s state when you need end-to-end verification.
+
+Train and validate the latest collection without opening the workspace
+
+```powershell
+Start-Process -FilePath '.\target\release\mimetism.exe' -ArgumentList '--train-mouse' -Wait -WindowStyle Hidden
+```
+
+## Generate a fitted plan from an SDK
+
+Choose one fitted MouseTask for the applicable display condition. Pass a signed physical-pixel start point and target rectangle. Supply drag_source for drag or list with row_px, max_offset_px and a zero-based item for scroll. Pass a saved layout for planning in another environment, or let the runtime use the current Windows layout. The model source can be a collection or a standalone mouse-model.json file.
+
+Replace the model file and target with matching local values
+
+```python
+from mimetism import Mimetism
+
+client = Mimetism()
+plan = client.plan_mouse(
+    {"kind": "file", "path": "mouse-model.json"},
+    {
+        "task": "point",
+        "seed": 42,
+        "start": client.cursor_position(),
+        "target": {"left": 400, "top": 240, "right": 460, "bottom": 280},
+    },
+)
+client.save_plan(plan, "mouse-plan.json")
+```
+
+[See the collection and model method reference](api.md)
+
+## Sources
+
+- src/training.rs
+- src/platform/trainer.rs
+- src/platform/replay.rs
+- src/sdk.rs
+
+
+---
+
+# Recipes and gestures
+
+## Recipe fields and actions
+
+Set seed to an unsigned 64-bit integer and actions to an ordered list of 1 to 256 steps. The layout field contains the display snapshot for coordinate-based plans. Set mouse_start to the starting point for mouse movement toward a target. Insert wait between steps when the receiving app needs time to update.
+
+| Action | Fields and behavior |
+| --- | --- |
+| wait | ms adds a pause in milliseconds. |
+| mouse_move | target is a rectangle. The planner varies the approach based on distance and size. |
+| click | target with optional button (left by default), count (1 or 2), hold_ms, and follow. Follow modes are off, settle for a short drift, or park with a target rectangle. |
+| mouse_drag / mouse_button | Drag uses from and to rectangles and an optional button. A separate button action uses button and down. |
+| scroll | Nonzero signed delta per pulse. Optional target, horizontal, and pulses (1 to 32). Standard Windows wheel increments are 120 units. |
+| key_tap / key_press | Supply key and optional hold_ms for a tap, or key and down for a separate press or release. |
+| chord | Two to eight physical scan keys in keys, with optional hold_ms. Keys release in reverse order. |
+| type_text | text with optional mistakes, correction, keyboard_layout, mistake_characters and language. |
+| touch_tap | point, optional count (1 or 2), and optional hold_ms. |
+| touch_stroke | from and to points, duration_ms, and optional flick. |
+| two_finger | center, span_px, duration_ms and optional translation, scale and degrees. Scale below 1 pinches, above 1 spreads. Positive degrees rotate clockwise in screen coordinates. |
+
+Use signed physical desktop pixels. Rectangle right and bottom edges are exclusive. Touch contacts within one gesture must remain on one display. To combine input devices, order the actions explicitly. For example, click a known field, wait for focus, then type text.
+
+## Control typing mistakes
+
+| Setting | Behavior |
+| --- | --- |
+| mistakes: false | Exact text with variable timing, even when correction is present. |
+| mistakes: true | Seeded slips and repairs. An explicit correction takes precedence over automatic mistakes. |
+| mistakes omitted | Exact text by default. A supplied correction is still used. |
+| keyboard_layout | us (default), abnt2, or legacy French azerty. The planner uses nearby keys and Shift relations, for example = in place of +. |
+| mistake_characters | any (default), letters, or numbers. Numbers limits the mistake to ASCII digits. The filter also checks scripted wrong characters. |
+| language | en, pt-BR, or fr enables a small built-in close-word list. Omit to use key slips and omissions alone. |
+
+Automatic mistakes include adjacent-key substitution or overlapping presses, missed or extra Shift, omitted characters, and close-word substitution when enabled. The planner may continue typing before pausing and backspacing. Added repair pauses are 140–380 ms for key slips, 260–650 ms for omissions, and 380–900 ms for word substitutions. Short text can finish without any slip for the chosen seed.
+
+Try seeded slips in an ASCII-digit field
+
+```json
+{
+  "seed": 7,
+  "actions": [
+    {
+      "action": "type_text",
+      "text": "734900182674509123",
+      "mistakes": true,
+      "keyboard_layout": "abnt2",
+      "mistake_characters": "numbers"
+    }
+  ]
+}
+```
+
+Example of a scripted correction
+
+```json
+{
+  "after_chars": 4,
+  "wrong_ascii": "zx",
+  "pause_ms": 350
+}
+```
+
+after_chars counts Unicode code points in the intended text. wrong_ascii accepts 1 to 12 printable ASCII characters without spaces. The planner inserts them, waits, erases them with Backspace, and resumes. Use a field that accepts Unicode input and Backspace to observe the final intended text.
+
+## Sources
+
+- src/planner.rs
+- src/planner/typing.rs
+- src/timeline.rs
+- tests/timeline.rs
+
+
+---
+
+# Python and Node.js API
+
+## Client configuration
+
+Import Mimetism and MimetismError from mimetism. The Python client takes keyword-only data_dir and executable. The Node.js constructor takes an optional object with dataDir and executable. Relative override paths resolve from the caller’s current directory. Calls are synchronous in Python and return promises in Node.js except launchApp. SDK methods invoke the bundled Windows runtime. Native errors surface as MimetismError.
+
+Recipe, Layout, model and report types are in mimetism.types for Python and are exported from mimetism in TypeScript. JSON fields use snake_case in both SDKs. In Node.js, use bigint for a seed above Number.MAX_SAFE_INTEGER and savePlan for lossless serialization.
+
+## Collections and models
+
+| Python | Node.js | Result and requirements |
+| --- | --- | --- |
+| launch_app() | launchApp() | Opens the app. Returns Popen in Python or an AppProcess with pid and wait() in Node.js. |
+| list_collections() | listCollections() | Collection manifests in the selected root. |
+| create_collection(name, options) | createCollection(name, options) | New manifest. Options include setup (single, multi or both), tasks, and a display-selection map keyed by layout. Use {} for the default display selection. |
+| collection(id) | collection(id) | Manifest, sessions, counts, audit and recovery warnings. |
+| export_collection(id, path) | exportCollection(id, path) | Writes the collection to JSON Lines. |
+| train_mouse(id) | trainMouse(id) | Fits and saves the profile. Returns model info and audit. |
+| mouse_model(model, layout=…) | mouseModel(model, { layout }) | Model metadata and candidate conditions when a layout is supplied. |
+| plan_mouse(model, target) | planMouse(model, target) | A fitted mouse timeline. See the target geometry in the training guide. |
+| validate_mouse(model, layout=…, rounds=…, seed=…) | validateMouse(model, { layout, rounds, seed }) | Simulated outcomes and a PlanBundle. 1–50 rounds, default 5. Uses the current layout by default. |
+| saved_inference_plans(id, layout=…) | savedInferencePlans(id, { layout }) | PlanBundle from a saved inference run. Pass a matching layout for a legacy run without one. |
+
+Collection IDs come from create or list. A ModelSource is either {"kind":"collection","collection_id":"…"} or {"kind":"file","path":"mouse-model.json"}. Creating a collection or training acquires the data-root write lock. Close an app instance using that root before either operation.
+
+## Plans and playback
+
+| Python | Node.js | Result and requirements |
+| --- | --- | --- |
+| layout() | layout() | Snapshot of Windows desktop displays and digitizers. |
+| cursor_position() | cursorPosition() | Current cursor position in physical desktop pixels. |
+| example_recipe() | exampleRecipe() | An editable recipe for the current primary display. |
+| plan(recipe) | plan(recipe) | Validated baseline Timeline from a seeded Recipe. |
+| load_plan(path) | loadPlan(path) | Read and validate a Timeline or PlanBundle. |
+| save_plan(plan, path) | savePlan(plan, path) | Validate and write a Timeline or PlanBundle. |
+| inspect(plan, round=…) | inspect(plan, { round }) | PlanSummary array for all selected rounds. |
+| dry_run(plan, round=…) | dryRun(plan, { round }) | PlaybackReport from a virtual clock. Select a round for a multi-round bundle. |
+| play(plan, window_title=…, round=…, cancel=…) | play(plan, { windowTitle, round, signal }) | PlaybackReport for a foreground window. Use threading.Event or AbortSignal for cooperative cancellation. |
+
+The final three methods accept a Plan object or a JSON file path. Round selection is one-based. Dry-run and live playback reports distinguish completed, cancelled, and failed. An invalid request or precondition can raise an SDK error before creating a report.
+
+## Modules, classes, methods and functions
+
+### packages/python/src/mimetism/__init__.py:1 — <module>
+
+Signature and location
+
+```python
+packages/python/src/mimetism/__init__.py
+```
+
+Public imports for the Mimetism Python SDK.
+
+### packages/python/src/mimetism/client.py:1 — <module>
+
+Signature and location
+
+```python
+packages/python/src/mimetism/client.py
+```
+
+Python client for the Mimetism executable and its request protocol.
+
+### packages/python/src/mimetism/client.py:37 — MimetismError
+
+Signature and location
+
+```python
+class MimetismError(RuntimeError)
+```
+
+The Windows runtime failed to start, rejected a request, or returned an invalid response.
+
+### packages/python/src/mimetism/client.py:44 — Mimetism
+
+Signature and location
+
+```python
+class Mimetism
+```
+
+Invoke the Windows runtime using paths resolved from the caller's working directory.
+
+### packages/python/src/mimetism/client.py:50 — Mimetism.__init__
+
+Signature and location
+
+```python
+__init__(self, *, data_dir: PathInput | None=None, executable: PathInput | None=None)
+```
+
+Configure an optional collection directory and executable override. The Windows runtime bundled with the package is the default.
+
+### packages/python/src/mimetism/client.py:63 — Mimetism._command
+
+Signature and location
+
+```python
+_command(self, *args: str) -> list[str]
+```
+
+Check that the executable exists on Windows before preparing the subprocess invocation.
+
+### packages/python/src/mimetism/client.py:74 — Mimetism.launch_app
+
+Signature and location
+
+```python
+launch_app(self) -> subprocess.Popen[bytes]
+```
+
+Open the desktop workspace for capture, mouse training, and inference. Return a process handle without waiting for exit.
+
+### packages/python/src/mimetism/client.py:90 — Mimetism._request
+
+Signature and location
+
+```python
+_request(self, op: str, *, cancel: Event | None=None, **params: object) -> Any
+```
+
+Send one protocol request to a child process and decode its result. Keep playback input open for cancellation.
+
+### packages/python/src/mimetism/client.py:143 — Mimetism._play_request
+
+Signature and location
+
+```python
+_play_request(child: subprocess.Popen, payload: bytes, cancel: Event | None) -> bytes
+```
+
+Wait for the playback reply and close the input pipe when cancellation is signaled.
+
+### packages/python/src/mimetism/client.py:171 — Mimetism.list_collections
+
+Signature and location
+
+```python
+list_collections(self) -> list[CollectionManifest]
+```
+
+List collection manifests in the configured or default Windows data root.
+
+### packages/python/src/mimetism/client.py:178 — Mimetism.create_collection
+
+Signature and location
+
+```python
+create_collection(self, name: str, options: CollectionOptions) -> CollectionManifest
+```
+
+Create a named collection with the specified tasks and display setup. Return its manifest.
+
+### packages/python/src/mimetism/client.py:189 — Mimetism.collection
+
+Signature and location
+
+```python
+collection(self, collection_id: str) -> CollectionInfo
+```
+
+Read a collection by ID and return its manifest, sessions, counts, and audit.
+
+### packages/python/src/mimetism/client.py:198 — Mimetism.export_collection
+
+Signature and location
+
+```python
+export_collection(self, collection_id: str, path: PathInput) -> None
+```
+
+Write the selected collection to a JSON Lines file at the given path.
+
+### packages/python/src/mimetism/client.py:210 — Mimetism.train_mouse
+
+Signature and location
+
+```python
+train_mouse(self, collection_id: str) -> ModelInfo
+```
+
+Fit a mouse profile from the collection, save it, and return its metadata.
+
+### packages/python/src/mimetism/client.py:219 — Mimetism.mouse_model
+
+Signature and location
+
+```python
+mouse_model(self, model: ModelSource, *, layout: Layout | None=None) -> ModelInfo
+```
+
+Read profile metadata. A supplied layout also returns the available fitted conditions for it.
+
+### packages/python/src/mimetism/client.py:230 — Mimetism.plan_mouse
+
+Signature and location
+
+```python
+plan_mouse(self, model: ModelSource, target: MouseTarget) -> Timeline
+```
+
+Generate a fitted mouse timeline from a model and a target in physical desktop pixels.
+
+### packages/python/src/mimetism/client.py:239 — Mimetism.validate_mouse
+
+Signature and location
+
+```python
+validate_mouse(self, model: ModelSource, *, layout: Layout | None=None, rounds: int | None=None, seed: int | None=None) -> MouseValidation
+```
+
+Score a seeded batch of 1 to 50 modeled rounds against the game rules and return outcomes and plans.
+
+### packages/python/src/mimetism/client.py:260 — Mimetism.saved_inference_plans
+
+Signature and location
+
+```python
+saved_inference_plans(self, collection_id: str, *, layout: Layout | None=None) -> PlanBundle
+```
+
+Read a collection's saved validation timelines. Supply a matching layout when recovering a legacy report.
+
+### packages/python/src/mimetism/client.py:274 — Mimetism.layout
+
+Signature and location
+
+```python
+layout(self) -> Layout
+```
+
+Read the current Windows display geometry, scaling, and touch capabilities.
+
+### packages/python/src/mimetism/client.py:281 — Mimetism.cursor_position
+
+Signature and location
+
+```python
+cursor_position(self) -> Point
+```
+
+Read the cursor in signed physical desktop pixels.
+
+### packages/python/src/mimetism/client.py:288 — Mimetism.example_recipe
+
+Signature and location
+
+```python
+example_recipe(self) -> Recipe
+```
+
+Create an editable baseline recipe for the current primary display.
+
+### packages/python/src/mimetism/client.py:295 — Mimetism.plan
+
+Signature and location
+
+```python
+plan(self, recipe: Recipe) -> Timeline
+```
+
+Generate a validated timeline from an ordered, seeded recipe.
+
+### packages/python/src/mimetism/client.py:302 — Mimetism.load_plan
+
+Signature and location
+
+```python
+load_plan(self, path: PathInput) -> Plan
+```
+
+Read and validate a single timeline or bundle from a JSON file.
+
+### packages/python/src/mimetism/client.py:309 — Mimetism.save_plan
+
+Signature and location
+
+```python
+save_plan(self, plan: Plan, path: PathInput) -> None
+```
+
+Validate and write an event timeline or bundle to a JSON file.
+
+### packages/python/src/mimetism/client.py:316 — Mimetism.inspect
+
+Signature and location
+
+```python
+inspect(self, plan: Plan | PathInput, *, round: int | None=None) -> list[PlanSummary]
+```
+
+Summarize every plan in the input or select one by its one-based round number.
+
+### packages/python/src/mimetism/client.py:325 — Mimetism.dry_run
+
+Signature and location
+
+```python
+dry_run(self, plan: Plan | PathInput, *, round: int | None=None) -> PlaybackReport
+```
+
+Run a timeline against a virtual clock and return its dispatch report without sending desktop input.
+
+### packages/python/src/mimetism/client.py:334 — Mimetism.play
+
+Signature and location
+
+```python
+play(self, plan: Plan | PathInput, *, window_title: str, round: int | None=None, cancel: Event | None=None) -> PlaybackReport
+```
+
+Send a timeline to the named foreground Windows window. Signal cancellation to stop and attempt releases.
+
+### packages/python/src/mimetism/client.py:355 — _plan_source
+
+Signature and location
+
+```python
+_plan_source(plan: Plan | PathInput) -> Plan | str
+```
+
+Pass an inline plan through or resolve a path-like value to a file path string.
+
+### packages/python/src/mimetism/types.py:1 — <module>
+
+Signature and location
+
+```python
+packages/python/src/mimetism/types.py
+```
+
+Public recipe, layout, event, collection, and model contracts shared with the runtime.
+
+### packages/python/src/mimetism/types.py:39 — Point
+
+Signature and location
+
+```python
+class Point(TypedDict)
+```
+
+A signed physical desktop position in pixels.
+
+### packages/python/src/mimetism/types.py:48 — Rect
+
+Signature and location
+
+```python
+class Rect(TypedDict)
+```
+
+Physical pixel bounds with exclusive right and bottom edges.
+
+### packages/python/src/mimetism/types.py:59 — Digitizer
+
+Signature and location
+
+```python
+class Digitizer(TypedDict)
+```
+
+Digitizer mapping in HIMETRIC and desktop coordinates with its simultaneous contact capacity.
+
+### packages/python/src/mimetism/types.py:70 — Display
+
+Signature and location
+
+```python
+class Display(TypedDict)
+```
+
+Windows output geometry, DPI, rotation, refresh rate, and attached digitizers.
+
+### packages/python/src/mimetism/types.py:85 — Layout
+
+Signature and location
+
+```python
+class Layout(TypedDict)
+```
+
+A display snapshot with the Windows output count and per-display geometry.
+
+### packages/python/src/mimetism/types.py:94 — ScanKey
+
+Signature and location
+
+```python
+class ScanKey(TypedDict)
+```
+
+A Windows physical scan code with an optional extended-key flag.
+
+### packages/python/src/mimetism/types.py:104 — UnicodeKey
+
+Signature and location
+
+```python
+class UnicodeKey(TypedDict)
+```
+
+One UTF-16 unit emitted as a Windows Unicode key event.
+
+### packages/python/src/mimetism/types.py:116 — Correction
+
+Signature and location
+
+```python
+class Correction(TypedDict)
+```
+
+A scripted insertion and repair after a Unicode code-point offset.
+
+### packages/python/src/mimetism/types.py:126 — Park
+
+Signature and location
+
+```python
+class Park(TypedDict)
+```
+
+Move the cursor away from the clicked target toward another rectangle.
+
+### packages/python/src/mimetism/types.py:135 — Settle
+
+Signature and location
+
+```python
+class Settle(TypedDict)
+```
+
+Select a small post-click drift or disable follow-through.
+
+### packages/python/src/mimetism/types.py:143 — Click
+
+Signature and location
+
+```python
+class Click(TypedDict)
+```
+
+Approach a rectangle and click, double-click, or hold the selected mouse button.
+
+### packages/python/src/mimetism/types.py:156 — Wait
+
+Signature and location
+
+```python
+class Wait(TypedDict)
+```
+
+Pause further recipe events for a duration in milliseconds.
+
+### packages/python/src/mimetism/types.py:165 — MouseMove
+
+Signature and location
+
+```python
+class MouseMove(TypedDict)
+```
+
+Approach a target rectangle from the planned cursor position.
+
+### packages/python/src/mimetism/types.py:185 — MousePress
+
+Signature and location
+
+```python
+class MousePress(TypedDict)
+```
+
+Schedule one press or release of the specified mouse button.
+
+### packages/python/src/mimetism/types.py:195 — Scroll
+
+Signature and location
+
+```python
+class Scroll(TypedDict)
+```
+
+Emit signed wheel increments, optionally after moving toward a target.
+
+### packages/python/src/mimetism/types.py:207 — KeyTap
+
+Signature and location
+
+```python
+class KeyTap(TypedDict)
+```
+
+Press and release a scan code or Unicode unit with an optional hold duration.
+
+### packages/python/src/mimetism/types.py:217 — KeyPress
+
+Signature and location
+
+```python
+class KeyPress(TypedDict)
+```
+
+Send one down or up event for the specified key.
+
+### packages/python/src/mimetism/types.py:227 — Chord
+
+Signature and location
+
+```python
+class Chord(TypedDict)
+```
+
+Press physical scan keys in order and release them in reverse order.
+
+### packages/python/src/mimetism/types.py:237 — TypeText
+
+Signature and location
+
+```python
+class TypeText(TypedDict)
+```
+
+Send timed Unicode text with optional seeded or scripted mistakes and repairs.
+
+### packages/python/src/mimetism/types.py:251 — TouchTap
+
+Signature and location
+
+```python
+class TouchTap(TypedDict)
+```
+
+Plan one or two touchscreen taps at a physical point.
+
+### packages/python/src/mimetism/types.py:274 — TwoFinger
+
+Signature and location
+
+```python
+class TwoFinger(TypedDict)
+```
+
+Translate, scale, or rotate a pair of contacts over the specified duration.
+
+### packages/python/src/mimetism/types.py:305 — Recipe
+
+Signature and location
+
+```python
+class Recipe(TypedDict)
+```
+
+Seeded action list with optional layout and initial cursor position.
+
+### packages/python/src/mimetism/types.py:316 — Contact
+
+Signature and location
+
+```python
+class Contact(TypedDict)
+```
+
+One contact ID and phase with position and optional area, pressure, and orientation.
+
+### packages/python/src/mimetism/types.py:329 — EventKind
+
+Signature and location
+
+```python
+class EventKind(TypedDict)
+```
+
+Event payload for mouse, keyboard, or a complete touch frame.
+
+### packages/python/src/mimetism/types.py:344 — Event
+
+Signature and location
+
+```python
+class Event(EventKind)
+```
+
+One event with a microsecond timestamp and zero-based sequence index.
+
+### packages/python/src/mimetism/types.py:358 — Generator
+
+Signature and location
+
+```python
+class Generator(TypedDict)
+```
+
+Provenance of a baseline or fitted mouse timeline.
+
+### packages/python/src/mimetism/types.py:370 — Timeline
+
+Signature and location
+
+```python
+class Timeline(TypedDict)
+```
+
+Versioned sequence of events with a seed, provenance, and optional display snapshot.
+
+### packages/python/src/mimetism/types.py:382 — PlanBundle
+
+Signature and location
+
+```python
+class PlanBundle(TypedDict)
+```
+
+Versioned container for one or more independent timelines.
+
+### packages/python/src/mimetism/types.py:394 — PlanSummary
+
+Signature and location
+
+```python
+class PlanSummary(TypedDict)
+```
+
+Event totals, duration, seed, and provenance for one timeline.
+
+### packages/python/src/mimetism/types.py:409 — Dispatch
+
+Signature and location
+
+```python
+class Dispatch(TypedDict)
+```
+
+Dispatch result with planned, attempted, and finished times in microseconds.
+
+### packages/python/src/mimetism/types.py:421 — Cleanup
+
+Signature and location
+
+```python
+class Cleanup(TypedDict)
+```
+
+Release attempted while stopping a run, with its acceptance and optional error.
+
+### packages/python/src/mimetism/types.py:431 — PlaybackReport
+
+Signature and location
+
+```python
+class PlaybackReport(TypedDict)
+```
+
+Run status, elapsed time, dispatch timings, and cleanup outcomes.
+
+### packages/python/src/mimetism/types.py:443 — CollectionOptions
+
+Signature and location
+
+```python
+class CollectionOptions(TypedDict)
+```
+
+Target display setup, exercise names, and optional per-layout display selection.
+
+### packages/python/src/mimetism/types.py:453 — CollectionManifest
+
+Signature and location
+
+```python
+class CollectionManifest(TypedDict)
+```
+
+Collection ID, creation timestamp, capture options, and storage versions.
+
+### packages/python/src/mimetism/types.py:466 — CaptureSession
+
+Signature and location
+
+```python
+class CaptureSession(TypedDict)
+```
+
+Session metadata with the Windows performance counter origin and the display snapshot.
+
+### packages/python/src/mimetism/types.py:483 — Audit
+
+Signature and location
+
+```python
+class Audit(TypedDict)
+```
+
+Counts used to audit fit candidates, successful samples, misses, exclusions, and post-click tails.
+
+### packages/python/src/mimetism/types.py:500 — CollectionInfo
+
+Signature and location
+
+```python
+class CollectionInfo(TypedDict)
+```
+
+Collection manifest, capture sessions, usable and recognized totals, and recovery warnings.
+
+### packages/python/src/mimetism/types.py:514 — CollectionModel
+
+Signature and location
+
+```python
+class CollectionModel(TypedDict)
+```
+
+Select a fitted model using the collection ID.
+
+### packages/python/src/mimetism/types.py:523 — ModelFile
+
+Signature and location
+
+```python
+class ModelFile(TypedDict)
+```
+
+Select a standalone fitted model JSON file.
+
+### packages/python/src/mimetism/types.py:535 — Holdout
+
+Signature and location
+
+```python
+class Holdout(TypedDict)
+```
+
+Scored approach counts, mean absolute timing errors in milliseconds, and comparison paths.
+
+### packages/python/src/mimetism/types.py:551 — ModelInfo
+
+Signature and location
+
+```python
+class ModelInfo(TypedDict)
+```
+
+Fitted profile provenance, audit, holdout metrics, and saved layout data.
+
+### packages/python/src/mimetism/types.py:566 — ScrollList
+
+Signature and location
+
+```python
+class ScrollList(TypedDict)
+```
+
+Scroll item index, row size, and maximum offset in physical pixels.
+
+### packages/python/src/mimetism/types.py:576 — MouseTarget
+
+Signature and location
+
+```python
+class MouseTarget(TypedDict)
+```
+
+Fitted mouse task, seed, start, target, and task-specific geometry or timing.
+
+### packages/python/src/mimetism/types.py:594 — ValidationRound
+
+Signature and location
+
+```python
+class ValidationRound(TypedDict)
+```
+
+Game scoring result and event counts for one simulated round.
+
+### packages/python/src/mimetism/types.py:606 — MouseValidation
+
+Signature and location
+
+```python
+class MouseValidation(TypedDict)
+```
+
+Layout, model timestamp, per-round results, and the generated plan bundle.
+
+### packages/typescript/src/index.ts:1 — <module>
+
+Signature and location
+
+```text
+<module>
+```
+
+Node.js client for planning, capture management, model validation, and Windows playback.
+/
+
+### packages/typescript/src/index.ts:27 — encode
+
+Signature and location
+
+```text
+function encode(value: unknown): string
+```
+
+Serialize the request to JSON while preserving large integers and rejecting non-finite numbers.
+/
+
+### packages/typescript/src/index.ts:44 — decode
+
+Signature and location
+
+```text
+function decode(text: string): unknown
+```
+
+Decode integer literals beyond the safe JavaScript range as bigint.
+/
+
+### packages/typescript/src/index.ts:58 — MimetismError
+
+Signature and location
+
+```text
+export class MimetismError extends Error
+```
+
+The Windows runtime failed to start, rejected a request, or returned an invalid response.
+/
+
+### packages/typescript/src/index.ts:63 — MimetismError.constructor
+
+Signature and location
+
+```text
+constructor(message: string, options?: ErrorOptions)
+```
+
+Create an SDK error, preserving an optional underlying cause.
+/
+
+### packages/typescript/src/index.ts:73 — ClientOptions
+
+Signature and location
+
+```text
+export interface ClientOptions
+```
+
+Optional native executable and collections root overrides.
+/
+
+### packages/typescript/src/index.ts:78 — RoundOptions
+
+Signature and location
+
+```text
+export interface RoundOptions
+```
+
+An optional one-based selection from a plan bundle.
+/
+
+### packages/typescript/src/index.ts:83 — PlaybackSignal
+
+Signature and location
+
+```text
+export interface PlaybackSignal
+```
+
+AbortSignal-compatible hooks used for cooperative playback cancellation.
+/
+
+### packages/typescript/src/index.ts:89 — PlaybackSignal.addEventListener
+
+Signature and location
+
+```text
+addEventListener(type: "abort", listener: () => void, options?: { once?: boolean }): void
+```
+
+Register or remove the listener for an optional playback cancellation signal.
+/
+
+### packages/typescript/src/index.ts:94 — PlaybackSignal.removeEventListener
+
+Signature and location
+
+```text
+removeEventListener(type: "abort", listener: () => void): void
+```
+
+Register or remove the listener for an optional playback cancellation signal.
+/
+
+### packages/typescript/src/index.ts:100 — PlayOptions
+
+Signature and location
+
+```text
+export interface PlayOptions extends RoundOptions
+```
+
+Foreground window title, optional bundle round, and optional cancellation signal.
+/
+
+### packages/typescript/src/index.ts:105 — ValidationOptions
+
+Signature and location
+
+```text
+export interface ValidationOptions
+```
+
+Optional layout, batch size, and seed for fitted mouse validation.
+/
+
+### packages/typescript/src/index.ts:110 — AppProcess
+
+Signature and location
+
+```text
+export interface AppProcess
+```
+
+Process ID and asynchronous wait handle for the launched workspace.
+/
+
+### packages/typescript/src/index.ts:116 — AppProcess.wait
+
+Signature and location
+
+```text
+wait(): Promise<number | null>
+```
+
+Await workspace exit and return its exit code or null if terminated by a signal.
+/
+
+### packages/typescript/src/index.ts:123 — Response
+
+Signature and location
+
+```text
+type Response<T> =
+  | { protocol_version: number; ok: true; result: T }
+  | { protocol_version: number; ok: false; error: string }
+```
+
+Internal envelope for one native protocol reply with a result or error.
+/
+
+### packages/typescript/src/index.ts:131 — Mimetism
+
+Signature and location
+
+```text
+export class Mimetism
+```
+
+Invoke the Windows runtime using paths resolved from the caller's working directory.
+/
+
+### packages/typescript/src/index.ts:139 — Mimetism.constructor
+
+Signature and location
+
+```text
+constructor(options: ClientOptions = {})
+```
+
+Configure an optional collection directory and executable override. The Windows runtime bundled with the package is the default.
+/
+
+### packages/typescript/src/index.ts:150 — Mimetism.command
+
+Signature and location
+
+```text
+private command(): string
+```
+
+Check that the executable exists on Windows before preparing the subprocess invocation.
+/
+
+### packages/typescript/src/index.ts:162 — Mimetism.launchApp
+
+Signature and location
+
+```text
+launchApp(): AppProcess
+```
+
+Open the desktop workspace for capture, mouse training, and inference. Return a process handle without waiting for exit.
+/
+
+### packages/typescript/src/index.ts:176 — Mimetism.launchApp.wait
+
+Signature and location
+
+```text
+async wait()
+```
+
+Await workspace exit and return its exit code or null if terminated by a signal.
+/
+
+### packages/typescript/src/index.ts:191 — Mimetism.request
+
+Signature and location
+
+```text
+private async request<T>(op: string, params: Record<string, unknown> = {}, signal?: PlaybackSignal): Promise<T>
+```
+
+Send one protocol request to a child process and decode its result. Keep playback input open for cancellation.
+/
+
+### packages/typescript/src/index.ts:204 — Mimetism.request.cancel
+
+Signature and location
+
+```text
+const cancel = () => void
+```
+
+Close the child process input to request playback cleanup and exit.
+/
+
+### packages/typescript/src/index.ts:241 — Mimetism.listCollections
+
+Signature and location
+
+```text
+listCollections(): Promise<CollectionManifest[]>
+```
+
+List collection manifests in the configured or default Windows data root.
+/
+
+### packages/typescript/src/index.ts:249 — Mimetism.createCollection
+
+Signature and location
+
+```text
+createCollection(name: string, options: CollectionOptions): Promise<CollectionManifest>
+```
+
+Create a named collection with the specified tasks and display setup. Return its manifest.
+/
+
+### packages/typescript/src/index.ts:257 — Mimetism.collection
+
+Signature and location
+
+```text
+collection(collectionId: string): Promise<CollectionInfo>
+```
+
+Read a collection by ID and return its manifest, sessions, counts, and audit.
+/
+
+### packages/typescript/src/index.ts:265 — Mimetism.exportCollection
+
+Signature and location
+
+```text
+exportCollection(collectionId: string, path: string): Promise<void>
+```
+
+Write the selected collection to a JSON Lines file at the given path.
+/
+
+### packages/typescript/src/index.ts:273 — Mimetism.trainMouse
+
+Signature and location
+
+```text
+trainMouse(collectionId: string): Promise<ModelInfo>
+```
+
+Fit a mouse profile from the collection, save it, and return its metadata.
+/
+
+### packages/typescript/src/index.ts:281 — Mimetism.mouseModel
+
+Signature and location
+
+```text
+mouseModel(model: ModelSource, options: { layout?: Layout } = {}): Promise<ModelInfo>
+```
+
+Read profile metadata. A supplied layout also returns the available fitted conditions for it.
+/
+
+### packages/typescript/src/index.ts:289 — Mimetism.planMouse
+
+Signature and location
+
+```text
+planMouse(model: ModelSource, target: MouseTarget): Promise<Timeline>
+```
+
+Generate a fitted mouse timeline from a model and a target in physical desktop pixels.
+/
+
+### packages/typescript/src/index.ts:297 — Mimetism.validateMouse
+
+Signature and location
+
+```text
+validateMouse(model: ModelSource, options: ValidationOptions = {}): Promise<MouseValidation>
+```
+
+Score a seeded batch of 1 to 50 modeled rounds against the game rules and return outcomes and plans.
+/
+
+### packages/typescript/src/index.ts:305 — Mimetism.savedInferencePlans
+
+Signature and location
+
+```text
+savedInferencePlans(collectionId: string, options: { layout?: Layout } = {}): Promise<PlanBundle>
+```
+
+Read a collection's saved validation timelines. Supply a matching layout when recovering a legacy report.
+/
+
+### packages/typescript/src/index.ts:315 — Mimetism.layout
+
+Signature and location
+
+```text
+layout(): Promise<Layout>
+```
+
+Read the current Windows display geometry, scaling, and touch capabilities.
+/
+
+### packages/typescript/src/index.ts:320 — Mimetism.cursorPosition
+
+Signature and location
+
+```text
+cursorPosition(): Promise<Point>
+```
+
+Read the cursor in signed physical desktop pixels.
+/
+
+### packages/typescript/src/index.ts:325 — Mimetism.exampleRecipe
+
+Signature and location
+
+```text
+exampleRecipe(): Promise<Recipe>
+```
+
+Create an editable baseline recipe for the current primary display.
+/
+
+### packages/typescript/src/index.ts:330 — Mimetism.plan
+
+Signature and location
+
+```text
+plan(recipe: Recipe): Promise<Timeline>
+```
+
+Generate a validated timeline from an ordered, seeded recipe.
+/
+
+### packages/typescript/src/index.ts:335 — Mimetism.loadPlan
+
+Signature and location
+
+```text
+loadPlan(path: string): Promise<Plan>
+```
+
+Read and validate a single timeline or bundle from a JSON file.
+/
+
+### packages/typescript/src/index.ts:340 — Mimetism.savePlan
+
+Signature and location
+
+```text
+savePlan(plan: Plan, path: string): Promise<void>
+```
+
+Validate and write an event timeline or bundle to a JSON file.
+/
+
+### packages/typescript/src/index.ts:346 — Mimetism.inspect
+
+Signature and location
+
+```text
+inspect(plan: PlanSource, options: RoundOptions = {}): Promise<PlanSummary[]>
+```
+
+Summarize every plan in the input or select one by its one-based round number.
+/
+
+### packages/typescript/src/index.ts:354 — Mimetism.dryRun
+
+Signature and location
+
+```text
+dryRun(plan: PlanSource, options: RoundOptions = {}): Promise<PlaybackReport>
+```
+
+Run a timeline against a virtual clock and return its dispatch report without sending desktop input.
+/
+
+### packages/typescript/src/index.ts:362 — Mimetism.play
+
+Signature and location
+
+```text
+play(plan: PlanSource, options: PlayOptions): Promise<PlaybackReport>
+```
+
+Send a timeline to the named foreground Windows window. Signal cancellation to stop and attempt releases.
+/
+
+### packages/typescript/src/types.ts:1 — <module>
+
+Signature and location
+
+```text
+<module>
+```
+
+Public recipe, layout, event, collection, and model contracts shared with the runtime.
+/
+
+### packages/typescript/src/types.ts:10 — Seed
+
+Signature and location
+
+```text
+export type Seed = number | bigint
+```
+
+An unsigned 64-bit seed. Use bigint beyond Number.MAX_SAFE_INTEGER.
+/
+
+### packages/typescript/src/types.ts:15 — MouseButton
+
+Signature and location
+
+```text
+export type MouseButton = "left" | "right" | "middle"
+```
+
+Supported left, right, and middle mouse buttons.
+/
+
+### packages/typescript/src/types.ts:20 — MouseTask
+
+Signature and location
+
+```text
+export type MouseTask = "point" | "read" | "double" | "hold" | "drag" | "scroll_vertical" | "scroll_horizontal"
+```
+
+Mouse exercise identifiers supported by fitted profiles.
+/
+
+### packages/typescript/src/types.ts:25 — CollectionTask
+
+Signature and location
+
+```text
+export type CollectionTask = MouseTask
+  | "copy_english" | "copy_portuguese" | "edit" | "tap" | "double_tap" | "touch_hold"
+  | "touch_drag" | "swipe" | "pan" | "pinch" | "spread" | "rotate_left" | "rotate_right"
+  | "two_finger_pan" | "transform" | "multi_tap" | "multi_swipe" | "edge_swipe" | "dropdown"
+  | "focus_and_type"
+```
+
+Selectable mouse, typing, touch, and mixed-input exercises.
+/
+
+### packages/typescript/src/types.ts:35 — Point
+
+Signature and location
+
+```text
+export interface Point
+```
+
+A signed physical desktop position in pixels.
+/
+
+### packages/typescript/src/types.ts:40 — Rect
+
+Signature and location
+
+```text
+export interface Rect
+```
+
+Physical pixel bounds with exclusive right and bottom edges.
+/
+
+### packages/typescript/src/types.ts:45 — Digitizer
+
+Signature and location
+
+```text
+export interface Digitizer
+```
+
+Digitizer mapping in HIMETRIC and desktop coordinates with its simultaneous contact capacity.
+/
+
+### packages/typescript/src/types.ts:50 — Display
+
+Signature and location
+
+```text
+export interface Display
+```
+
+Windows output geometry, DPI, rotation, refresh rate, and attached digitizers.
+/
+
+### packages/typescript/src/types.ts:64 — Layout
+
+Signature and location
+
+```text
+export interface Layout
+```
+
+A display snapshot with the Windows output count and per-display geometry.
+/
+
+### packages/typescript/src/types.ts:70 — ScanKey
+
+Signature and location
+
+```text
+export type ScanKey = { mode: "scan"; code: number; extended?: boolean }
+```
+
+A Windows physical scan code with an optional extended-key flag.
+/
+
+### packages/typescript/src/types.ts:75 — Key
+
+Signature and location
+
+```text
+export type Key = ScanKey | { mode: "unicode"; unit: number }
+```
+
+A physical scan code or one UTF-16 code unit.
+/
+
+### packages/typescript/src/types.ts:80 — Follow
+
+Signature and location
+
+```text
+export type Follow = { mode: "off" | "settle" } | { mode: "park"; target: Rect }
+```
+
+Optional post-click motion, including a drift or parking target.
+/
+
+### packages/typescript/src/types.ts:85 — Correction
+
+Signature and location
+
+```text
+export interface Correction
+```
+
+A scripted insertion and repair after a Unicode code-point offset.
+/
+
+### packages/typescript/src/types.ts:91 — Action
+
+Signature and location
+
+```text
+export type Action =
+  | { action: "wait"; ms: number }
+  | { action: "mouse_move"; target: Rect }
+  | { action: "click"; target: Rect; button?: MouseButton; count?: 1 | 2; hold_ms?: number; follow?: Follow }
+  | { action: "mouse_drag"; from: Rect; to: Rect; button?: MouseButton }
+  | { action: "mouse_button"; button: MouseButton; down: boolean }
+  | { action: "scroll"; delta: number; target?: Rect | null; horizontal?: boolean; pulses?: number }
+  | { action: "key_tap"; key: Key; hold_ms?: number }
+  | { action: "key_press"; key: Key; down: boolean }
+  | { action: "chord"; keys: ScanKey[]; hold_ms?: number }
+  | {
+      action: "type_text"; text: string; mistakes?: boolean; correction?: Correction;
+      keyboard_layout?: "us" | "abnt2" | "azerty";
+      language?: "en" | "pt-BR" | "fr";
+      mistake_characters?: "any" | "letters" | "numbers";
+    }
+  | { action: "touch_tap"; point: Point; count?: 1 | 2; hold_ms?: number }
+  | { action: "touch_stroke"; from: Point; to: Point; duration_ms: number; flick?: boolean }
+  | {
+      action: "two_finger"; center: Point; span_px: number; duration_ms: number;
+      translation?: Point; scale?: number; degrees?: number;
+    }
+```
+
+One tagged recipe action with type-specific geometry or timing parameters.
+/
+
+### packages/typescript/src/types.ts:118 — Recipe
+
+Signature and location
+
+```text
+export interface Recipe
+```
+
+Seeded action list with optional layout and initial cursor position.
+/
+
+### packages/typescript/src/types.ts:124 — Contact
+
+Signature and location
+
+```text
+export interface Contact
+```
+
+One contact ID and phase with position and optional area, pressure, and orientation.
+/
+
+### packages/typescript/src/types.ts:136 — EventKind
+
+Signature and location
+
+```text
+export type EventKind =
+  | { kind: "mouse_move"; point: Point }
+  | { kind: "mouse_button"; button: MouseButton; down: boolean }
+  | { kind: "mouse_wheel"; delta: number; horizontal: boolean }
+  | { kind: "key"; key: Key; down: boolean }
+  | { kind: "touch_frame"; contacts: Contact[] }
+```
+
+Event payload for mouse, keyboard, or a complete touch frame.
+/
+
+### packages/typescript/src/types.ts:146 — Event
+
+Signature and location
+
+```text
+export type Event = EventKind & { t_us: number; seq: number }
+```
+
+One event with a microsecond timestamp and zero-based sequence index.
+/
+
+### packages/typescript/src/types.ts:151 — MouseCondition
+
+Signature and location
+
+```text
+export interface MouseCondition
+```
+
+Fitted mouse exercise and origin and destination display indices.
+/
+
+### packages/typescript/src/types.ts:156 — Generator
+
+Signature and location
+
+```text
+export type Generator =
+  | { kind: "baseline"; version: number }
+  | {
+      kind: "mouse_model"; version: number; trained_unix_ms: number;
+      fitted_layout_key: string; condition: MouseCondition;
+    }
+```
+
+Provenance of a baseline or fitted mouse timeline.
+/
+
+### packages/typescript/src/types.ts:167 — Timeline
+
+Signature and location
+
+```text
+export interface Timeline
+```
+
+Versioned sequence of events with a seed, provenance, and optional display snapshot.
+/
+
+### packages/typescript/src/types.ts:172 — PlanBundle
+
+Signature and location
+
+```text
+export interface PlanBundle
+```
+
+Versioned container for one or more independent timelines.
+/
+
+### packages/typescript/src/types.ts:177 — Plan
+
+Signature and location
+
+```text
+export type Plan = Timeline | PlanBundle
+```
+
+A validated timeline or a bundle of timelines.
+/
+
+### packages/typescript/src/types.ts:182 — PlanSource
+
+Signature and location
+
+```text
+export type PlanSource = Plan | string
+```
+
+An inline plan or the path to a JSON plan file.
+/
+
+### packages/typescript/src/types.ts:187 — PlanSummary
+
+Signature and location
+
+```text
+export interface PlanSummary
+```
+
+Event totals, duration, seed, and provenance for one timeline.
+/
+
+### packages/typescript/src/types.ts:202 — Dispatch
+
+Signature and location
+
+```text
+export interface Dispatch
+```
+
+Dispatch result with planned, attempted, and finished times in microseconds.
+/
+
+### packages/typescript/src/types.ts:213 — Cleanup
+
+Signature and location
+
+```text
+export interface Cleanup
+```
+
+Release attempted while stopping a run, with its acceptance and optional error.
+/
+
+### packages/typescript/src/types.ts:218 — PlaybackReport
+
+Signature and location
+
+```text
+export interface PlaybackReport
+```
+
+Run status, elapsed time, dispatch timings, and cleanup outcomes.
+/
+
+### packages/typescript/src/types.ts:230 — CollectionOptions
+
+Signature and location
+
+```text
+export interface CollectionOptions
+```
+
+Target display setup, exercise names, and optional per-layout display selection.
+/
+
+### packages/typescript/src/types.ts:239 — CollectionManifest
+
+Signature and location
+
+```text
+export interface CollectionManifest
+```
+
+Collection ID, creation timestamp, capture options, and storage versions.
+/
+
+### packages/typescript/src/types.ts:251 — CaptureSession
+
+Signature and location
+
+```text
+export interface CaptureSession
+```
+
+Session metadata with the Windows performance counter origin and the display snapshot.
+/
+
+### packages/typescript/src/types.ts:267 — Audit
+
+Signature and location
+
+```text
+export interface Audit
+```
+
+Counts used to audit fit candidates, successful samples, misses, exclusions, and post-click tails.
+/
+
+### packages/typescript/src/types.ts:283 — CollectionInfo
+
+Signature and location
+
+```text
+export interface CollectionInfo
+```
+
+Collection manifest, capture sessions, usable and recognized totals, and recovery warnings.
+/
+
+### packages/typescript/src/types.ts:296 — ModelSource
+
+Signature and location
+
+```text
+export type ModelSource = { kind: "collection"; collection_id: string } | { kind: "file"; path: string }
+```
+
+A model selected by collection ID or by standalone JSON file path.
+/
+
+### packages/typescript/src/types.ts:301 — Holdout
+
+Signature and location
+
+```text
+export interface Holdout
+```
+
+Scored approach counts, mean absolute timing errors in milliseconds, and comparison paths.
+/
+
+### packages/typescript/src/types.ts:316 — ModelInfo
+
+Signature and location
+
+```text
+export interface ModelInfo
+```
+
+Fitted profile provenance, audit, holdout metrics, and saved layout data.
+/
+
+### packages/typescript/src/types.ts:330 — ScrollList
+
+Signature and location
+
+```text
+export interface ScrollList
+```
+
+Scroll item index, row size, and maximum offset in physical pixels.
+/
+
+### packages/typescript/src/types.ts:335 — MouseTarget
+
+Signature and location
+
+```text
+export interface MouseTarget
+```
+
+Fitted mouse task, seed, start, target, and task-specific geometry or timing.
+/
+
+### packages/typescript/src/types.ts:352 — ValidationRound
+
+Signature and location
+
+```text
+export interface ValidationRound
+```
+
+Game scoring result and event counts for one simulated round.
+/
+
+### packages/typescript/src/types.ts:363 — MouseValidation
+
+Signature and location
+
+```text
+export interface MouseValidation
+```
+
+Layout, model timestamp, per-round results, and the generated plan bundle.
+/
+
+## Sources
+
+- packages/python/src/mimetism/client.py
+- packages/python/src/mimetism/types.py
+- packages/typescript/src/index.ts
+- packages/typescript/src/types.ts
+- src/sdk.rs
+
+
+---
+
+# Rust integration
+
+## Use the runtime in process
+
+Add the crate from a local checkout as a Cargo path dependency. Its public modules are model, planner, timeline, and scheduler. The Windows collector, fitted training, and desktop dispatch are executable features exposed through the app or SDK bridge.
+
+Add the Rust library and JSON parser
+
+```toml
+[dependencies]
+mimetism = { path = "../Mimetism" }
+serde_json = "1"
+```
+
+Generate and dry-run a timeline in process
+
+```rust
+use mimetism::{planner, scheduler};
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let recipe: planner::Recipe = serde_json::from_str(
+        r#"{"seed":42,"actions":[{"action":"type_text","text":"Hello"}]}"#,
+    )?;
+    let plan = planner::plan(&recipe)?;
+    let report = scheduler::dry_run(&plan)?;
+    assert_eq!(report.status, scheduler::Status::Completed);
+    Ok(())
+}
+```
+
+Use model::Layout, Display, Digitizer, Point, and Rect for geometry. planner::plan(&Recipe) returns a validated Timeline. PlanFile deserializes a single Timeline or a bundle. Use plans or select for inspection and select_one for execution. Use Timeline::validate before consuming manually constructed events.
+
+## Implement a scheduler backend
+
+scheduler::play accepts a Timeline, a Backend, a Clock, and a cancellation predicate. Implement Clock::now_us and wait_us with a monotonic microsecond time base. Backend::prepare can validate the target before scheduling. Backend::check can find failures during waits and before dispatch. Backend::dispatch must accept an entire event on success and none on error. Backend::release handles cleanup and defaults to dispatch.
+
+The scheduler validates input state, tracks accepted presses and contacts, and reports attempted releases when a run stops. Keep application-specific targeting and result checks in your backend or test fixture. cargo doc --no-deps --open lists the public Rust types and exact signatures for the current checkout.
+
+## Sources
+
+- Cargo.toml
+- src/lib.rs
+- src/planner.rs
+- src/timeline.rs
+- src/scheduler.rs
+- tests/timeline.rs
+
+
+---
+
+# Layouts and compatibility
+
+## Physical pixels and display scale
+
+A display is described by signed desktop bounds, DPI, rotation, primary flag, and optional digitizers. Negative coordinates can be valid when a monitor sits left of or above the primary display. DPI is the effective scaling value, with 96 corresponding to 100%. Use the layout command or SDK rather than deriving physical positions from logical UI coordinates.
+
+A capture layout records positions, resolution, scale, and supported contacts. Coverage and fitting distinguish single and multiple displays. Cross-display mouse tasks need a route through adjoining desktop bounds. Coordinated touch stays on one display per gesture. A profile can match a compatible saved layout only when it has suitable fitted conditions. Use the recorded or matching live layout when generating or replaying coordinates.
+
+## Plan validation and limits
+
+- A timeline supports up to 100,000 events and at most 30 minutes. Events are sorted by t_us and use zero-based seq.
+- A press must pair with a release. Use accepted phases for each touch contact, supply one complete frame per update, and end with no held inputs.
+- A chord requires physical scan codes. Unicode keys carry UTF-16 units. The text planner produces the needed units and pairs.
+- Saved display geometry, target window focus, and Windows input permissions all matter for live playback. A dry run checks event structure and scheduling independently of the desktop.
+
+## Sources
+
+- src/model.rs
+- src/training.rs
+- src/timeline.rs
+- src/platform/win.rs
+- src/platform/player.rs
+
+
+---
+
+# CLI and JSON reference
+
+## Commands
+
+| Invocation | Behavior |
+| --- | --- |
+| mimetism.exe [--data-dir DIRECTORY] | Opens the desktop workspace, optionally with a different data root. |
+| mimetism.exe [--data-dir DIRECTORY] --train-mouse | Fits the most recent collection and runs seeded in-game validation without the workspace. |
+| mimetism.exe layout OUTPUT.json | Writes the live Windows layout. |
+| mimetism.exe example RECIPE.json | Writes an editable example for the primary display. |
+| mimetism.exe plan RECIPE.json OUTPUT.json | Writes a validated baseline timeline. |
+| mimetism.exe inspect PLAN.json [--round N] | Prints a JSON array of summaries. With no round, a bundle reports all plans. |
+| mimetism.exe dry-run PLAN.json [--round N] [--report REPORT.json] | Writes a virtual-clock report to the file or stdout. Select a round from a multi-round bundle. |
+| mimetism.exe play PLAN.json --window-title TITLE [--round N] [--report REPORT.json] | Plays one round through native Windows input and emits a dispatch report. |
+| mimetism.exe --help | Prints command syntax. |
+
+When scripting the GUI-subsystem executable in PowerShell, pipe stdout to Out-Host for commands that should finish before the next command. Use a report file for machine-readable output. The play command returns a failure exit status for a report that did not complete.
+
+## Timeline and event schema
+
+A timeline contains schema_version (1), generator, seed, events, and optionally layout. The generator is baseline with its version or mouse_model with its version, training timestamp, fitted layout key, and exercise condition. A bundle has bundle_version (1) and a nonempty plans array.
+
+| Event kind | Fields |
+| --- | --- |
+| mouse_move | point in physical desktop pixels. |
+| mouse_button | button and down. |
+| mouse_wheel | delta and horizontal. |
+| key | key and down. key is {mode:"scan", code, extended?} or {mode:"unicode", unit}. |
+| touch_frame | contacts with id, phase and point, plus optional area, pressure, and orientation. Include all active and ending contacts. |
+
+Each event combines its kind and fields with t_us relative to the start and seq for tie order. The capture format is a different JSON Lines stream of round metadata and observed events. Use Export plans from inference to obtain a playable bundle.
+
+## Sources
+
+- src/commands.rs
+- src/platform/mod.rs
+- src/platform/replay.rs
+- src/timeline.rs
+- src/storage.rs
+
+
+---
+
+# Play a plan on Windows
+
+## Play in a named test window
+
+1. Prepare the test window with controls at the coordinates in the plan. Use the same Windows integrity level as the runtime.
+2. Dry-run the plan first. Start play with the exact target window title. Focus it within 12 seconds and leave it in the foreground.
+3. Read the report and check the receiving app's own state or logs. Change focus or use Ctrl+C in the attached console to stop. SDK callers can signal cancellation.
+
+Replace the title with your local test window’s exact title
+
+```powershell
+$app = '.\target\release\mimetism.exe'
+& $app dry-run plan.json | Out-Host
+& $app play plan.json --window-title 'My test window' --report playback.json | Out-Host
+```
+
+For multi-round bundles add --round N. Coordinate plans require a compatible live layout. Native playback uses Windows keyboard and mouse injection and touch injection. Keep the target focused until the run ends. Mimetism attempts cleanup releases for held input after interruption or failure.
+
+## Interpret a dispatch report
+
+status is completed, cancelled, or failed. Each dispatch records seq, planned_us, attempted_us, finished_us and accepted. cleanup lists attempted releases and any errors. Accepted means that the backend accepted the dispatch. Use the receiving application's state to check that a control actually changed.
+
+## Sources
+
+- src/platform/player.rs
+- src/scheduler.rs
+- src/commands.rs
+- src/sdk.rs
+
+
+---
+
+# FAQ
+
+## Do I need training data?
+
+Seeded recipes work without a collection. Fitting a mouse model needs successful samples from the exercises and layouts you want to use. Use held-out timing and fresh inference rounds to evaluate the fit.
+
+## Do I need a touchscreen?
+
+Touch capture needs a compatible digitizer. You can plan and dry-run touch gestures from a display layout without collecting touch data. Live dispatch depends on Windows touch injection and the receiving app’s gesture handling.
+
+## Does playback emulate a USB or serial device?
+
+The current Windows backend uses native software input APIs. Use the timestamped JSON timeline if you need to consume the events in a custom backend.
+
+## Sources
+
+- src/planner.rs
+- src/training.rs
+- src/platform/player.rs
+
+
+---
+
+# Troubleshooting
+
+## Collection and training issues
+
+| Symptom | What to check |
+| --- | --- |
+| Data folder is already open | Close the app or concurrent writer using that root and check write access. Use a different data directory to keep independent collections. |
+| Touch exercise is unavailable | Select a display with a Windows digitizer and enough simultaneous contacts. |
+| Coverage stays incomplete | Open Coverage. Fill missing regions, recognized gestures, and crossings for each enabled setup. Practice and interrupted rounds stay outside the totals. |
+| No fitted exercise or timing scores | Check excluded samples and the current layout. Record another session of successful approaches and refit to evaluate holdout timing. |
+
+## Planning and playback issues
+
+| Symptom | What to check |
+| --- | --- |
+| Runtime missing or unsupported platform | Install the Windows x64 artifact with the bundled runtime. If overriding the executable, verify its path and compatibility. |
+| Invalid geometry or held input | Check signed physical coordinates. Pair every press and release and include complete touch frames. Try dry-run again. |
+| Window did not become foreground | Copy the exact title and focus the test window within 12 seconds. Verify that the app and Mimetism have the same integrity level. |
+| Layout no longer matches | Check monitor positions, resolution, scale, and rotation. Re-export the layout and regenerate the plan. |
+| Unsafe integer in Node.js | Use bigint for large seeds and loadPlan or savePlan to preserve them in JSON files. |
+
+## Sources
+
+- src/sdk.rs
+- src/storage.rs
+- src/platform/mod.rs
+- src/platform/player.rs
+- src/training.rs
+- packages/typescript/src/index.ts
+
+
+---
+
+# Development and documentation
+
+## Build and verify changes
+
+Run the Rust and installed-package checks on Windows
+
+```powershell
+cargo test --locked
+cargo clippy --all-targets --locked -- -D warnings
+python scripts/build_packages.py
+python scripts/test_packages.py
+```
+
+The SDK checks install artifacts into disposable projects and use synthetic data. When changing capture, exercise the affected device and recovery flow with a separate data root. Include the OS, display layout, scale, and the command or recipe in any reproduction. The project currently has no declared software license.
+
+## Rebuild this documentation
+
+Edit both locales in .documentation/project.json and update screenshots and citations as behavior changes. Use Contextory’s bundled documentation tools to map sources, validate, and build the Carbon site and Markdown exports under .documentation/site. Update the reviewed fingerprint after reviewing changes to cited source.
+
+After building in Contextory, apply the repository's responsive stylesheet
+
+```powershell
+python scripts/finalize_docs.py
+```
+
+The generated symbol catalog covers the Python and TypeScript SDKs. The Rust runtime, Windows app, and CLI are covered in the guides. Cargo documentation contains the native Rust API signatures. Deploy generated artifacts separately on gh-pages.
+
+## Sources
+
+- README.md
+- DESIGN.md
+- Cargo.toml
+- scripts/build_packages.py
+- scripts/test_packages.py
+- tests/timeline.rs
+- tests/sdk_python.py
+- tests/sdk_node.mjs
+- tests/sdk_types.ts
+- scripts/finalize_docs.py
+- .documentation/site-overrides.css
+
+
+---
+
+## Documented symbols
+
+### packages/python/src/mimetism/__init__.py:1 — <module>
+
+packages/python/src/mimetism/__init__.py
+
+PT-BR: Importações públicas do SDK Python do Mimetism.
+
+EN: Public imports for the Mimetism Python SDK.
+
+### packages/python/src/mimetism/client.py:1 — <module>
+
+packages/python/src/mimetism/client.py
+
+PT-BR: Cliente Python para o executável Mimetism e seu protocolo de solicitações.
+
+EN: Python client for the Mimetism executable and its request protocol.
+
+### packages/python/src/mimetism/client.py:37 — MimetismError
+
+class MimetismError(RuntimeError)
+
+PT-BR: O runtime Windows falhou ao iniciar, recusou uma solicitação ou retornou uma resposta inválida.
+
+EN: The Windows runtime failed to start, rejected a request, or returned an invalid response.
+
+### packages/python/src/mimetism/client.py:44 — Mimetism
+
+class Mimetism
+
+PT-BR: Use o runtime Windows com caminhos resolvidos a partir do diretório atual do chamador.
+
+EN: Invoke the Windows runtime using paths resolved from the caller's working directory.
+
+### packages/python/src/mimetism/client.py:50 — Mimetism.__init__
+
+__init__(self, *, data_dir: PathInput | None=None, executable: PathInput | None=None)
+
+PT-BR: Configure um diretório opcional de coleções e um executável alternativo. O padrão é o runtime Windows incluído no pacote.
+
+EN: Configure an optional collection directory and executable override. The Windows runtime bundled with the package is the default.
+
+### packages/python/src/mimetism/client.py:63 — Mimetism._command
+
+_command(self, *args: str) -> list[str]
+
+PT-BR: Verifique se o executável existe no Windows antes de preparar a chamada do subprocesso.
+
+EN: Check that the executable exists on Windows before preparing the subprocess invocation.
+
+### packages/python/src/mimetism/client.py:74 — Mimetism.launch_app
+
+launch_app(self) -> subprocess.Popen[bytes]
+
+PT-BR: Abra o ambiente de captura, treino de mouse e inferência. Retorne um identificador do processo sem aguardar o encerramento.
+
+EN: Open the desktop workspace for capture, mouse training, and inference. Return a process handle without waiting for exit.
+
+### packages/python/src/mimetism/client.py:90 — Mimetism._request
+
+_request(self, op: str, *, cancel: Event | None=None, **params: object) -> Any
+
+PT-BR: Envie uma solicitação de protocolo a um processo filho e decodifique o resultado. Mantenha a entrada da reprodução aberta para cancelamento.
+
+EN: Send one protocol request to a child process and decode its result. Keep playback input open for cancellation.
+
+### packages/python/src/mimetism/client.py:143 — Mimetism._play_request
+
+_play_request(child: subprocess.Popen, payload: bytes, cancel: Event | None) -> bytes
+
+PT-BR: Aguarde a resposta da reprodução e feche a entrada quando houver sinal de cancelamento.
+
+EN: Wait for the playback reply and close the input pipe when cancellation is signaled.
+
+### packages/python/src/mimetism/client.py:171 — Mimetism.list_collections
+
+list_collections(self) -> list[CollectionManifest]
+
+PT-BR: Liste os manifestos no diretório de dados configurado ou padrão do Windows.
+
+EN: List collection manifests in the configured or default Windows data root.
+
+### packages/python/src/mimetism/client.py:178 — Mimetism.create_collection
+
+create_collection(self, name: str, options: CollectionOptions) -> CollectionManifest
+
+PT-BR: Crie uma coleção com o nome, exercícios e arranjo de telas informados. Retorne seu manifesto.
+
+EN: Create a named collection with the specified tasks and display setup. Return its manifest.
+
+### packages/python/src/mimetism/client.py:189 — Mimetism.collection
+
+collection(self, collection_id: str) -> CollectionInfo
+
+PT-BR: Leia uma coleção por ID e retorne manifesto, sessões, contagens e auditoria.
+
+EN: Read a collection by ID and return its manifest, sessions, counts, and audit.
+
+### packages/python/src/mimetism/client.py:198 — Mimetism.export_collection
+
+export_collection(self, collection_id: str, path: PathInput) -> None
+
+PT-BR: Grave a coleção selecionada em um arquivo JSON Lines no caminho informado.
+
+EN: Write the selected collection to a JSON Lines file at the given path.
+
+### packages/python/src/mimetism/client.py:210 — Mimetism.train_mouse
+
+train_mouse(self, collection_id: str) -> ModelInfo
+
+PT-BR: Ajuste um perfil de mouse a partir da coleção, salve-o e retorne os metadados.
+
+EN: Fit a mouse profile from the collection, save it, and return its metadata.
+
+### packages/python/src/mimetism/client.py:219 — Mimetism.mouse_model
+
+mouse_model(self, model: ModelSource, *, layout: Layout | None=None) -> ModelInfo
+
+PT-BR: Leia os metadados do perfil. Ao informar um arranjo, retorne também as condições ajustadas disponíveis para ele.
+
+EN: Read profile metadata. A supplied layout also returns the available fitted conditions for it.
+
+### packages/python/src/mimetism/client.py:230 — Mimetism.plan_mouse
+
+plan_mouse(self, model: ModelSource, target: MouseTarget) -> Timeline
+
+PT-BR: Gere uma sequência de mouse ajustada a partir de um modelo e de um alvo em pixels físicos.
+
+EN: Generate a fitted mouse timeline from a model and a target in physical desktop pixels.
+
+### packages/python/src/mimetism/client.py:239 — Mimetism.validate_mouse
+
+validate_mouse(self, model: ModelSource, *, layout: Layout | None=None, rounds: int | None=None, seed: int | None=None) -> MouseValidation
+
+PT-BR: Avalie de 1 a 50 rodadas com semente pelas regras do jogo e retorne resultados e planos.
+
+EN: Score a seeded batch of 1 to 50 modeled rounds against the game rules and return outcomes and plans.
+
+### packages/python/src/mimetism/client.py:260 — Mimetism.saved_inference_plans
+
+saved_inference_plans(self, collection_id: str, *, layout: Layout | None=None) -> PlanBundle
+
+PT-BR: Leia as sequências de validação salvas. Informe um arranjo compatível para recuperar um relatório antigo.
+
+EN: Read a collection's saved validation timelines. Supply a matching layout when recovering a legacy report.
+
+### packages/python/src/mimetism/client.py:274 — Mimetism.layout
+
+layout(self) -> Layout
+
+PT-BR: Leia a geometria, a escala e os recursos de toque das telas atuais do Windows.
+
+EN: Read the current Windows display geometry, scaling, and touch capabilities.
+
+### packages/python/src/mimetism/client.py:281 — Mimetism.cursor_position
+
+cursor_position(self) -> Point
+
+PT-BR: Leia a posição do cursor em pixels físicos com sinal.
+
+EN: Read the cursor in signed physical desktop pixels.
+
+### packages/python/src/mimetism/client.py:288 — Mimetism.example_recipe
+
+example_recipe(self) -> Recipe
+
+PT-BR: Crie uma receita de referência editável para a tela principal atual.
+
+EN: Create an editable baseline recipe for the current primary display.
+
+### packages/python/src/mimetism/client.py:295 — Mimetism.plan
+
+plan(self, recipe: Recipe) -> Timeline
+
+PT-BR: Gere uma sequência validada a partir de uma receita ordenada com semente.
+
+EN: Generate a validated timeline from an ordered, seeded recipe.
+
+### packages/python/src/mimetism/client.py:302 — Mimetism.load_plan
+
+load_plan(self, path: PathInput) -> Plan
+
+PT-BR: Leia e valide uma sequência ou um pacote de um arquivo JSON.
+
+EN: Read and validate a single timeline or bundle from a JSON file.
+
+### packages/python/src/mimetism/client.py:309 — Mimetism.save_plan
+
+save_plan(self, plan: Plan, path: PathInput) -> None
+
+PT-BR: Valide e grave uma sequência de eventos ou um pacote em arquivo JSON.
+
+EN: Validate and write an event timeline or bundle to a JSON file.
+
+### packages/python/src/mimetism/client.py:316 — Mimetism.inspect
+
+inspect(self, plan: Plan | PathInput, *, round: int | None=None) -> list[PlanSummary]
+
+PT-BR: Resuma todos os planos da entrada ou selecione um pelo número de rodada a partir de um.
+
+EN: Summarize every plan in the input or select one by its one-based round number.
+
+### packages/python/src/mimetism/client.py:325 — Mimetism.dry_run
+
+dry_run(self, plan: Plan | PathInput, *, round: int | None=None) -> PlaybackReport
+
+PT-BR: Execute uma sequência com relógio virtual e retorne o relatório sem enviar entradas ao desktop.
+
+EN: Run a timeline against a virtual clock and return its dispatch report without sending desktop input.
+
+### packages/python/src/mimetism/client.py:334 — Mimetism.play
+
+play(self, plan: Plan | PathInput, *, window_title: str, round: int | None=None, cancel: Event | None=None) -> PlaybackReport
+
+PT-BR: Envie uma sequência à janela Windows identificada em primeiro plano. Sinalize cancelamento para parar e tentar soltar entradas ativas.
+
+EN: Send a timeline to the named foreground Windows window. Signal cancellation to stop and attempt releases.
+
+### packages/python/src/mimetism/client.py:355 — _plan_source
+
+_plan_source(plan: Plan | PathInput) -> Plan | str
+
+PT-BR: Passe um plano em memória ou converta um valor de caminho em texto.
+
+EN: Pass an inline plan through or resolve a path-like value to a file path string.
+
+### packages/python/src/mimetism/types.py:1 — <module>
+
+packages/python/src/mimetism/types.py
+
+PT-BR: Contratos públicos de receitas, arranjos, eventos, coleções e modelos compartilhados com o runtime.
+
+EN: Public recipe, layout, event, collection, and model contracts shared with the runtime.
+
+### packages/python/src/mimetism/types.py:39 — Point
+
+class Point(TypedDict)
+
+PT-BR: Uma posição no desktop em pixels físicos com sinal.
+
+EN: A signed physical desktop position in pixels.
+
+### packages/python/src/mimetism/types.py:48 — Rect
+
+class Rect(TypedDict)
+
+PT-BR: Limites em pixels físicos com bordas direita e inferior exclusivas.
+
+EN: Physical pixel bounds with exclusive right and bottom edges.
+
+### packages/python/src/mimetism/types.py:59 — Digitizer
+
+class Digitizer(TypedDict)
+
+PT-BR: Mapeamento do digitalizador em HIMETRIC e coordenadas do desktop com sua capacidade de contatos simultâneos.
+
+EN: Digitizer mapping in HIMETRIC and desktop coordinates with its simultaneous contact capacity.
+
+### packages/python/src/mimetism/types.py:70 — Display
+
+class Display(TypedDict)
+
+PT-BR: Geometria, DPI, rotação, frequência e digitalizadores de uma tela do Windows.
+
+EN: Windows output geometry, DPI, rotation, refresh rate, and attached digitizers.
+
+### packages/python/src/mimetism/types.py:85 — Layout
+
+class Layout(TypedDict)
+
+PT-BR: Retrato do arranjo com a contagem de saídas do Windows e a geometria de cada tela.
+
+EN: A display snapshot with the Windows output count and per-display geometry.
+
+### packages/python/src/mimetism/types.py:94 — ScanKey
+
+class ScanKey(TypedDict)
+
+PT-BR: Um código de varredura físico do Windows com indicador opcional de tecla estendida.
+
+EN: A Windows physical scan code with an optional extended-key flag.
+
+### packages/python/src/mimetism/types.py:104 — UnicodeKey
+
+class UnicodeKey(TypedDict)
+
+PT-BR: Uma unidade UTF-16 enviada como evento de tecla Unicode no Windows.
+
+EN: One UTF-16 unit emitted as a Windows Unicode key event.
+
+### packages/python/src/mimetism/types.py:116 — Correction
+
+class Correction(TypedDict)
+
+PT-BR: Uma inserção e correção programadas após um deslocamento em pontos de código Unicode.
+
+EN: A scripted insertion and repair after a Unicode code-point offset.
+
+### packages/python/src/mimetism/types.py:126 — Park
+
+class Park(TypedDict)
+
+PT-BR: Afaste o cursor do alvo clicado em direção a outro retângulo.
+
+EN: Move the cursor away from the clicked target toward another rectangle.
+
+### packages/python/src/mimetism/types.py:135 — Settle
+
+class Settle(TypedDict)
+
+PT-BR: Selecione um pequeno deslocamento após o clique ou desative o movimento posterior.
+
+EN: Select a small post-click drift or disable follow-through.
+
+### packages/python/src/mimetism/types.py:143 — Click
+
+class Click(TypedDict)
+
+PT-BR: Aproxime-se de um retângulo e clique, dê clique duplo ou segure o botão selecionado.
+
+EN: Approach a rectangle and click, double-click, or hold the selected mouse button.
+
+### packages/python/src/mimetism/types.py:156 — Wait
+
+class Wait(TypedDict)
+
+PT-BR: Pause os eventos seguintes da receita por uma duração em milissegundos.
+
+EN: Pause further recipe events for a duration in milliseconds.
+
+### packages/python/src/mimetism/types.py:165 — MouseMove
+
+class MouseMove(TypedDict)
+
+PT-BR: Aproxime-se de um retângulo a partir da posição planejada do cursor.
+
+EN: Approach a target rectangle from the planned cursor position.
+
+### packages/python/src/mimetism/types.py:185 — MousePress
+
+class MousePress(TypedDict)
+
+PT-BR: Agende um pressionamento ou uma soltura do botão de mouse indicado.
+
+EN: Schedule one press or release of the specified mouse button.
+
+### packages/python/src/mimetism/types.py:195 — Scroll
+
+class Scroll(TypedDict)
+
+PT-BR: Emita incrementos de roda com sinal, opcionalmente após mover para um alvo.
+
+EN: Emit signed wheel increments, optionally after moving toward a target.
+
+### packages/python/src/mimetism/types.py:207 — KeyTap
+
+class KeyTap(TypedDict)
+
+PT-BR: Pressione e solte um código de varredura ou unidade Unicode com duração opcional.
+
+EN: Press and release a scan code or Unicode unit with an optional hold duration.
+
+### packages/python/src/mimetism/types.py:217 — KeyPress
+
+class KeyPress(TypedDict)
+
+PT-BR: Agende um evento de pressão ou soltura para a tecla indicada.
+
+EN: Send one down or up event for the specified key.
+
+### packages/python/src/mimetism/types.py:227 — Chord
+
+class Chord(TypedDict)
+
+PT-BR: Pressione teclas físicas em ordem e solte-as na ordem inversa.
+
+EN: Press physical scan keys in order and release them in reverse order.
+
+### packages/python/src/mimetism/types.py:237 — TypeText
+
+class TypeText(TypedDict)
+
+PT-BR: Envie texto Unicode temporizado com erros e correções opcionais com semente ou roteiro.
+
+EN: Send timed Unicode text with optional seeded or scripted mistakes and repairs.
+
+### packages/python/src/mimetism/types.py:251 — TouchTap
+
+class TouchTap(TypedDict)
+
+PT-BR: Planeje um ou dois toques em um ponto físico da tela.
+
+EN: Plan one or two touchscreen taps at a physical point.
+
+### packages/python/src/mimetism/types.py:274 — TwoFinger
+
+class TwoFinger(TypedDict)
+
+PT-BR: Desloque, redimensione ou gire um par de contatos durante o período informado.
+
+EN: Translate, scale, or rotate a pair of contacts over the specified duration.
+
+### packages/python/src/mimetism/types.py:305 — Recipe
+
+class Recipe(TypedDict)
+
+PT-BR: Lista de ações com semente e campos opcionais de arranjo de telas e posição inicial do cursor.
+
+EN: Seeded action list with optional layout and initial cursor position.
+
+### packages/python/src/mimetism/types.py:316 — Contact
+
+class Contact(TypedDict)
+
+PT-BR: ID e fase de um contato com posição, área opcional, pressão e orientação.
+
+EN: One contact ID and phase with position and optional area, pressure, and orientation.
+
+### packages/python/src/mimetism/types.py:329 — EventKind
+
+class EventKind(TypedDict)
+
+PT-BR: Dados do evento de mouse, teclado ou quadro completo de toque.
+
+EN: Event payload for mouse, keyboard, or a complete touch frame.
+
+### packages/python/src/mimetism/types.py:344 — Event
+
+class Event(EventKind)
+
+PT-BR: Um evento com tempo em microssegundos e índice de sequência a partir de zero.
+
+EN: One event with a microsecond timestamp and zero-based sequence index.
+
+### packages/python/src/mimetism/types.py:358 — Generator
+
+class Generator(TypedDict)
+
+PT-BR: Origem de uma sequência de referência ou ajustada de mouse.
+
+EN: Provenance of a baseline or fitted mouse timeline.
+
+### packages/python/src/mimetism/types.py:370 — Timeline
+
+class Timeline(TypedDict)
+
+PT-BR: Sequência versionada de eventos com semente, origem e retrato opcional das telas.
+
+EN: Versioned sequence of events with a seed, provenance, and optional display snapshot.
+
+### packages/python/src/mimetism/types.py:382 — PlanBundle
+
+class PlanBundle(TypedDict)
+
+PT-BR: Contêiner versionado de uma ou mais sequências independentes.
+
+EN: Versioned container for one or more independent timelines.
+
+### packages/python/src/mimetism/types.py:394 — PlanSummary
+
+class PlanSummary(TypedDict)
+
+PT-BR: Totais de eventos, duração, semente e origem de uma sequência.
+
+EN: Event totals, duration, seed, and provenance for one timeline.
+
+### packages/python/src/mimetism/types.py:409 — Dispatch
+
+class Dispatch(TypedDict)
+
+PT-BR: Resultado de envio com tempos planejado, tentado e finalizado em microssegundos.
+
+EN: Dispatch result with planned, attempted, and finished times in microseconds.
+
+### packages/python/src/mimetism/types.py:421 — Cleanup
+
+class Cleanup(TypedDict)
+
+PT-BR: Soltura tentada ao encerrar uma execução, com aceitação e erro opcional.
+
+EN: Release attempted while stopping a run, with its acceptance and optional error.
+
+### packages/python/src/mimetism/types.py:431 — PlaybackReport
+
+class PlaybackReport(TypedDict)
+
+PT-BR: Estado da execução, tempo decorrido, tempos de envio e resultados de limpeza.
+
+EN: Run status, elapsed time, dispatch timings, and cleanup outcomes.
+
+### packages/python/src/mimetism/types.py:443 — CollectionOptions
+
+class CollectionOptions(TypedDict)
+
+PT-BR: Arranjo alvo, nomes dos exercícios e seleção opcional de telas por arranjo.
+
+EN: Target display setup, exercise names, and optional per-layout display selection.
+
+### packages/python/src/mimetism/types.py:453 — CollectionManifest
+
+class CollectionManifest(TypedDict)
+
+PT-BR: ID da coleção, instante de criação, opções de captura e versões de armazenamento.
+
+EN: Collection ID, creation timestamp, capture options, and storage versions.
+
+### packages/python/src/mimetism/types.py:466 — CaptureSession
+
+class CaptureSession(TypedDict)
+
+PT-BR: Metadados da sessão com a origem do contador de desempenho do Windows e o retrato das telas.
+
+EN: Session metadata with the Windows performance counter origin and the display snapshot.
+
+### packages/python/src/mimetism/types.py:483 — Audit
+
+class Audit(TypedDict)
+
+PT-BR: Contagens para auditar candidatas ao ajuste, amostras bem-sucedidas, erros, exclusões e movimentos após cliques.
+
+EN: Counts used to audit fit candidates, successful samples, misses, exclusions, and post-click tails.
+
+### packages/python/src/mimetism/types.py:500 — CollectionInfo
+
+class CollectionInfo(TypedDict)
+
+PT-BR: Manifesto, sessões de captura, totais aproveitáveis e reconhecidos e avisos de recuperação.
+
+EN: Collection manifest, capture sessions, usable and recognized totals, and recovery warnings.
+
+### packages/python/src/mimetism/types.py:514 — CollectionModel
+
+class CollectionModel(TypedDict)
+
+PT-BR: Selecione um modelo ajustado pelo ID da coleção.
+
+EN: Select a fitted model using the collection ID.
+
+### packages/python/src/mimetism/types.py:523 — ModelFile
+
+class ModelFile(TypedDict)
+
+PT-BR: Selecione um arquivo JSON independente de modelo ajustado.
+
+EN: Select a standalone fitted model JSON file.
+
+### packages/python/src/mimetism/types.py:535 — Holdout
+
+class Holdout(TypedDict)
+
+PT-BR: Contagem de aproximações avaliadas, erros absolutos médios em milissegundos e trajetórias comparadas.
+
+EN: Scored approach counts, mean absolute timing errors in milliseconds, and comparison paths.
+
+### packages/python/src/mimetism/types.py:551 — ModelInfo
+
+class ModelInfo(TypedDict)
+
+PT-BR: Origem do perfil ajustado, auditoria, métricas de validação e dados do arranjo salvo.
+
+EN: Fitted profile provenance, audit, holdout metrics, and saved layout data.
+
+### packages/python/src/mimetism/types.py:566 — ScrollList
+
+class ScrollList(TypedDict)
+
+PT-BR: Índice do item de rolagem, altura da linha e deslocamento máximo em pixels físicos.
+
+EN: Scroll item index, row size, and maximum offset in physical pixels.
+
+### packages/python/src/mimetism/types.py:576 — MouseTarget
+
+class MouseTarget(TypedDict)
+
+PT-BR: Exercício de mouse ajustado, semente, início, alvo e geometria ou tempo do exercício.
+
+EN: Fitted mouse task, seed, start, target, and task-specific geometry or timing.
+
+### packages/python/src/mimetism/types.py:594 — ValidationRound
+
+class ValidationRound(TypedDict)
+
+PT-BR: Resultado das regras do jogo e contagens de eventos de uma rodada simulada.
+
+EN: Game scoring result and event counts for one simulated round.
+
+### packages/python/src/mimetism/types.py:606 — MouseValidation
+
+class MouseValidation(TypedDict)
+
+PT-BR: Arranjo, instante do modelo, resultados por rodada e pacote de planos gerado.
+
+EN: Layout, model timestamp, per-round results, and the generated plan bundle.
+
+### packages/typescript/src/index.ts:1 — <module>
+
+<module>
+
+/**
+ * PT-BR: Cliente Node.js para planejamento, gestão de capturas, validação de modelos e reprodução no Windows.
+ * EN: Node.js client for planning, capture management, model validation, and Windows playback.
+ */
+
+### packages/typescript/src/index.ts:27 — encode
+
+function encode(value: unknown): string
+
+/**
+ * PT-BR: Converta a solicitação em JSON preservando inteiros grandes e rejeitando números não finitos.
+ * EN: Serialize the request to JSON while preserving large integers and rejecting non-finite numbers.
+ */
+
+### packages/typescript/src/index.ts:44 — decode
+
+function decode(text: string): unknown
+
+/**
+ * PT-BR: Decodifique literais inteiros além do limite seguro do JavaScript como bigint.
+ * EN: Decode integer literals beyond the safe JavaScript range as bigint.
+ */
+
+### packages/typescript/src/index.ts:58 — MimetismError
+
+export class MimetismError extends Error
+
+/**
+ * PT-BR: O runtime Windows falhou ao iniciar, recusou uma solicitação ou retornou uma resposta inválida.
+ * EN: The Windows runtime failed to start, rejected a request, or returned an invalid response.
+ */
+
+### packages/typescript/src/index.ts:63 — MimetismError.constructor
+
+constructor(message: string, options?: ErrorOptions)
+
+  /**
+   * PT-BR: Crie um erro do SDK e preserve uma causa subjacente opcional.
+   * EN: Create an SDK error, preserving an optional underlying cause.
+   */
+
+### packages/typescript/src/index.ts:73 — ClientOptions
+
+export interface ClientOptions
+
+/**
+ * PT-BR: Substituições opcionais para o executável nativo e o diretório raiz de coleções.
+ * EN: Optional native executable and collections root overrides.
+ */
+
+### packages/typescript/src/index.ts:78 — RoundOptions
+
+export interface RoundOptions
+
+/**
+ * PT-BR: Seleção opcional a partir de um em um pacote de planos.
+ * EN: An optional one-based selection from a plan bundle.
+ */
+
+### packages/typescript/src/index.ts:83 — PlaybackSignal
+
+export interface PlaybackSignal
+
+/**
+ * PT-BR: Ganchos compatíveis com AbortSignal para cancelamento cooperativo da reprodução.
+ * EN: AbortSignal-compatible hooks used for cooperative playback cancellation.
+ */
+
+### packages/typescript/src/index.ts:89 — PlaybackSignal.addEventListener
+
+addEventListener(type: "abort", listener: () => void, options?: { once?: boolean }): void
+
+  /**
+   * PT-BR: Cadastre ou remova o ouvinte de um sinal opcional de cancelamento da reprodução.
+   * EN: Register or remove the listener for an optional playback cancellation signal.
+   */
+
+### packages/typescript/src/index.ts:94 — PlaybackSignal.removeEventListener
+
+removeEventListener(type: "abort", listener: () => void): void
+
+  /**
+   * PT-BR: Cadastre ou remova o ouvinte de um sinal opcional de cancelamento da reprodução.
+   * EN: Register or remove the listener for an optional playback cancellation signal.
+   */
+
+### packages/typescript/src/index.ts:100 — PlayOptions
+
+export interface PlayOptions extends RoundOptions
+
+/**
+ * PT-BR: Título da janela em primeiro plano, rodada opcional e sinal opcional de cancelamento.
+ * EN: Foreground window title, optional bundle round, and optional cancellation signal.
+ */
+
+### packages/typescript/src/index.ts:105 — ValidationOptions
+
+export interface ValidationOptions
+
+/**
+ * PT-BR: Arranjo, tamanho do lote e semente opcionais para validar o ajuste de mouse.
+ * EN: Optional layout, batch size, and seed for fitted mouse validation.
+ */
+
+### packages/typescript/src/index.ts:110 — AppProcess
+
+export interface AppProcess
+
+/**
+ * PT-BR: ID do processo e espera assíncrona para o ambiente aberto.
+ * EN: Process ID and asynchronous wait handle for the launched workspace.
+ */
+
+### packages/typescript/src/index.ts:116 — AppProcess.wait
+
+wait(): Promise<number | null>
+
+  /**
+   * PT-BR: Aguarde o fim do ambiente e retorne seu código de saída ou null se encerrado por sinal.
+   * EN: Await workspace exit and return its exit code or null if terminated by a signal.
+   */
+
+### packages/typescript/src/index.ts:123 — Response
+
+type Response<T> =
+  | { protocol_version: number; ok: true; result: T }
+  | { protocol_version: number; ok: false; error: string }
+
+/**
+ * PT-BR: Envelope interno de uma resposta do protocolo nativo com resultado ou erro.
+ * EN: Internal envelope for one native protocol reply with a result or error.
+ */
+
+### packages/typescript/src/index.ts:131 — Mimetism
+
+export class Mimetism
+
+/**
+ * PT-BR: Use o runtime Windows com caminhos resolvidos a partir do diretório atual do chamador.
+ * EN: Invoke the Windows runtime using paths resolved from the caller's working directory.
+ */
+
+### packages/typescript/src/index.ts:139 — Mimetism.constructor
+
+constructor(options: ClientOptions = {})
+
+  /**
+   * PT-BR: Configure um diretório opcional de coleções e um executável alternativo. O padrão é o runtime Windows incluído no pacote.
+   * EN: Configure an optional collection directory and executable override. The Windows runtime bundled with the package is the default.
+   */
+
+### packages/typescript/src/index.ts:150 — Mimetism.command
+
+private command(): string
+
+  /**
+   * PT-BR: Verifique se o executável existe no Windows antes de preparar a chamada do subprocesso.
+   * EN: Check that the executable exists on Windows before preparing the subprocess invocation.
+   */
+
+### packages/typescript/src/index.ts:162 — Mimetism.launchApp
+
+launchApp(): AppProcess
+
+  /**
+   * PT-BR: Abra o ambiente de captura, treino de mouse e inferência. Retorne um identificador do processo sem aguardar o encerramento.
+   * EN: Open the desktop workspace for capture, mouse training, and inference. Return a process handle without waiting for exit.
+   */
+
+### packages/typescript/src/index.ts:176 — Mimetism.launchApp.wait
+
+async wait()
+
+      /**
+       * PT-BR: Aguarde o fim do ambiente e retorne seu código de saída ou null se encerrado por sinal.
+       * EN: Await workspace exit and return its exit code or null if terminated by a signal.
+       */
+
+### packages/typescript/src/index.ts:191 — Mimetism.request
+
+private async request<T>(op: string, params: Record<string, unknown> = {}, signal?: PlaybackSignal): Promise<T>
+
+  /**
+   * PT-BR: Envie uma solicitação de protocolo a um processo filho e decodifique o resultado. Mantenha a entrada da reprodução aberta para cancelamento.
+   * EN: Send one protocol request to a child process and decode its result. Keep playback input open for cancellation.
+   */
+
+### packages/typescript/src/index.ts:204 — Mimetism.request.cancel
+
+const cancel = () => void
+
+    /**
+     * PT-BR: Feche a entrada do processo filho para solicitar limpeza e encerramento da reprodução.
+     * EN: Close the child process input to request playback cleanup and exit.
+     */
+
+### packages/typescript/src/index.ts:241 — Mimetism.listCollections
+
+listCollections(): Promise<CollectionManifest[]>
+
+  /**
+   * PT-BR: Liste os manifestos no diretório de dados configurado ou padrão do Windows.
+   * EN: List collection manifests in the configured or default Windows data root.
+   */
+
+### packages/typescript/src/index.ts:249 — Mimetism.createCollection
+
+createCollection(name: string, options: CollectionOptions): Promise<CollectionManifest>
+
+  /**
+   * PT-BR: Crie uma coleção com o nome, exercícios e arranjo de telas informados. Retorne seu manifesto.
+   * EN: Create a named collection with the specified tasks and display setup. Return its manifest.
+   */
+
+### packages/typescript/src/index.ts:257 — Mimetism.collection
+
+collection(collectionId: string): Promise<CollectionInfo>
+
+  /**
+   * PT-BR: Leia uma coleção por ID e retorne manifesto, sessões, contagens e auditoria.
+   * EN: Read a collection by ID and return its manifest, sessions, counts, and audit.
+   */
+
+### packages/typescript/src/index.ts:265 — Mimetism.exportCollection
+
+exportCollection(collectionId: string, path: string): Promise<void>
+
+  /**
+   * PT-BR: Grave a coleção selecionada em um arquivo JSON Lines no caminho informado.
+   * EN: Write the selected collection to a JSON Lines file at the given path.
+   */
+
+### packages/typescript/src/index.ts:273 — Mimetism.trainMouse
+
+trainMouse(collectionId: string): Promise<ModelInfo>
+
+  /**
+   * PT-BR: Ajuste um perfil de mouse a partir da coleção, salve-o e retorne os metadados.
+   * EN: Fit a mouse profile from the collection, save it, and return its metadata.
+   */
+
+### packages/typescript/src/index.ts:281 — Mimetism.mouseModel
+
+mouseModel(model: ModelSource, options: { layout?: Layout } = {}): Promise<ModelInfo>
+
+  /**
+   * PT-BR: Leia os metadados do perfil. Ao informar um arranjo, retorne também as condições ajustadas disponíveis para ele.
+   * EN: Read profile metadata. A supplied layout also returns the available fitted conditions for it.
+   */
+
+### packages/typescript/src/index.ts:289 — Mimetism.planMouse
+
+planMouse(model: ModelSource, target: MouseTarget): Promise<Timeline>
+
+  /**
+   * PT-BR: Gere uma sequência de mouse ajustada a partir de um modelo e de um alvo em pixels físicos.
+   * EN: Generate a fitted mouse timeline from a model and a target in physical desktop pixels.
+   */
+
+### packages/typescript/src/index.ts:297 — Mimetism.validateMouse
+
+validateMouse(model: ModelSource, options: ValidationOptions = {}): Promise<MouseValidation>
+
+  /**
+   * PT-BR: Avalie de 1 a 50 rodadas com semente pelas regras do jogo e retorne resultados e planos.
+   * EN: Score a seeded batch of 1 to 50 modeled rounds against the game rules and return outcomes and plans.
+   */
+
+### packages/typescript/src/index.ts:305 — Mimetism.savedInferencePlans
+
+savedInferencePlans(collectionId: string, options: { layout?: Layout } = {}): Promise<PlanBundle>
+
+  /**
+   * PT-BR: Leia as sequências de validação salvas. Informe um arranjo compatível para recuperar um relatório antigo.
+   * EN: Read a collection's saved validation timelines. Supply a matching layout when recovering a legacy report.
+   */
+
+### packages/typescript/src/index.ts:315 — Mimetism.layout
+
+layout(): Promise<Layout>
+
+  /**
+   * PT-BR: Leia a geometria, a escala e os recursos de toque das telas atuais do Windows.
+   * EN: Read the current Windows display geometry, scaling, and touch capabilities.
+   */
+
+### packages/typescript/src/index.ts:320 — Mimetism.cursorPosition
+
+cursorPosition(): Promise<Point>
+
+  /**
+   * PT-BR: Leia a posição do cursor em pixels físicos com sinal.
+   * EN: Read the cursor in signed physical desktop pixels.
+   */
+
+### packages/typescript/src/index.ts:325 — Mimetism.exampleRecipe
+
+exampleRecipe(): Promise<Recipe>
+
+  /**
+   * PT-BR: Crie uma receita de referência editável para a tela principal atual.
+   * EN: Create an editable baseline recipe for the current primary display.
+   */
+
+### packages/typescript/src/index.ts:330 — Mimetism.plan
+
+plan(recipe: Recipe): Promise<Timeline>
+
+  /**
+   * PT-BR: Gere uma sequência validada a partir de uma receita ordenada com semente.
+   * EN: Generate a validated timeline from an ordered, seeded recipe.
+   */
+
+### packages/typescript/src/index.ts:335 — Mimetism.loadPlan
+
+loadPlan(path: string): Promise<Plan>
+
+  /**
+   * PT-BR: Leia e valide uma sequência ou um pacote de um arquivo JSON.
+   * EN: Read and validate a single timeline or bundle from a JSON file.
+   */
+
+### packages/typescript/src/index.ts:340 — Mimetism.savePlan
+
+savePlan(plan: Plan, path: string): Promise<void>
+
+  /**
+   * PT-BR: Valide e grave uma sequência de eventos ou um pacote em arquivo JSON.
+   * EN: Validate and write an event timeline or bundle to a JSON file.
+   */
+
+### packages/typescript/src/index.ts:346 — Mimetism.inspect
+
+inspect(plan: PlanSource, options: RoundOptions = {}): Promise<PlanSummary[]>
+
+  /**
+   * PT-BR: Resuma todos os planos da entrada ou selecione um pelo número de rodada a partir de um.
+   * EN: Summarize every plan in the input or select one by its one-based round number.
+   */
+
+### packages/typescript/src/index.ts:354 — Mimetism.dryRun
+
+dryRun(plan: PlanSource, options: RoundOptions = {}): Promise<PlaybackReport>
+
+  /**
+   * PT-BR: Execute uma sequência com relógio virtual e retorne o relatório sem enviar entradas ao desktop.
+   * EN: Run a timeline against a virtual clock and return its dispatch report without sending desktop input.
+   */
+
+### packages/typescript/src/index.ts:362 — Mimetism.play
+
+play(plan: PlanSource, options: PlayOptions): Promise<PlaybackReport>
+
+  /**
+   * PT-BR: Envie uma sequência à janela Windows identificada em primeiro plano. Sinalize cancelamento para parar e tentar soltar entradas ativas.
+   * EN: Send a timeline to the named foreground Windows window. Signal cancellation to stop and attempt releases.
+   */
+
+### packages/typescript/src/types.ts:1 — <module>
+
+<module>
+
+/**
+ * PT-BR: Contratos públicos de receitas, arranjos, eventos, coleções e modelos compartilhados com o runtime.
+ * EN: Public recipe, layout, event, collection, and model contracts shared with the runtime.
+ */
+
+### packages/typescript/src/types.ts:10 — Seed
+
+export type Seed = number | bigint
+
+/**
+ * PT-BR: Uma semente sem sinal de 64 bits. Use bigint acima de Number.MAX_SAFE_INTEGER.
+ * EN: An unsigned 64-bit seed. Use bigint beyond Number.MAX_SAFE_INTEGER.
+ */
+
+### packages/typescript/src/types.ts:15 — MouseButton
+
+export type MouseButton = "left" | "right" | "middle"
+
+/**
+ * PT-BR: Botões esquerdo, direito e do meio aceitos para mouse.
+ * EN: Supported left, right, and middle mouse buttons.
+ */
+
+### packages/typescript/src/types.ts:20 — MouseTask
+
+export type MouseTask = "point" | "read" | "double" | "hold" | "drag" | "scroll_vertical" | "scroll_horizontal"
+
+/**
+ * PT-BR: Identificadores de exercícios de mouse aceitos por perfis ajustados.
+ * EN: Mouse exercise identifiers supported by fitted profiles.
+ */
+
+### packages/typescript/src/types.ts:25 — CollectionTask
+
+export type CollectionTask = MouseTask
+  | "copy_english" | "copy_portuguese" | "edit" | "tap" | "double_tap" | "touch_hold"
+  | "touch_drag" | "swipe" | "pan" | "pinch" | "spread" | "rotate_left" | "rotate_right"
+  | "two_finger_pan" | "transform" | "multi_tap" | "multi_swipe" | "edge_swipe" | "dropdown"
+  | "focus_and_type"
+
+/**
+ * PT-BR: Exercícios selecionáveis de mouse, digitação, toque e entradas mistas.
+ * EN: Selectable mouse, typing, touch, and mixed-input exercises.
+ */
+
+### packages/typescript/src/types.ts:35 — Point
+
+export interface Point
+
+/**
+ * PT-BR: Uma posição no desktop em pixels físicos com sinal.
+ * EN: A signed physical desktop position in pixels.
+ */
+
+### packages/typescript/src/types.ts:40 — Rect
+
+export interface Rect
+
+/**
+ * PT-BR: Limites em pixels físicos com bordas direita e inferior exclusivas.
+ * EN: Physical pixel bounds with exclusive right and bottom edges.
+ */
+
+### packages/typescript/src/types.ts:45 — Digitizer
+
+export interface Digitizer
+
+/**
+ * PT-BR: Mapeamento do digitalizador em HIMETRIC e coordenadas do desktop com sua capacidade de contatos simultâneos.
+ * EN: Digitizer mapping in HIMETRIC and desktop coordinates with its simultaneous contact capacity.
+ */
+
+### packages/typescript/src/types.ts:50 — Display
+
+export interface Display
+
+/**
+ * PT-BR: Geometria, DPI, rotação, frequência e digitalizadores de uma tela do Windows.
+ * EN: Windows output geometry, DPI, rotation, refresh rate, and attached digitizers.
+ */
+
+### packages/typescript/src/types.ts:64 — Layout
+
+export interface Layout
+
+/**
+ * PT-BR: Retrato do arranjo com a contagem de saídas do Windows e a geometria de cada tela.
+ * EN: A display snapshot with the Windows output count and per-display geometry.
+ */
+
+### packages/typescript/src/types.ts:70 — ScanKey
+
+export type ScanKey = { mode: "scan"; code: number; extended?: boolean }
+
+/**
+ * PT-BR: Um código de varredura físico do Windows com indicador opcional de tecla estendida.
+ * EN: A Windows physical scan code with an optional extended-key flag.
+ */
+
+### packages/typescript/src/types.ts:75 — Key
+
+export type Key = ScanKey | { mode: "unicode"; unit: number }
+
+/**
+ * PT-BR: Um código de varredura físico ou uma unidade de código UTF-16.
+ * EN: A physical scan code or one UTF-16 code unit.
+ */
+
+### packages/typescript/src/types.ts:80 — Follow
+
+export type Follow = { mode: "off" | "settle" } | { mode: "park"; target: Rect }
+
+/**
+ * PT-BR: Movimento opcional após o clique, incluindo um deslocamento curto ou alvo de repouso.
+ * EN: Optional post-click motion, including a drift or parking target.
+ */
+
+### packages/typescript/src/types.ts:85 — Correction
+
+export interface Correction
+
+/**
+ * PT-BR: Uma inserção e correção programadas após um deslocamento em pontos de código Unicode.
+ * EN: A scripted insertion and repair after a Unicode code-point offset.
+ */
+
+### packages/typescript/src/types.ts:91 — Action
+
+export type Action =
+  | { action: "wait"; ms: number }
+  | { action: "mouse_move"; target: Rect }
+  | { action: "click"; target: Rect; button?: MouseButton; count?: 1 | 2; hold_ms?: number; follow?: Follow }
+  | { action: "mouse_drag"; from: Rect; to: Rect; button?: MouseButton }
+  | { action: "mouse_button"; button: MouseButton; down: boolean }
+  | { action: "scroll"; delta: number; target?: Rect | null; horizontal?: boolean; pulses?: number }
+  | { action: "key_tap"; key: Key; hold_ms?: number }
+  | { action: "key_press"; key: Key; down: boolean }
+  | { action: "chord"; keys: ScanKey[]; hold_ms?: number }
+  | {
+      action: "type_text"; text: string; mistakes?: boolean; correction?: Correction;
+      keyboard_layout?: "us" | "abnt2" | "azerty";
+      language?: "en" | "pt-BR" | "fr";
+      mistake_characters?: "any" | "letters" | "numbers";
+    }
+  | { action: "touch_tap"; point: Point; count?: 1 | 2; hold_ms?: number }
+  | { action: "touch_stroke"; from: Point; to: Point; duration_ms: number; flick?: boolean }
+  | {
+      action: "two_finger"; center: Point; span_px: number; duration_ms: number;
+      translation?: Point; scale?: number; degrees?: number;
+    }
+
+/**
+ * PT-BR: Uma ação de receita identificada com geometria ou tempos específicos do tipo.
+ * EN: One tagged recipe action with type-specific geometry or timing parameters.
+ */
+
+### packages/typescript/src/types.ts:118 — Recipe
+
+export interface Recipe
+
+/**
+ * PT-BR: Lista de ações com semente e campos opcionais de arranjo de telas e posição inicial do cursor.
+ * EN: Seeded action list with optional layout and initial cursor position.
+ */
+
+### packages/typescript/src/types.ts:124 — Contact
+
+export interface Contact
+
+/**
+ * PT-BR: ID e fase de um contato com posição, área opcional, pressão e orientação.
+ * EN: One contact ID and phase with position and optional area, pressure, and orientation.
+ */
+
+### packages/typescript/src/types.ts:136 — EventKind
+
+export type EventKind =
+  | { kind: "mouse_move"; point: Point }
+  | { kind: "mouse_button"; button: MouseButton; down: boolean }
+  | { kind: "mouse_wheel"; delta: number; horizontal: boolean }
+  | { kind: "key"; key: Key; down: boolean }
+  | { kind: "touch_frame"; contacts: Contact[] }
+
+/**
+ * PT-BR: Dados do evento de mouse, teclado ou quadro completo de toque.
+ * EN: Event payload for mouse, keyboard, or a complete touch frame.
+ */
+
+### packages/typescript/src/types.ts:146 — Event
+
+export type Event = EventKind & { t_us: number; seq: number }
+
+/**
+ * PT-BR: Um evento com tempo em microssegundos e índice de sequência a partir de zero.
+ * EN: One event with a microsecond timestamp and zero-based sequence index.
+ */
+
+### packages/typescript/src/types.ts:151 — MouseCondition
+
+export interface MouseCondition
+
+/**
+ * PT-BR: Exercício de mouse ajustado e índices das telas de origem e destino.
+ * EN: Fitted mouse exercise and origin and destination display indices.
+ */
+
+### packages/typescript/src/types.ts:156 — Generator
+
+export type Generator =
+  | { kind: "baseline"; version: number }
+  | {
+      kind: "mouse_model"; version: number; trained_unix_ms: number;
+      fitted_layout_key: string; condition: MouseCondition;
+    }
+
+/**
+ * PT-BR: Origem de uma sequência de referência ou ajustada de mouse.
+ * EN: Provenance of a baseline or fitted mouse timeline.
+ */
+
+### packages/typescript/src/types.ts:167 — Timeline
+
+export interface Timeline
+
+/**
+ * PT-BR: Sequência versionada de eventos com semente, origem e retrato opcional das telas.
+ * EN: Versioned sequence of events with a seed, provenance, and optional display snapshot.
+ */
+
+### packages/typescript/src/types.ts:172 — PlanBundle
+
+export interface PlanBundle
+
+/**
+ * PT-BR: Contêiner versionado de uma ou mais sequências independentes.
+ * EN: Versioned container for one or more independent timelines.
+ */
+
+### packages/typescript/src/types.ts:177 — Plan
+
+export type Plan = Timeline | PlanBundle
+
+/**
+ * PT-BR: Uma sequência validada ou um pacote de sequências.
+ * EN: A validated timeline or a bundle of timelines.
+ */
+
+### packages/typescript/src/types.ts:182 — PlanSource
+
+export type PlanSource = Plan | string
+
+/**
+ * PT-BR: Um plano em memória ou o caminho de um arquivo de plano JSON.
+ * EN: An inline plan or the path to a JSON plan file.
+ */
+
+### packages/typescript/src/types.ts:187 — PlanSummary
+
+export interface PlanSummary
+
+/**
+ * PT-BR: Totais de eventos, duração, semente e origem de uma sequência.
+ * EN: Event totals, duration, seed, and provenance for one timeline.
+ */
+
+### packages/typescript/src/types.ts:202 — Dispatch
+
+export interface Dispatch
+
+/**
+ * PT-BR: Resultado de envio com tempos planejado, tentado e finalizado em microssegundos.
+ * EN: Dispatch result with planned, attempted, and finished times in microseconds.
+ */
+
+### packages/typescript/src/types.ts:213 — Cleanup
+
+export interface Cleanup
+
+/**
+ * PT-BR: Soltura tentada ao encerrar uma execução, com aceitação e erro opcional.
+ * EN: Release attempted while stopping a run, with its acceptance and optional error.
+ */
+
+### packages/typescript/src/types.ts:218 — PlaybackReport
+
+export interface PlaybackReport
+
+/**
+ * PT-BR: Estado da execução, tempo decorrido, tempos de envio e resultados de limpeza.
+ * EN: Run status, elapsed time, dispatch timings, and cleanup outcomes.
+ */
+
+### packages/typescript/src/types.ts:230 — CollectionOptions
+
+export interface CollectionOptions
+
+/**
+ * PT-BR: Arranjo alvo, nomes dos exercícios e seleção opcional de telas por arranjo.
+ * EN: Target display setup, exercise names, and optional per-layout display selection.
+ */
+
+### packages/typescript/src/types.ts:239 — CollectionManifest
+
+export interface CollectionManifest
+
+/**
+ * PT-BR: ID da coleção, instante de criação, opções de captura e versões de armazenamento.
+ * EN: Collection ID, creation timestamp, capture options, and storage versions.
+ */
+
+### packages/typescript/src/types.ts:251 — CaptureSession
+
+export interface CaptureSession
+
+/**
+ * PT-BR: Metadados da sessão com a origem do contador de desempenho do Windows e o retrato das telas.
+ * EN: Session metadata with the Windows performance counter origin and the display snapshot.
+ */
+
+### packages/typescript/src/types.ts:267 — Audit
+
+export interface Audit
+
+/**
+ * PT-BR: Contagens para auditar candidatas ao ajuste, amostras bem-sucedidas, erros, exclusões e movimentos após cliques.
+ * EN: Counts used to audit fit candidates, successful samples, misses, exclusions, and post-click tails.
+ */
+
+### packages/typescript/src/types.ts:283 — CollectionInfo
+
+export interface CollectionInfo
+
+/**
+ * PT-BR: Manifesto, sessões de captura, totais aproveitáveis e reconhecidos e avisos de recuperação.
+ * EN: Collection manifest, capture sessions, usable and recognized totals, and recovery warnings.
+ */
+
+### packages/typescript/src/types.ts:296 — ModelSource
+
+export type ModelSource = { kind: "collection"; collection_id: string } | { kind: "file"; path: string }
+
+/**
+ * PT-BR: Um modelo indicado pelo ID da coleção ou pelo caminho de um JSON independente.
+ * EN: A model selected by collection ID or by standalone JSON file path.
+ */
+
+### packages/typescript/src/types.ts:301 — Holdout
+
+export interface Holdout
+
+/**
+ * PT-BR: Contagem de aproximações avaliadas, erros absolutos médios em milissegundos e trajetórias comparadas.
+ * EN: Scored approach counts, mean absolute timing errors in milliseconds, and comparison paths.
+ */
+
+### packages/typescript/src/types.ts:316 — ModelInfo
+
+export interface ModelInfo
+
+/**
+ * PT-BR: Origem do perfil ajustado, auditoria, métricas de validação e dados do arranjo salvo.
+ * EN: Fitted profile provenance, audit, holdout metrics, and saved layout data.
+ */
+
+### packages/typescript/src/types.ts:330 — ScrollList
+
+export interface ScrollList
+
+/**
+ * PT-BR: Índice do item de rolagem, altura da linha e deslocamento máximo em pixels físicos.
+ * EN: Scroll item index, row size, and maximum offset in physical pixels.
+ */
+
+### packages/typescript/src/types.ts:335 — MouseTarget
+
+export interface MouseTarget
+
+/**
+ * PT-BR: Exercício de mouse ajustado, semente, início, alvo e geometria ou tempo do exercício.
+ * EN: Fitted mouse task, seed, start, target, and task-specific geometry or timing.
+ */
+
+### packages/typescript/src/types.ts:352 — ValidationRound
+
+export interface ValidationRound
+
+/**
+ * PT-BR: Resultado das regras do jogo e contagens de eventos de uma rodada simulada.
+ * EN: Game scoring result and event counts for one simulated round.
+ */
+
+### packages/typescript/src/types.ts:363 — MouseValidation
+
+export interface MouseValidation
+
+/**
+ * PT-BR: Arranjo, instante do modelo, resultados por rodada e pacote de planos gerado.
+ * EN: Layout, model timestamp, per-round results, and the generated plan bundle.
+ */
+
+
+Python AST enumerates declarations; other languages require reviewed source-hash-bound inventories.
+Static mapping does not prove runtime feature coverage. Review routes, commands, UI states, plugins and tests.
