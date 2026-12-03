@@ -1,0 +1,4 @@
+/* Wrap source paths and identifiers in narrow article layouts. */
+.article {
+  overflow-wrap: anywhere;
+}

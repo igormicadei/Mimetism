@@ -14,7 +14,7 @@
   "draft": false,
   "audit": {
     "featuresReviewed": true,
-    "reviewedSourceFingerprint": "28cbfb8b427d49220f99b580f8c3eb53e758817113ee5b5111c24aa8ff45204e"
+    "reviewedSourceFingerprint": "6a85f613bcc0f4501707e4052d999087da2ec6cae49c648c44dc62c1f617bbde"
   },
   "features": [
     {
@@ -3052,6 +3052,12 @@
         },
         {
           "path": "tests/sdk_types.ts"
+        },
+        {
+          "path": "scripts/finalize_docs.py"
+        },
+        {
+          "path": ".documentation/site-overrides.css"
         }
       ],
       "sections": [
@@ -3093,6 +3099,15 @@
                 "en": "Edit both locales in .documentation/project.json and update screenshots and citations as behavior changes. Use Contextory’s bundled documentation tools to map sources, validate, and build the Carbon site and Markdown exports under .documentation/site. Update the reviewed fingerprint after reviewing changes to cited source.",
                 "pt-BR": "Edite os dois idiomas em .documentation/project.json e atualize imagens e citações conforme o comportamento mudar. Use as ferramentas integradas do Contextory para mapear as fontes, validar e gerar o site Carbon e exportações Markdown em .documentation/site. Atualize a impressão digital revisada após conferir as alterações nas fontes citadas."
               }
+            },
+            {
+              "type": "code",
+              "language": "powershell",
+              "caption": {
+                "en": "After building in Contextory, apply the repository's responsive stylesheet",
+                "pt-BR": "Depois de gerar o site no Contextory, aplique os estilos responsivos do repositório"
+              },
+              "code": "python scripts/finalize_docs.py"
             },
             {
               "type": "paragraph",
