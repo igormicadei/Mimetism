@@ -2,23 +2,9 @@
 
 ## Obtenha o aplicativo de treino para Windows
 
-1. Baixe o ZIP para Windows x64 no GitHub Releases e extraia. Abra mimetism.exe para coletar dados e treinar nesse desktop Windows.
-2. Para compilar localmente, clone o repositório e use Rust com as ferramentas Windows MSVC. Escolha o comando abaixo para abrir o aplicativo ou gerar o mesmo arquivo portátil.
+O Microsoft Defender identificou o executável para Windows da versão v0.2.0 como Trojan:Win32/Bearfoos.B!ml. Removemos o ZIP e o checksum durante a investigação. Não restaure nem execute uma cópia baixada. Ainda não confirmamos se o alerta é um falso positivo e não há outro download disponível. Consulte o status na página da versão.
 
-[Baixe a versão mais recente para Windows](https://github.com/igormicadei/Mimetism/releases/latest)
-
-Compile e abra o aplicativo
-
-```powershell
-cargo build --release --locked
-.\target\release\mimetism.exe
-```
-
-Gere o arquivo portátil para Windows e o checksum SHA-256
-
-```powershell
-python scripts/build_windows_release.py
-```
+[Status da versão v0.2.0](https://github.com/igormicadei/Mimetism/releases/tag/v0.2.0)
 
 ## Comece com uma nova coleção de dados
 

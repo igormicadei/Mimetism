@@ -858,43 +858,19 @@
           },
           "blocks": [
             {
-              "type": "steps",
-              "items": [
-                {
-                  "en": "Download the Windows x64 ZIP from GitHub Releases and extract it. Open mimetism.exe to collect data and train on that Windows desktop.",
-                  "pt-BR": "Baixe o ZIP para Windows x64 no GitHub Releases e extraia. Abra mimetism.exe para coletar dados e treinar nesse desktop Windows."
-                },
-                {
-                  "en": "To build locally, clone the repository and build with Rust and the Windows MSVC tools. Choose the requested command below to run the app or build the same portable archive.",
-                  "pt-BR": "Para compilar localmente, clone o repositório e use Rust com as ferramentas Windows MSVC. Escolha o comando abaixo para abrir o aplicativo ou gerar o mesmo arquivo portátil."
-                }
-              ]
-            },
-            {
-              "type": "link",
-              "href": "https://github.com/igormicadei/Mimetism/releases/latest",
+              "type": "paragraph",
               "text": {
-                "en": "Download the latest Windows release",
-                "pt-BR": "Baixe a versão mais recente para Windows"
+                "en": "Microsoft Defender identified the Windows executable in the v0.2.0 release as Trojan:Win32/Bearfoos.B!ml. We removed the ZIP and checksum while investigating. Do not restore or run a downloaded copy. We have not confirmed whether this is a false positive, and no replacement download is available. Check the release page for status.",
+                "pt-BR": "O Microsoft Defender identificou o executável para Windows da versão v0.2.0 como Trojan:Win32/Bearfoos.B!ml. Removemos o ZIP e o checksum durante a investigação. Não restaure nem execute uma cópia baixada. Ainda não confirmamos se o alerta é um falso positivo e não há outro download disponível. Consulte o status na página da versão."
               }
             },
             {
-              "type": "code",
-              "language": "powershell",
-              "caption": {
-                "en": "Compile and open the desktop app",
-                "pt-BR": "Compile e abra o aplicativo"
-              },
-              "code": "cargo build --release --locked\n.\\target\\release\\mimetism.exe"
-            },
-            {
-              "type": "code",
-              "language": "powershell",
-              "caption": {
-                "en": "Build the portable Windows archive and SHA-256 checksum",
-                "pt-BR": "Gere o arquivo portátil para Windows e o checksum SHA-256"
-              },
-              "code": "python scripts/build_windows_release.py"
+              "type": "link",
+              "href": "https://github.com/igormicadei/Mimetism/releases/tag/v0.2.0",
+              "text": {
+                "en": "v0.2.0 release status",
+                "pt-BR": "Status da versão v0.2.0"
+              }
             }
           ]
         },
@@ -7213,8 +7189,8 @@
     }
   ],
   "hasUserInterface": true,
-  "sourceRevision": "8ce9c92ba1be14360a75b4eb746a43077f24b50f",
-  "sourceFingerprint": "347180b2e69da9be6dc5b0f52df0280df90c52ba07285df6e6db445166594b63",
+  "sourceRevision": "33deecc7f8377a2a5dd93d9d0bacd415d85115f6",
+  "sourceFingerprint": "a8bf791e54d142f17e010748077a4f7d8614236caead413abb324deb894e9d39",
   "sources": [
     {
       "path": "packages/python/src/mimetism/__init__.py",
@@ -9957,8 +9933,8 @@
       },
       {
         "path": "README.md",
-        "sha256": "fce2eafe3d92d7c7de232d3501d53313097563a8b02c2f692475d3141ac6e12d",
-        "bytes": 6161,
+        "sha256": "849bab9ea128e5e6f71c9fb9579d483f60c8a8f4807ae26289d807d2fcc2a80f",
+        "bytes": 5627,
         "reason": "cited outside source ownership roots"
       },
       {

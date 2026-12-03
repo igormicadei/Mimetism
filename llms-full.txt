@@ -1,8 +1,8 @@
 # Mimetism (pt-BR)
 
 Version: 0.2.0
-Source revision: 8ce9c92ba1be14360a75b4eb746a43077f24b50f
-Source fingerprint: 347180b2e69da9be6dc5b0f52df0280df90c52ba07285df6e6db445166594b63
+Source revision: 33deecc7f8377a2a5dd93d9d0bacd415d85115f6
+Source fingerprint: a8bf791e54d142f17e010748077a4f7d8614236caead413abb324deb894e9d39
 
 # Mimetism
 
@@ -296,23 +296,9 @@ client.save_plan(plan, "mouse-plan.json")
 
 ## Obtenha o aplicativo de treino para Windows
 
-1. Baixe o ZIP para Windows x64 no GitHub Releases e extraia. Abra mimetism.exe para coletar dados e treinar nesse desktop Windows.
-2. Para compilar localmente, clone o repositório e use Rust com as ferramentas Windows MSVC. Escolha o comando abaixo para abrir o aplicativo ou gerar o mesmo arquivo portátil.
+O Microsoft Defender identificou o executável para Windows da versão v0.2.0 como Trojan:Win32/Bearfoos.B!ml. Removemos o ZIP e o checksum durante a investigação. Não restaure nem execute uma cópia baixada. Ainda não confirmamos se o alerta é um falso positivo e não há outro download disponível. Consulte o status na página da versão.
 
-[Baixe a versão mais recente para Windows](https://github.com/igormicadei/Mimetism/releases/latest)
-
-Compile e abra o aplicativo
-
-```powershell
-cargo build --release --locked
-.\target\release\mimetism.exe
-```
-
-Gere o arquivo portátil para Windows e o checksum SHA-256
-
-```powershell
-python scripts/build_windows_release.py
-```
+[Status da versão v0.2.0](https://github.com/igormicadei/Mimetism/releases/tag/v0.2.0)
 
 ## Comece com uma nova coleção de dados
 
@@ -4151,8 +4137,8 @@ Static mapping does not prove runtime feature coverage. Review routes, commands,
 # Mimetism (en)
 
 Version: 0.2.0
-Source revision: 8ce9c92ba1be14360a75b4eb746a43077f24b50f
-Source fingerprint: 347180b2e69da9be6dc5b0f52df0280df90c52ba07285df6e6db445166594b63
+Source revision: 33deecc7f8377a2a5dd93d9d0bacd415d85115f6
+Source fingerprint: a8bf791e54d142f17e010748077a4f7d8614236caead413abb324deb894e9d39
 
 # Mimetism
 
@@ -4446,23 +4432,9 @@ client.save_plan(plan, "mouse-plan.json")
 
 ## Get the Windows training app
 
-1. Download the Windows x64 ZIP from GitHub Releases and extract it. Open mimetism.exe to collect data and train on that Windows desktop.
-2. To build locally, clone the repository and build with Rust and the Windows MSVC tools. Choose the requested command below to run the app or build the same portable archive.
+Microsoft Defender identified the Windows executable in the v0.2.0 release as Trojan:Win32/Bearfoos.B!ml. We removed the ZIP and checksum while investigating. Do not restore or run a downloaded copy. We have not confirmed whether this is a false positive, and no replacement download is available. Check the release page for status.
 
-[Download the latest Windows release](https://github.com/igormicadei/Mimetism/releases/latest)
-
-Compile and open the desktop app
-
-```powershell
-cargo build --release --locked
-.\target\release\mimetism.exe
-```
-
-Build the portable Windows archive and SHA-256 checksum
-
-```powershell
-python scripts/build_windows_release.py
-```
+[v0.2.0 release status](https://github.com/igormicadei/Mimetism/releases/tag/v0.2.0)
 
 ## Start with a new dataset
 
