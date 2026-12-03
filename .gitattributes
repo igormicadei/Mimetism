@@ -1,0 +1,13 @@
+# Keep source bytes stable across checkouts for the documentation audit.
+/src/**/*.rs text eol=lf
+/tests/** text eol=lf
+/scripts/*.py text eol=lf
+/packages/python/src/mimetism/** text eol=lf
+/packages/typescript/src/*.ts text eol=lf
+/Cargo.toml text eol=lf
+/DESIGN.md text eol=lf
+/README.md text eol=lf
+/packages/python/pyproject.toml text eol=lf
+/packages/python/setup.py text eol=lf
+/packages/typescript/package.json text eol=lf
+/.documentation/project.json text eol=lf

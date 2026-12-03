@@ -1,0 +1,3162 @@
+{
+  "schemaVersion": 2,
+  "designSystem": "carbon",
+  "name": "Mimetism",
+  "slug": "mimetism",
+  "version": "0.2.0",
+  "kind": "library",
+  "hasUserInterface": true,
+  "sourceRoots": [
+    "packages/python/src/mimetism",
+    "packages/typescript/src"
+  ],
+  "exclude": [],
+  "draft": false,
+  "audit": {
+    "featuresReviewed": true,
+    "reviewedSourceFingerprint": "28cbfb8b427d49220f99b580f8c3eb53e758817113ee5b5111c24aa8ff45204e"
+  },
+  "features": [
+    {
+      "id": "capture",
+      "name": {
+        "en": "Session capture and coverage",
+        "pt-BR": "Captura de sessão e cobertura"
+      },
+      "sources": [
+        {
+          "path": "src/platform/mod.rs"
+        },
+        {
+          "path": "src/model.rs"
+        },
+        {
+          "path": "src/storage.rs"
+        }
+      ],
+      "pages": [
+        "walkthroughs",
+        "features",
+        "edge-cases"
+      ]
+    },
+    {
+      "id": "mouse",
+      "name": {
+        "en": "Mouse fitting and follow-through",
+        "pt-BR": "Ajuste e continuidade do mouse"
+      },
+      "sources": [
+        {
+          "path": "src/platform/game.rs"
+        },
+        {
+          "path": "src/training.rs"
+        },
+        {
+          "path": "src/planner.rs"
+        }
+      ],
+      "pages": [
+        "training",
+        "walkthroughs",
+        "advanced"
+      ]
+    },
+    {
+      "id": "keyboard",
+      "name": {
+        "en": "Typing and timed corrections",
+        "pt-BR": "Digitação e correções temporizadas"
+      },
+      "sources": [
+        {
+          "path": "src/planner/typing.rs"
+        },
+        {
+          "path": "src/platform/game.rs"
+        }
+      ],
+      "pages": [
+        "walkthroughs",
+        "advanced",
+        "features"
+      ]
+    },
+    {
+      "id": "touch",
+      "name": {
+        "en": "Touch capture and gesture generation",
+        "pt-BR": "Captura de toque e geração de gestos"
+      },
+      "sources": [
+        {
+          "path": "src/platform/game.rs"
+        },
+        {
+          "path": "src/planner.rs"
+        },
+        {
+          "path": "src/timeline.rs"
+        }
+      ],
+      "pages": [
+        "walkthroughs",
+        "features",
+        "advanced"
+      ]
+    },
+    {
+      "id": "mixed",
+      "name": {
+        "en": "Mixed-input exercises and recipes",
+        "pt-BR": "Exercícios e receitas com entradas mistas"
+      },
+      "sources": [
+        {
+          "path": "src/model.rs"
+        },
+        {
+          "path": "src/planner.rs"
+        }
+      ],
+      "pages": [
+        "walkthroughs",
+        "features",
+        "advanced"
+      ]
+    },
+    {
+      "id": "inference",
+      "name": {
+        "en": "Animated in-game validation",
+        "pt-BR": "Validação animada no jogo"
+      },
+      "sources": [
+        {
+          "path": "src/platform/replay.rs"
+        },
+        {
+          "path": "src/platform/trainer.rs"
+        }
+      ],
+      "pages": [
+        "training",
+        "api"
+      ]
+    },
+    {
+      "id": "playback",
+      "name": {
+        "en": "Dry-run and native playback",
+        "pt-BR": "Simulação e reprodução nativa"
+      },
+      "sources": [
+        {
+          "path": "src/scheduler.rs"
+        },
+        {
+          "path": "src/platform/player.rs"
+        },
+        {
+          "path": "src/commands.rs"
+        }
+      ],
+      "pages": [
+        "overview",
+        "walkthroughs",
+        "playback",
+        "reference"
+      ]
+    },
+    {
+      "id": "sdk",
+      "name": {
+        "en": "Python, Node.js and Rust integration",
+        "pt-BR": "Integração Python, Node.js e Rust"
+      },
+      "sources": [
+        {
+          "path": "src/sdk.rs"
+        },
+        {
+          "path": "src/lib.rs"
+        },
+        {
+          "path": "packages/python/src/mimetism/client.py"
+        },
+        {
+          "path": "packages/typescript/src/index.ts"
+        }
+      ],
+      "pages": [
+        "overview",
+        "walkthroughs",
+        "api",
+        "adaptation"
+      ]
+    }
+  ],
+  "externalCoverage": [
+    {
+      "path": "packages/typescript/src/index.ts",
+      "sha256": "518eaaabb60803f9b5132fb5db5368d5f5b267272f3bf191fa84de0e4e035f64",
+      "provider": "TypeScript 5.9.3 compiler AST and reviewed SDK declarations",
+      "complete": true,
+      "symbols": [
+        {
+          "name": "<module>",
+          "kind": "module",
+          "line": 1,
+          "docStartLine": 1,
+          "docEndLine": 4
+        },
+        {
+          "name": "encode",
+          "kind": "function",
+          "line": 27,
+          "signature": "function encode(value: unknown): string",
+          "docStartLine": 23,
+          "docEndLine": 26
+        },
+        {
+          "name": "decode",
+          "kind": "function",
+          "line": 44,
+          "signature": "function decode(text: string): unknown",
+          "docStartLine": 40,
+          "docEndLine": 43
+        },
+        {
+          "name": "MimetismError",
+          "kind": "class",
+          "line": 58,
+          "signature": "export class MimetismError extends Error",
+          "docStartLine": 54,
+          "docEndLine": 57
+        },
+        {
+          "name": "MimetismError.constructor",
+          "kind": "method",
+          "line": 63,
+          "signature": "constructor(message: string, options?: ErrorOptions)",
+          "docStartLine": 59,
+          "docEndLine": 62
+        },
+        {
+          "name": "ClientOptions",
+          "kind": "class",
+          "line": 73,
+          "signature": "export interface ClientOptions",
+          "docStartLine": 69,
+          "docEndLine": 72
+        },
+        {
+          "name": "RoundOptions",
+          "kind": "class",
+          "line": 78,
+          "signature": "export interface RoundOptions",
+          "docStartLine": 74,
+          "docEndLine": 77
+        },
+        {
+          "name": "PlaybackSignal",
+          "kind": "class",
+          "line": 83,
+          "signature": "export interface PlaybackSignal",
+          "docStartLine": 79,
+          "docEndLine": 82
+        },
+        {
+          "name": "PlaybackSignal.addEventListener",
+          "kind": "method",
+          "line": 89,
+          "signature": "addEventListener(type: \"abort\", listener: () => void, options?: { once?: boolean }): void",
+          "docStartLine": 85,
+          "docEndLine": 88
+        },
+        {
+          "name": "PlaybackSignal.removeEventListener",
+          "kind": "method",
+          "line": 94,
+          "signature": "removeEventListener(type: \"abort\", listener: () => void): void",
+          "docStartLine": 90,
+          "docEndLine": 93
+        },
+        {
+          "name": "PlayOptions",
+          "kind": "class",
+          "line": 100,
+          "signature": "export interface PlayOptions extends RoundOptions",
+          "docStartLine": 96,
+          "docEndLine": 99
+        },
+        {
+          "name": "ValidationOptions",
+          "kind": "class",
+          "line": 105,
+          "signature": "export interface ValidationOptions",
+          "docStartLine": 101,
+          "docEndLine": 104
+        },
+        {
+          "name": "AppProcess",
+          "kind": "class",
+          "line": 110,
+          "signature": "export interface AppProcess",
+          "docStartLine": 106,
+          "docEndLine": 109
+        },
+        {
+          "name": "AppProcess.wait",
+          "kind": "method",
+          "line": 116,
+          "signature": "wait(): Promise<number | null>",
+          "docStartLine": 112,
+          "docEndLine": 115
+        },
+        {
+          "name": "Response",
+          "kind": "class",
+          "line": 123,
+          "signature": "type Response<T> =\n  | { protocol_version: number; ok: true; result: T }\n  | { protocol_version: number; ok: false; error: string }",
+          "docStartLine": 119,
+          "docEndLine": 122
+        },
+        {
+          "name": "Mimetism",
+          "kind": "class",
+          "line": 131,
+          "signature": "export class Mimetism",
+          "docStartLine": 127,
+          "docEndLine": 130
+        },
+        {
+          "name": "Mimetism.constructor",
+          "kind": "method",
+          "line": 139,
+          "signature": "constructor(options: ClientOptions = {})",
+          "docStartLine": 135,
+          "docEndLine": 138
+        },
+        {
+          "name": "Mimetism.command",
+          "kind": "method",
+          "line": 150,
+          "signature": "private command(): string",
+          "docStartLine": 146,
+          "docEndLine": 149
+        },
+        {
+          "name": "Mimetism.launchApp",
+          "kind": "method",
+          "line": 162,
+          "signature": "launchApp(): AppProcess",
+          "docStartLine": 158,
+          "docEndLine": 161
+        },
+        {
+          "name": "Mimetism.launchApp.wait",
+          "kind": "method",
+          "line": 176,
+          "signature": "async wait()",
+          "docStartLine": 172,
+          "docEndLine": 175
+        },
+        {
+          "name": "Mimetism.request",
+          "kind": "method",
+          "line": 191,
+          "signature": "private async request<T>(op: string, params: Record<string, unknown> = {}, signal?: PlaybackSignal): Promise<T>",
+          "docStartLine": 187,
+          "docEndLine": 190
+        },
+        {
+          "name": "Mimetism.request.cancel",
+          "kind": "function",
+          "line": 204,
+          "signature": "const cancel = () => void",
+          "docStartLine": 200,
+          "docEndLine": 203
+        },
+        {
+          "name": "Mimetism.listCollections",
+          "kind": "method",
+          "line": 241,
+          "signature": "listCollections(): Promise<CollectionManifest[]>",
+          "docStartLine": 237,
+          "docEndLine": 240
+        },
+        {
+          "name": "Mimetism.createCollection",
+          "kind": "method",
+          "line": 249,
+          "signature": "createCollection(name: string, options: CollectionOptions): Promise<CollectionManifest>",
+          "docStartLine": 245,
+          "docEndLine": 248
+        },
+        {
+          "name": "Mimetism.collection",
+          "kind": "method",
+          "line": 257,
+          "signature": "collection(collectionId: string): Promise<CollectionInfo>",
+          "docStartLine": 253,
+          "docEndLine": 256
+        },
+        {
+          "name": "Mimetism.exportCollection",
+          "kind": "method",
+          "line": 265,
+          "signature": "exportCollection(collectionId: string, path: string): Promise<void>",
+          "docStartLine": 261,
+          "docEndLine": 264
+        },
+        {
+          "name": "Mimetism.trainMouse",
+          "kind": "method",
+          "line": 273,
+          "signature": "trainMouse(collectionId: string): Promise<ModelInfo>",
+          "docStartLine": 269,
+          "docEndLine": 272
+        },
+        {
+          "name": "Mimetism.mouseModel",
+          "kind": "method",
+          "line": 281,
+          "signature": "mouseModel(model: ModelSource, options: { layout?: Layout } = {}): Promise<ModelInfo>",
+          "docStartLine": 277,
+          "docEndLine": 280
+        },
+        {
+          "name": "Mimetism.planMouse",
+          "kind": "method",
+          "line": 289,
+          "signature": "planMouse(model: ModelSource, target: MouseTarget): Promise<Timeline>",
+          "docStartLine": 285,
+          "docEndLine": 288
+        },
+        {
+          "name": "Mimetism.validateMouse",
+          "kind": "method",
+          "line": 297,
+          "signature": "validateMouse(model: ModelSource, options: ValidationOptions = {}): Promise<MouseValidation>",
+          "docStartLine": 293,
+          "docEndLine": 296
+        },
+        {
+          "name": "Mimetism.savedInferencePlans",
+          "kind": "method",
+          "line": 305,
+          "signature": "savedInferencePlans(collectionId: string, options: { layout?: Layout } = {}): Promise<PlanBundle>",
+          "docStartLine": 301,
+          "docEndLine": 304
+        },
+        {
+          "name": "Mimetism.layout",
+          "kind": "method",
+          "line": 315,
+          "signature": "layout(): Promise<Layout>",
+          "docStartLine": 311,
+          "docEndLine": 314
+        },
+        {
+          "name": "Mimetism.cursorPosition",
+          "kind": "method",
+          "line": 320,
+          "signature": "cursorPosition(): Promise<Point>",
+          "docStartLine": 316,
+          "docEndLine": 319
+        },
+        {
+          "name": "Mimetism.exampleRecipe",
+          "kind": "method",
+          "line": 325,
+          "signature": "exampleRecipe(): Promise<Recipe>",
+          "docStartLine": 321,
+          "docEndLine": 324
+        },
+        {
+          "name": "Mimetism.plan",
+          "kind": "method",
+          "line": 330,
+          "signature": "plan(recipe: Recipe): Promise<Timeline>",
+          "docStartLine": 326,
+          "docEndLine": 329
+        },
+        {
+          "name": "Mimetism.loadPlan",
+          "kind": "method",
+          "line": 335,
+          "signature": "loadPlan(path: string): Promise<Plan>",
+          "docStartLine": 331,
+          "docEndLine": 334
+        },
+        {
+          "name": "Mimetism.savePlan",
+          "kind": "method",
+          "line": 340,
+          "signature": "savePlan(plan: Plan, path: string): Promise<void>",
+          "docStartLine": 336,
+          "docEndLine": 339
+        },
+        {
+          "name": "Mimetism.inspect",
+          "kind": "method",
+          "line": 346,
+          "signature": "inspect(plan: PlanSource, options: RoundOptions = {}): Promise<PlanSummary[]>",
+          "docStartLine": 342,
+          "docEndLine": 345
+        },
+        {
+          "name": "Mimetism.dryRun",
+          "kind": "method",
+          "line": 354,
+          "signature": "dryRun(plan: PlanSource, options: RoundOptions = {}): Promise<PlaybackReport>",
+          "docStartLine": 350,
+          "docEndLine": 353
+        },
+        {
+          "name": "Mimetism.play",
+          "kind": "method",
+          "line": 362,
+          "signature": "play(plan: PlanSource, options: PlayOptions): Promise<PlaybackReport>",
+          "docStartLine": 358,
+          "docEndLine": 361
+        }
+      ]
+    },
+    {
+      "path": "packages/typescript/src/types.ts",
+      "sha256": "482dfaa91a21a201688c0eb412f210f6452cb6248ab97db6ff2c63e84bd81c65",
+      "provider": "TypeScript 5.9.3 compiler AST and reviewed SDK declarations",
+      "complete": true,
+      "symbols": [
+        {
+          "name": "<module>",
+          "kind": "module",
+          "line": 1,
+          "docStartLine": 1,
+          "docEndLine": 4
+        },
+        {
+          "name": "Seed",
+          "kind": "class",
+          "line": 10,
+          "signature": "export type Seed = number | bigint",
+          "docStartLine": 6,
+          "docEndLine": 9
+        },
+        {
+          "name": "MouseButton",
+          "kind": "class",
+          "line": 15,
+          "signature": "export type MouseButton = \"left\" | \"right\" | \"middle\"",
+          "docStartLine": 11,
+          "docEndLine": 14
+        },
+        {
+          "name": "MouseTask",
+          "kind": "class",
+          "line": 20,
+          "signature": "export type MouseTask = \"point\" | \"read\" | \"double\" | \"hold\" | \"drag\" | \"scroll_vertical\" | \"scroll_horizontal\"",
+          "docStartLine": 16,
+          "docEndLine": 19
+        },
+        {
+          "name": "CollectionTask",
+          "kind": "class",
+          "line": 25,
+          "signature": "export type CollectionTask = MouseTask\n  | \"copy_english\" | \"copy_portuguese\" | \"edit\" | \"tap\" | \"double_tap\" | \"touch_hold\"\n  | \"touch_drag\" | \"swipe\" | \"pan\" | \"pinch\" | \"spread\" | \"rotate_left\" | \"rotate_right\"\n  | \"two_finger_pan\" | \"transform\" | \"multi_tap\" | \"multi_swipe\" | \"edge_swipe\" | \"dropdown\"\n  | \"focus_and_type\"",
+          "docStartLine": 21,
+          "docEndLine": 24
+        },
+        {
+          "name": "Point",
+          "kind": "class",
+          "line": 35,
+          "signature": "export interface Point",
+          "docStartLine": 31,
+          "docEndLine": 34
+        },
+        {
+          "name": "Rect",
+          "kind": "class",
+          "line": 40,
+          "signature": "export interface Rect",
+          "docStartLine": 36,
+          "docEndLine": 39
+        },
+        {
+          "name": "Digitizer",
+          "kind": "class",
+          "line": 45,
+          "signature": "export interface Digitizer",
+          "docStartLine": 41,
+          "docEndLine": 44
+        },
+        {
+          "name": "Display",
+          "kind": "class",
+          "line": 50,
+          "signature": "export interface Display",
+          "docStartLine": 46,
+          "docEndLine": 49
+        },
+        {
+          "name": "Layout",
+          "kind": "class",
+          "line": 64,
+          "signature": "export interface Layout",
+          "docStartLine": 60,
+          "docEndLine": 63
+        },
+        {
+          "name": "ScanKey",
+          "kind": "class",
+          "line": 70,
+          "signature": "export type ScanKey = { mode: \"scan\"; code: number; extended?: boolean }",
+          "docStartLine": 66,
+          "docEndLine": 69
+        },
+        {
+          "name": "Key",
+          "kind": "class",
+          "line": 75,
+          "signature": "export type Key = ScanKey | { mode: \"unicode\"; unit: number }",
+          "docStartLine": 71,
+          "docEndLine": 74
+        },
+        {
+          "name": "Follow",
+          "kind": "class",
+          "line": 80,
+          "signature": "export type Follow = { mode: \"off\" | \"settle\" } | { mode: \"park\"; target: Rect }",
+          "docStartLine": 76,
+          "docEndLine": 79
+        },
+        {
+          "name": "Correction",
+          "kind": "class",
+          "line": 85,
+          "signature": "export interface Correction",
+          "docStartLine": 81,
+          "docEndLine": 84
+        },
+        {
+          "name": "Action",
+          "kind": "class",
+          "line": 91,
+          "signature": "export type Action =\n  | { action: \"wait\"; ms: number }\n  | { action: \"mouse_move\"; target: Rect }\n  | { action: \"click\"; target: Rect; button?: MouseButton; count?: 1 | 2; hold_ms?: number; follow?: Follow }\n  | { action: \"mouse_drag\"; from: Rect; to: Rect; button?: MouseButton }\n  | { action: \"mouse_button\"; button: MouseButton; down: boolean }\n  | { action: \"scroll\"; delta: number; target?: Rect | null; horizontal?: boolean; pulses?: number }\n  | { action: \"key_tap\"; key: Key; hold_ms?: number }\n  | { action: \"key_press\"; key: Key; down: boolean }\n  | { action: \"chord\"; keys: ScanKey[]; hold_ms?: number }\n  | {\n      action: \"type_text\"; text: string; mistakes?: boolean; correction?: Correction;\n      keyboard_layout?: \"us\" | \"abnt2\" | \"azerty\";\n      language?: \"en\" | \"pt-BR\" | \"fr\";\n      mistake_characters?: \"any\" | \"letters\" | \"numbers\";\n    }\n  | { action: \"touch_tap\"; point: Point; count?: 1 | 2; hold_ms?: number }\n  | { action: \"touch_stroke\"; from: Point; to: Point; duration_ms: number; flick?: boolean }\n  | {\n      action: \"two_finger\"; center: Point; span_px: number; duration_ms: number;\n      translation?: Point; scale?: number; degrees?: number;\n    }",
+          "docStartLine": 87,
+          "docEndLine": 90
+        },
+        {
+          "name": "Recipe",
+          "kind": "class",
+          "line": 118,
+          "signature": "export interface Recipe",
+          "docStartLine": 114,
+          "docEndLine": 117
+        },
+        {
+          "name": "Contact",
+          "kind": "class",
+          "line": 124,
+          "signature": "export interface Contact",
+          "docStartLine": 120,
+          "docEndLine": 123
+        },
+        {
+          "name": "EventKind",
+          "kind": "class",
+          "line": 136,
+          "signature": "export type EventKind =\n  | { kind: \"mouse_move\"; point: Point }\n  | { kind: \"mouse_button\"; button: MouseButton; down: boolean }\n  | { kind: \"mouse_wheel\"; delta: number; horizontal: boolean }\n  | { kind: \"key\"; key: Key; down: boolean }\n  | { kind: \"touch_frame\"; contacts: Contact[] }",
+          "docStartLine": 132,
+          "docEndLine": 135
+        },
+        {
+          "name": "Event",
+          "kind": "class",
+          "line": 146,
+          "signature": "export type Event = EventKind & { t_us: number; seq: number }",
+          "docStartLine": 142,
+          "docEndLine": 145
+        },
+        {
+          "name": "MouseCondition",
+          "kind": "class",
+          "line": 151,
+          "signature": "export interface MouseCondition",
+          "docStartLine": 147,
+          "docEndLine": 150
+        },
+        {
+          "name": "Generator",
+          "kind": "class",
+          "line": 156,
+          "signature": "export type Generator =\n  | { kind: \"baseline\"; version: number }\n  | {\n      kind: \"mouse_model\"; version: number; trained_unix_ms: number;\n      fitted_layout_key: string; condition: MouseCondition;\n    }",
+          "docStartLine": 152,
+          "docEndLine": 155
+        },
+        {
+          "name": "Timeline",
+          "kind": "class",
+          "line": 167,
+          "signature": "export interface Timeline",
+          "docStartLine": 163,
+          "docEndLine": 166
+        },
+        {
+          "name": "PlanBundle",
+          "kind": "class",
+          "line": 172,
+          "signature": "export interface PlanBundle",
+          "docStartLine": 168,
+          "docEndLine": 171
+        },
+        {
+          "name": "Plan",
+          "kind": "class",
+          "line": 177,
+          "signature": "export type Plan = Timeline | PlanBundle",
+          "docStartLine": 173,
+          "docEndLine": 176
+        },
+        {
+          "name": "PlanSource",
+          "kind": "class",
+          "line": 182,
+          "signature": "export type PlanSource = Plan | string",
+          "docStartLine": 178,
+          "docEndLine": 181
+        },
+        {
+          "name": "PlanSummary",
+          "kind": "class",
+          "line": 187,
+          "signature": "export interface PlanSummary",
+          "docStartLine": 183,
+          "docEndLine": 186
+        },
+        {
+          "name": "Dispatch",
+          "kind": "class",
+          "line": 202,
+          "signature": "export interface Dispatch",
+          "docStartLine": 198,
+          "docEndLine": 201
+        },
+        {
+          "name": "Cleanup",
+          "kind": "class",
+          "line": 213,
+          "signature": "export interface Cleanup",
+          "docStartLine": 209,
+          "docEndLine": 212
+        },
+        {
+          "name": "PlaybackReport",
+          "kind": "class",
+          "line": 218,
+          "signature": "export interface PlaybackReport",
+          "docStartLine": 214,
+          "docEndLine": 217
+        },
+        {
+          "name": "CollectionOptions",
+          "kind": "class",
+          "line": 230,
+          "signature": "export interface CollectionOptions",
+          "docStartLine": 226,
+          "docEndLine": 229
+        },
+        {
+          "name": "CollectionManifest",
+          "kind": "class",
+          "line": 239,
+          "signature": "export interface CollectionManifest",
+          "docStartLine": 235,
+          "docEndLine": 238
+        },
+        {
+          "name": "CaptureSession",
+          "kind": "class",
+          "line": 251,
+          "signature": "export interface CaptureSession",
+          "docStartLine": 247,
+          "docEndLine": 250
+        },
+        {
+          "name": "Audit",
+          "kind": "class",
+          "line": 267,
+          "signature": "export interface Audit",
+          "docStartLine": 263,
+          "docEndLine": 266
+        },
+        {
+          "name": "CollectionInfo",
+          "kind": "class",
+          "line": 283,
+          "signature": "export interface CollectionInfo",
+          "docStartLine": 279,
+          "docEndLine": 282
+        },
+        {
+          "name": "ModelSource",
+          "kind": "class",
+          "line": 296,
+          "signature": "export type ModelSource = { kind: \"collection\"; collection_id: string } | { kind: \"file\"; path: string }",
+          "docStartLine": 292,
+          "docEndLine": 295
+        },
+        {
+          "name": "Holdout",
+          "kind": "class",
+          "line": 301,
+          "signature": "export interface Holdout",
+          "docStartLine": 297,
+          "docEndLine": 300
+        },
+        {
+          "name": "ModelInfo",
+          "kind": "class",
+          "line": 316,
+          "signature": "export interface ModelInfo",
+          "docStartLine": 312,
+          "docEndLine": 315
+        },
+        {
+          "name": "ScrollList",
+          "kind": "class",
+          "line": 330,
+          "signature": "export interface ScrollList",
+          "docStartLine": 326,
+          "docEndLine": 329
+        },
+        {
+          "name": "MouseTarget",
+          "kind": "class",
+          "line": 335,
+          "signature": "export interface MouseTarget",
+          "docStartLine": 331,
+          "docEndLine": 334
+        },
+        {
+          "name": "ValidationRound",
+          "kind": "class",
+          "line": 352,
+          "signature": "export interface ValidationRound",
+          "docStartLine": 348,
+          "docEndLine": 351
+        },
+        {
+          "name": "MouseValidation",
+          "kind": "class",
+          "line": 363,
+          "signature": "export interface MouseValidation",
+          "docStartLine": 359,
+          "docEndLine": 362
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "id": "overview",
+      "title": {
+        "en": "Mimetism",
+        "pt-BR": "Mimetism"
+      },
+      "sources": [
+        {
+          "path": "README.md"
+        },
+        {
+          "path": "src/lib.rs"
+        },
+        {
+          "path": "src/platform/mod.rs"
+        },
+        {
+          "path": "src/sdk.rs"
+        }
+      ],
+      "sections": [
+        {
+          "id": "workflow",
+          "title": {
+            "en": "From recorded input to a repeatable plan",
+            "pt-BR": "De entradas gravadas a um plano reproduzível"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Mimetism is a Windows workspace and library for generating human-paced mouse, keyboard, and touchscreen input. Capture your own interaction patterns in the desktop app, fit a mouse profile, or start from a seeded baseline recipe. A plan is an ordered JSON timeline you can inspect, simulate, save, or play in a Windows test window.",
+                "pt-BR": "O Mimetism é um ambiente de trabalho e uma biblioteca para gerar entradas de mouse, teclado e tela sensível ao toque com ritmo humano no Windows. Capture seus padrões de interação no aplicativo, ajuste um perfil de mouse ou comece com uma receita de referência com semente. Um plano é uma sequência ordenada de eventos em JSON que você pode inspecionar, simular, salvar ou reproduzir em uma janela de teste do Windows."
+              }
+            },
+            {
+              "type": "image",
+              "src": "assets/collect.png",
+              "alt": {
+                "en": "Collect data dashboard with exercises, training setup and progress",
+                "pt-BR": "Painel Collect data com exercícios, configuração de treino e progresso"
+              },
+              "caption": {
+                "en": "A saved collection in the Windows workspace. The screenshots in these guides use a synthetic demo collection.",
+                "pt-BR": "Uma coleção salva no ambiente do Windows. As capturas de tela destes guias usam uma coleção de demonstração sintética."
+              }
+            },
+            {
+              "type": "link",
+              "href": "quickstart",
+              "text": {
+                "en": "Generate your first plan",
+                "pt-BR": "Gere seu primeiro plano"
+              }
+            },
+            {
+              "type": "link",
+              "href": "walkthroughs",
+              "text": {
+                "en": "Capture your own samples",
+                "pt-BR": "Capture suas amostras"
+              }
+            }
+          ]
+        },
+        {
+          "id": "components",
+          "title": {
+            "en": "Choose an entry point",
+            "pt-BR": "Escolha um ponto de entrada"
+          },
+          "blocks": [
+            {
+              "type": "table",
+              "headers": [
+                {
+                  "en": "Entry point",
+                  "pt-BR": "Ponto de entrada"
+                },
+                {
+                  "en": "Use it for",
+                  "pt-BR": "Use para"
+                }
+              ],
+              "rows": [
+                [
+                  {
+                    "en": "Windows app",
+                    "pt-BR": "Windows app"
+                  },
+                  {
+                    "en": "Capture, coverage, training, and animated inference tests.",
+                    "pt-BR": "Captura, cobertura, treino e testes de inferência animados."
+                  }
+                ],
+                [
+                  {
+                    "en": "CLI",
+                    "pt-BR": "CLI"
+                  },
+                  {
+                    "en": "File-based planning, inspection, dry runs, playback, and headless mouse training.",
+                    "pt-BR": "Planejamento com arquivos, inspeção, simulação, reprodução e treino de mouse sem interface."
+                  }
+                ],
+                [
+                  {
+                    "en": "Python / Node.js",
+                    "pt-BR": "Python / Node.js"
+                  },
+                  {
+                    "en": "Application workflows, model and collection operations, and typed recipes.",
+                    "pt-BR": "Fluxos de aplicação, operações com modelos e coleções e receitas tipadas."
+                  }
+                ],
+                [
+                  {
+                    "en": "Rust",
+                    "pt-BR": "Rust"
+                  },
+                  {
+                    "en": "In-process baseline planning, timeline validation, and custom scheduling backends.",
+                    "pt-BR": "Planejamento de referência no mesmo processo, validação de sequências e backends personalizados de execução."
+                  }
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "install",
+      "title": {
+        "en": "Installation",
+        "pt-BR": "Instalação"
+      },
+      "sources": [
+        {
+          "path": "Cargo.toml"
+        },
+        {
+          "path": "packages/python/pyproject.toml"
+        },
+        {
+          "path": "packages/typescript/package.json"
+        },
+        {
+          "path": "scripts/build_packages.py"
+        },
+        {
+          "path": "packages/python/setup.py"
+        }
+      ],
+      "sections": [
+        {
+          "id": "requirements",
+          "title": {
+            "en": "Build requirements",
+            "pt-BR": "Requisitos de compilação"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Build the desktop app on Windows with a Rust toolchain that supports edition 2024, the Windows MSVC target, and Visual Studio C++ build tools. Package builds target Windows x64 and include the executable. Python consumers need Python 3.11 or later. Node.js consumers need Node.js 22 or later.",
+                "pt-BR": "Compile o aplicativo no Windows com uma toolchain Rust compatível com a edição 2024, o alvo Windows MSVC e as ferramentas de compilação C++ do Visual Studio. Os pacotes são destinados ao Windows x64 e incluem o executável. Para Python, use a versão 3.11 ou posterior. Para Node.js, use a versão 22 ou posterior."
+              }
+            },
+            {
+              "type": "code",
+              "language": "powershell",
+              "caption": {
+                "en": "Build and launch the workspace from the repository root",
+                "pt-BR": "Compile e abra o ambiente a partir da raiz do repositório"
+              },
+              "code": "cargo build --release --locked\n.\\target\\release\\mimetism.exe"
+            },
+            {
+              "type": "code",
+              "language": "powershell",
+              "caption": {
+                "en": "Build SDK artifacts under dist",
+                "pt-BR": "Gere os artefatos dos SDKs em dist"
+              },
+              "code": "python scripts/build_packages.py"
+            }
+          ]
+        },
+        {
+          "id": "local-packages",
+          "title": {
+            "en": "Install the SDK artifacts",
+            "pt-BR": "Instale os artefatos dos SDKs"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Run the appropriate command in your consuming project with the path to the artifact you built. The commands below show paths from the Mimetism repository root at SDK version 0.2.0. Both SDKs resolve the bundled executable by default. Supply an executable override when developing against a compatible local build.",
+                "pt-BR": "Execute o comando correspondente no projeto consumidor com o caminho para o artefato compilado. Os comandos abaixo usam caminhos relativos à raiz do repositório Mimetism na versão 0.2.0 dos SDKs. Ambos localizam o executável incluído por padrão. Informe um executável alternativo para desenvolver com uma compilação local compatível."
+              }
+            },
+            {
+              "type": "code",
+              "language": "powershell",
+              "caption": {
+                "en": "Install in the selected Python environment or Node.js project",
+                "pt-BR": "Instale no ambiente Python ou projeto Node.js escolhido"
+              },
+              "code": "python -m pip install .\\dist\\mimetism-0.2.0-py3-none-win_amd64.whl\nnpm install .\\dist\\mimetism-0.2.0.tgz"
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Remove the Python SDK with python -m pip uninstall mimetism or the Node.js SDK with npm uninstall mimetism. Collections are files in the Windows data root and can be backed up or removed independently.",
+                "pt-BR": "Remova o SDK Python com python -m pip uninstall mimetism ou o SDK Node.js com npm uninstall mimetism. As coleções ficam em arquivos no diretório de dados do Windows e podem ser copiadas ou removidas de forma independente."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quickstart",
+      "title": {
+        "en": "Quickstart",
+        "pt-BR": "Primeiros passos"
+      },
+      "sources": [
+        {
+          "path": "src/commands.rs"
+        },
+        {
+          "path": "src/planner.rs"
+        },
+        {
+          "path": "tests/sdk_python.py"
+        },
+        {
+          "path": "tests/sdk_node.mjs"
+        }
+      ],
+      "sections": [
+        {
+          "id": "cli",
+          "title": {
+            "en": "Generate a plan with the CLI",
+            "pt-BR": "Gere um plano pela CLI"
+          },
+          "blocks": [
+            {
+              "type": "steps",
+              "items": [
+                {
+                  "en": "Build the release executable as described in Installation.",
+                  "pt-BR": "Compile o executável de release conforme a página Instalação."
+                },
+                {
+                  "en": "Generate a sample recipe for your primary display and edit it if desired.",
+                  "pt-BR": "Gere uma receita de exemplo para a tela principal e edite-a se quiser."
+                },
+                {
+                  "en": "Create a plan, inspect events by device, and run it against the virtual clock.",
+                  "pt-BR": "Crie um plano, inspecione os eventos por dispositivo e execute a simulação com o relógio virtual."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "language": "powershell",
+              "caption": {
+                "en": "Start in the Mimetism repository root",
+                "pt-BR": "Comece na raiz do repositório Mimetism"
+              },
+              "code": "$app = '.\\target\\release\\mimetism.exe'\n& $app example recipe.json | Out-Host\n& $app plan recipe.json plan.json | Out-Host\n& $app inspect plan.json | Out-Host\n& $app dry-run plan.json --report dry-run.json | Out-Host"
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "A completed dry run produces a dispatch report and issues zero desktop input. The same seed, recipe, and generator version produce repeatable timing and event ordering.",
+                "pt-BR": "Uma simulação concluída gera um relatório de envio sem injetar entradas no sistema. Com a mesma semente, receita e versão do gerador, os tempos e a ordem dos eventos são reproduzíveis."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sdks",
+          "title": {
+            "en": "Generate a keyboard plan with an SDK",
+            "pt-BR": "Gere um plano de teclado com um SDK"
+          },
+          "blocks": [
+            {
+              "type": "code",
+              "language": "python",
+              "caption": {
+                "en": "Plan and check exact text with the Python SDK",
+                "pt-BR": "Planeje e verifique texto exato com o SDK Python"
+              },
+              "code": "from mimetism import Mimetism\n\nclient = Mimetism()\nplan = client.plan({\n    \"seed\": 42,\n    \"actions\": [\n        {\"action\": \"type_text\", \"text\": \"Olá, Mimetism!\", \"mistakes\": False},\n    ],\n})\nassert client.dry_run(plan)[\"status\"] == \"completed\"\nclient.save_plan(plan, \"typing-plan.json\")"
+            },
+            {
+              "type": "code",
+              "language": "typescript",
+              "caption": {
+                "en": "Plan and check exact text with the Node.js SDK",
+                "pt-BR": "Planeje e verifique texto exato com o SDK Node.js"
+              },
+              "code": "import { Mimetism, type Recipe } from \"mimetism\";\n\nconst client = new Mimetism();\nconst recipe: Recipe = {\n  seed: 42,\n  actions: [{ action: \"type_text\", text: \"Olá, Mimetism!\", mistakes: false }],\n};\nconst plan = await client.plan(recipe);\nconst report = await client.dryRun(plan);\nif (report.status !== \"completed\") throw new Error(report.error);\nawait client.savePlan(plan, \"typing-plan.json\");"
+            },
+            {
+              "type": "link",
+              "href": "playback",
+              "text": {
+                "en": "Play a saved plan in a test window",
+                "pt-BR": "Reproduza um plano salvo em uma janela de teste"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "features",
+      "title": {
+        "en": "Input capabilities",
+        "pt-BR": "Recursos de entrada"
+      },
+      "sources": [
+        {
+          "path": "src/model.rs"
+        },
+        {
+          "path": "src/planner.rs"
+        },
+        {
+          "path": "src/planner/typing.rs"
+        },
+        {
+          "path": "src/training.rs"
+        },
+        {
+          "path": "src/platform/game.rs"
+        }
+      ],
+      "sections": [
+        {
+          "id": "availability",
+          "title": {
+            "en": "Capture, planning, and fitted models",
+            "pt-BR": "Captura, planejamento e modelos ajustados"
+          },
+          "blocks": [
+            {
+              "type": "table",
+              "headers": [
+                {
+                  "en": "Input",
+                  "pt-BR": "Entrada"
+                },
+                {
+                  "en": "Capture exercises",
+                  "pt-BR": "Exercícios de captura"
+                },
+                {
+                  "en": "Generated plans",
+                  "pt-BR": "Planos gerados"
+                }
+              ],
+              "rows": [
+                [
+                  {
+                    "en": "Mouse",
+                    "pt-BR": "Mouse"
+                  },
+                  {
+                    "en": "Point and click, click and read, double-click, hold, drag and drop, vertical and horizontal wheel.",
+                    "pt-BR": "Apontar e clicar, clicar e ler, clique duplo, segurar, arrastar e soltar, roda vertical e horizontal."
+                  },
+                  {
+                    "en": "Seeded recipes and fitted mouse timelines. Both support motion after a click.",
+                    "pt-BR": "Receitas com semente e planos de mouse ajustados. Ambos permitem movimento após o clique."
+                  }
+                ],
+                [
+                  {
+                    "en": "Keyboard",
+                    "pt-BR": "Teclado"
+                  },
+                  {
+                    "en": "Copy English or Portuguese sentences and correct prepared text.",
+                    "pt-BR": "Copiar frases em inglês ou português e corrigir texto preparado."
+                  },
+                  {
+                    "en": "Seeded Unicode typing, physical scan-code actions, chords, and optional corrected mistakes.",
+                    "pt-BR": "Digitação Unicode com semente, ações por código de varredura, atalhos simultâneos e erros opcionais com correção."
+                  }
+                ],
+                [
+                  {
+                    "en": "Touch",
+                    "pt-BR": "Toque"
+                  },
+                  {
+                    "en": "Tap, double-tap, hold, drag and drop, flick, pan, edge swipe, and two- or three-finger exercises.",
+                    "pt-BR": "Toque, toque duplo, pressão prolongada, arrastar e soltar, deslize rápido, deslocamento, gesto de borda e exercícios de dois ou três dedos."
+                  },
+                  {
+                    "en": "Seeded taps, strokes, flicks, and combined two-finger pinch, spread, rotate, and pan. Custom timelines allow additional contacts within backend limits.",
+                    "pt-BR": "Toques, traços, deslizes rápidos e combinações de pinça, expansão, rotação e deslocamento com dois dedos. Sequências personalizadas aceitam contatos adicionais dentro dos limites do backend."
+                  }
+                ],
+                [
+                  {
+                    "en": "Mixed",
+                    "pt-BR": "Misto"
+                  },
+                  {
+                    "en": "Dropdown selection and focus-and-type exercises.",
+                    "pt-BR": "Seleção em lista suspensa e exercícios de focar e digitar."
+                  },
+                  {
+                    "en": "Sequences combine mouse, keyboard, and touch in caller-specified order. The caller supplies target geometry and waits.",
+                    "pt-BR": "As sequências combinam mouse, teclado e toque na ordem fornecida pelo chamador. O chamador informa a geometria dos alvos e as esperas."
+                  }
+                ]
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "The built-in fit is for mouse input. Keyboard and touch captures are available for analysis and export and use seeded baseline behavior in generated recipes. A general dropdown discovery or selection API is described in the design proposal as future work.",
+                "pt-BR": "O ajuste integrado cobre entradas de mouse. As capturas de teclado e toque podem ser analisadas e exportadas, e as receitas geradas usam comportamentos de referência com semente para esses dispositivos. A proposta de design descreve uma futura API genérica de descoberta ou seleção em listas suspensas."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "walkthroughs",
+      "title": {
+        "en": "Capture data",
+        "pt-BR": "Capturar dados"
+      },
+      "sources": [
+        {
+          "path": "src/platform/mod.rs"
+        },
+        {
+          "path": "src/platform/paint.rs"
+        },
+        {
+          "path": "src/platform/paint/dashboard.rs"
+        },
+        {
+          "path": "src/platform/game.rs"
+        },
+        {
+          "path": "src/model.rs"
+        },
+        {
+          "path": "src/storage.rs"
+        }
+      ],
+      "sections": [
+        {
+          "id": "setup",
+          "title": {
+            "en": "Create or resume a collection",
+            "pt-BR": "Crie ou retome uma coleção"
+          },
+          "blocks": [
+            {
+              "type": "steps",
+              "items": [
+                {
+                  "en": "Open Collect data. In Collection choose New collection or an existing collection. Use Full screen or F11 to expand the dashboard.",
+                  "pt-BR": "Abra Collect data. Em Collection, selecione New collection ou uma coleção existente. Use Full screen ou F11 para ampliar o painel."
+                },
+                {
+                  "en": "For a new collection, choose Single display, Multiple displays, or Both setups. Use the exercise group buttons to change the selection and click individual rows to fine-tune the exercises and displays.",
+                  "pt-BR": "Para uma nova coleção, escolha Single display, Multiple displays ou Both setups. Use os botões de grupos para alterar a seleção e clique nas linhas individuais para ajustar os exercícios e as telas."
+                },
+                {
+                  "en": "Choose Practice for three uncounted rounds. Choose Start level or Resume collection to save rounds.",
+                  "pt-BR": "Escolha Practice para três rodadas que ficam fora da contagem. Escolha Start level ou Resume collection para salvar rodadas."
+                },
+                {
+                  "en": "Read the instruction by the target and act at your usual pace. In pointing practice, rest the cursor on the start marker until the next cue appears.",
+                  "pt-BR": "Leia a instrução ao lado do alvo e interaja no seu ritmo habitual. Na prática de apontar, deixe o cursor sobre o marcador inicial até aparecer o próximo sinal."
+                }
+              ]
+            },
+            {
+              "type": "image",
+              "src": "assets/practice.png",
+              "alt": {
+                "en": "Fullscreen pointing practice with a rest marker",
+                "pt-BR": "Prática de apontar em tela cheia com marcador inicial"
+              },
+              "caption": {
+                "en": "The practice arena places the cue near the target and keeps Pause in the upper-right corner.",
+                "pt-BR": "A arena de prática coloca a instrução perto do alvo e mantém Pause no canto superior direito."
+              }
+            }
+          ]
+        },
+        {
+          "id": "gestures",
+          "title": {
+            "en": "Work through the exercise families",
+            "pt-BR": "Pratique os grupos de exercícios"
+          },
+          "blocks": [
+            {
+              "type": "list",
+              "items": [
+                {
+                  "en": "Mouse. Follow the target cue to click, read, double-click or hold. Drag the tile to its outline or use the indicated wheel to find the requested item. After a click, move or rest your hand as you normally would.",
+                  "pt-BR": "Mouse. Siga a instrução junto ao alvo para clicar, ler, dar um clique duplo ou segurar. Arraste o bloco até o contorno ou use a roda indicada para encontrar o item solicitado. Depois de clicar, mova ou descanse a mão como faria normalmente."
+                },
+                {
+                  "en": "Typing. Copy or edit the phrase and submit it. Natural corrections are recorded during the round.",
+                  "pt-BR": "Digitação. Copie ou edite a frase e envie. As correções naturais são registradas durante a rodada."
+                },
+                {
+                  "en": "Touch. Use the number of fingers shown for taps, holds, drags, swipes, pinches, rotations, or transforms. The active touchscreen must report enough simultaneous contacts.",
+                  "pt-BR": "Toque. Use a quantidade de dedos indicada nos toques, pressões, arrastes, deslizes, pinças, rotações ou transformações. A tela ativa precisa reconhecer contatos simultâneos suficientes."
+                },
+                {
+                  "en": "Mixed input. Select the requested option in the dropdown or use the prompted device to focus the input field before you type.",
+                  "pt-BR": "Entradas mistas. Selecione a opção solicitada na lista suspensa ou use o dispositivo indicado para focar o campo antes de digitar."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "progress",
+          "title": {
+            "en": "Check coverage, stop, and continue later",
+            "pt-BR": "Verifique a cobertura, pare e continue depois"
+          },
+          "blocks": [
+            {
+              "type": "steps",
+              "items": [
+                {
+                  "en": "Check the progress panel and Coverage for outstanding exercises and regions. A level contains 20 usable rounds when enough challenges remain.",
+                  "pt-BR": "Veja no painel de progresso e em Coverage quais exercícios e regiões ainda faltam. Cada nível contém 20 rodadas aproveitáveis quando ainda há desafios suficientes."
+                },
+                {
+                  "en": "Press Esc or choose Pause during a round to return to the dashboard. Choose Save and exit, then reopen the same collection to continue another day.",
+                  "pt-BR": "Pressione Esc ou escolha Pause durante uma rodada para voltar ao painel. Escolha Save and exit e abra a mesma coleção quando quiser continuar."
+                },
+                {
+                  "en": "Choose Finish when offered to stop at the initial calibration target, or keep collecting. Use Export for a JSON Lines copy and Data folder to locate the files. Delete permanently removes the selected collection after confirmation.",
+                  "pt-BR": "Escolha Finish quando disponível para parar ao atingir a meta inicial de calibração ou continue coletando. Use Export para gerar uma cópia em JSON Lines e Data folder para localizar os arquivos. Delete remove permanentemente a coleção selecionada após a confirmação."
+                }
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "The coverage target depends on exercises and layout. Point and click targets 150 usable trials on a single display, 60 for each selected display in a multi-display setup, and 30 for each eligible directed crossing. Crossings also need 20 recognized trials. Point and tap exercise zones cover the center, edges and corners. Touch is limited to the digitizer area and supported contact count.",
+                "pt-BR": "A meta de cobertura depende dos exercícios e da disposição das telas. Point and click prevê 150 rodadas aproveitáveis em tela única, 60 em cada tela selecionada em um arranjo com vários monitores e 30 para cada cruzamento elegível por direção. Um cruzamento também exige 20 rodadas reconhecidas. As zonas dos exercícios de apontar e tocar abrangem o centro, as bordas e os cantos. O toque é limitado à área do digitalizador e ao número de contatos suportados."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Usable and recognized rounds are tracked separately. A complete miss can contribute to usable coverage but does not satisfy recognized quotas. Practice and interrupted rounds are excluded. Monitor arrangement, bounds, DPI, and rotation influence layout-specific coverage. Switch to the intended Windows display setup when recording the other part of a Both setups collection.",
+                "pt-BR": "Rodadas aproveitáveis e reconhecidas são contadas separadamente. Um erro devidamente capturado pode contribuir para a cobertura, mas fica fora da cota de rodadas reconhecidas. Rodadas de prática e interrompidas ficam fora das contagens. Disposição, limites, DPI e rotação influenciam a cobertura. Para gravar a outra parte de uma coleção Both setups, configure no Windows o arranjo desejado."
+              }
+            }
+          ]
+        },
+        {
+          "id": "storage",
+          "title": {
+            "en": "Collection data and timing",
+            "pt-BR": "Dados da coleção e tempos"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Collections default to %LOCALAPPDATA%\\\\Mimetism\\\\Collections. An existing legacy HumanInteraction folder is used if the new folder is absent. Change the root with --data-dir, Python data_dir, or Node.js dataDir. Keep one writer per root and back up the collection directory before deleting it or sharing data.",
+                "pt-BR": "O caminho padrão das coleções é %LOCALAPPDATA%\\\\Mimetism\\\\Collections. Se a nova pasta não existir, uma pasta antiga HumanInteraction é usada quando disponível. Mude o diretório raiz com --data-dir, data_dir no Python ou dataDir no Node.js. Mantenha apenas um gravador por diretório raiz e faça uma cópia da coleção antes de excluí-la ou compartilhar dados."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "The manifest stores selected exercises and setup. Session files store clock origin, display geometry and input settings. Trial JSON Lines contain the cue, outcome, and ordered events including device data and text edits during exercises. Capture is limited to the active round in the game’s own windows. Cue time is a paint-submission estimate of visual presentation. Raw motion units and cursor pixels are separate fields.",
+                "pt-BR": "O manifesto armazena os exercícios e a configuração escolhidos. Arquivos de sessão armazenam a origem do relógio, a geometria das telas e as configurações de entrada. Os arquivos JSON Lines de cada rodada contêm o sinal, o resultado e os eventos ordenados, incluindo dados de dispositivos e edições de texto durante os exercícios. A captura se limita à rodada ativa nas janelas do jogo. O tempo do sinal é uma estimativa baseada no envio da pintura da interface. Movimento bruto e posição em pixels do cursor são campos separados."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "training",
+      "title": {
+        "en": "Fit and test a mouse model",
+        "pt-BR": "Ajustar e testar um modelo de mouse"
+      },
+      "sources": [
+        {
+          "path": "src/training.rs"
+        },
+        {
+          "path": "src/platform/trainer.rs"
+        },
+        {
+          "path": "src/platform/replay.rs"
+        },
+        {
+          "path": "src/sdk.rs"
+        }
+      ],
+      "sections": [
+        {
+          "id": "fit",
+          "title": {
+            "en": "Train model",
+            "pt-BR": "Train model"
+          },
+          "blocks": [
+            {
+              "type": "steps",
+              "items": [
+                {
+                  "en": "Select a saved collection and open Train model. Choose Train mouse model after recording successful mouse exercises.",
+                  "pt-BR": "Selecione uma coleção salva e abra Train model. Escolha Train mouse model depois de registrar exercícios de mouse bem-sucedidos."
+                },
+                {
+                  "en": "Review recorded and fitted samples, the mouse path, and timing on held-out data when available. Save more samples for conditions that lack coverage.",
+                  "pt-BR": "Confira as amostras gravadas e ajustadas, a trajetória do mouse e os tempos em dados reservados quando disponíveis. Grave mais amostras para condições com baixa cobertura."
+                }
+              ]
+            },
+            {
+              "type": "image",
+              "src": "assets/train.png",
+              "alt": {
+                "en": "Train model dashboard with sample counts, trajectory and holdout timing",
+                "pt-BR": "Painel Train model com contagens, trajetória e tempos de validação"
+              },
+              "caption": {
+                "en": "Train model shows the number of fitted samples and the holdout timing errors in milliseconds.",
+                "pt-BR": "Train model mostra quantas amostras foram usadas no ajuste e os erros de tempo em milissegundos para as amostras reservadas."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "The CPU trainer audits trial streams and fits recognized mouse rounds. The profile estimates approach timing from movement distance and target size, adapts recorded paths and samples timings for press, release, scroll, and post-click motion where captured. It saves mouse-model.json in the collection. It uses statistical fits and templates without CUDA.",
+                "pt-BR": "O treino em CPU audita os fluxos de eventos e ajusta rodadas de mouse reconhecidas. O perfil estima o tempo de aproximação pela distância e pelo tamanho do alvo, adapta trajetórias capturadas e sorteia tempos de pressionamento, soltura, rolagem e movimento após o clique quando houver registro. O arquivo mouse-model.json fica na coleção. O ajuste usa estatística e modelos de trajetórias, sem CUDA."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "When a session split is available the trainer evaluates timing on the latest session using earlier data, then refits with the usable successful rounds. Cue-to-action, movement, and button-hold values are mean absolute errors in milliseconds. Review the number of scored approaches alongside the errors. Layout and exercise coverage determine where the fit can be used.",
+                "pt-BR": "Quando é possível separar as sessões, o treinador avalia os tempos da sessão mais recente usando dados anteriores e depois refaz o ajuste com as rodadas bem-sucedidas aproveitáveis. Os tempos entre sinal e ação, de movimento e de pressão do botão são erros absolutos médios em milissegundos. Leia os erros junto com o número de aproximações pontuadas. A cobertura por arranjo e exercício determina onde o ajuste pode ser usado."
+              }
+            }
+          ]
+        },
+        {
+          "id": "validate",
+          "title": {
+            "en": "Inference tests",
+            "pt-BR": "Inference tests"
+          },
+          "blocks": [
+            {
+              "type": "steps",
+              "items": [
+                {
+                  "en": "With the same collection selected, open Inference tests and choose Run 5 tests once a fitted exercise matches the current display layout.",
+                  "pt-BR": "Na mesma coleção, abra Inference tests e escolha Run 5 tests quando houver um exercício ajustado compatível com o arranjo atual de telas."
+                },
+                {
+                  "en": "Watch the turquoise marker as the adapter replays timed events inside the game. Review the recognized outcomes and applied actions in the results.",
+                  "pt-BR": "Observe o marcador turquesa enquanto o adaptador aplica eventos temporizados dentro do jogo. Confira os resultados reconhecidos e as ações aplicadas."
+                },
+                {
+                  "en": "Choose Export plans… to save the most recent run as a plan bundle. Run a fresh test if a legacy report lacks its original layout.",
+                  "pt-BR": "Escolha Export plans… para salvar a execução mais recente como um pacote de planos. Execute um novo teste se um relatório antigo estiver sem o arranjo de telas original."
+                }
+              ]
+            },
+            {
+              "type": "image",
+              "src": "assets/inference.png",
+              "alt": {
+                "en": "Inference dashboard with the Run 5 tests and Export plans controls",
+                "pt-BR": "Painel de inferência com os controles Run 5 tests e Export plans"
+              },
+              "caption": {
+                "en": "Run 5 tests is available when a fitted exercise matches the current layout.",
+                "pt-BR": "Run 5 tests fica disponível quando um exercício ajustado corresponde ao arranjo atual."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "The adapter evaluates against the game’s scoring rules and saves mouse-validation.json. It does not send events to other software or contribute to the human sample count. Use desktop playback and the receiving application’s state when you need end-to-end verification.",
+                "pt-BR": "O adaptador avalia a execução com as regras do jogo e salva mouse-validation.json. Ele não envia eventos a outros programas nem entra na contagem de amostras humanas. Para verificar de ponta a ponta, use a reprodução no desktop e confira o estado do aplicativo de destino."
+              }
+            },
+            {
+              "type": "code",
+              "language": "powershell",
+              "caption": {
+                "en": "Train and validate the latest collection without opening the workspace",
+                "pt-BR": "Ajuste e valide a coleção mais recente sem abrir o ambiente"
+              },
+              "code": "Start-Process -FilePath '.\\target\\release\\mimetism.exe' -ArgumentList '--train-mouse' -Wait -WindowStyle Hidden"
+            }
+          ]
+        },
+        {
+          "id": "api",
+          "title": {
+            "en": "Generate a fitted plan from an SDK",
+            "pt-BR": "Gere um plano ajustado com um SDK"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Choose one fitted MouseTask for the applicable display condition. Pass a signed physical-pixel start point and target rectangle. Supply drag_source for drag or list with row_px, max_offset_px and a zero-based item for scroll. Pass a saved layout for planning in another environment, or let the runtime use the current Windows layout. The model source can be a collection or a standalone mouse-model.json file.",
+                "pt-BR": "Escolha uma MouseTask ajustada para a condição das telas aplicável. Informe um ponto de partida e um retângulo de destino em pixels físicos com sinal. Para arrastar, informe drag_source. Para rolar, informe list com row_px, max_offset_px e o índice item a partir de zero. Passe um arranjo salvo para planejar em outro ambiente ou use o arranjo atual do Windows. A origem do modelo pode ser uma coleção ou um arquivo mouse-model.json independente."
+              }
+            },
+            {
+              "type": "code",
+              "language": "python",
+              "caption": {
+                "en": "Replace the model file and target with matching local values",
+                "pt-BR": "Substitua o arquivo de modelo e o alvo por valores locais compatíveis"
+              },
+              "code": "from mimetism import Mimetism\n\nclient = Mimetism()\nplan = client.plan_mouse(\n    {\"kind\": \"file\", \"path\": \"mouse-model.json\"},\n    {\n        \"task\": \"point\",\n        \"seed\": 42,\n        \"start\": client.cursor_position(),\n        \"target\": {\"left\": 400, \"top\": 240, \"right\": 460, \"bottom\": 280},\n    },\n)\nclient.save_plan(plan, \"mouse-plan.json\")"
+            },
+            {
+              "type": "link",
+              "href": "api",
+              "text": {
+                "en": "See the collection and model method reference",
+                "pt-BR": "Veja a referência de métodos de coleções e modelos"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "advanced",
+      "title": {
+        "en": "Recipes and gestures",
+        "pt-BR": "Receitas e gestos"
+      },
+      "sources": [
+        {
+          "path": "src/planner.rs"
+        },
+        {
+          "path": "src/planner/typing.rs"
+        },
+        {
+          "path": "src/timeline.rs"
+        },
+        {
+          "path": "tests/timeline.rs"
+        }
+      ],
+      "sections": [
+        {
+          "id": "action-fields",
+          "title": {
+            "en": "Recipe fields and actions",
+            "pt-BR": "Campos e ações da receita"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Set seed to an unsigned 64-bit integer and actions to an ordered list of 1 to 256 steps. The layout field contains the display snapshot for coordinate-based plans. Set mouse_start to the starting point for mouse movement toward a target. Insert wait between steps when the receiving app needs time to update.",
+                "pt-BR": "Defina seed como um inteiro sem sinal de 64 bits e actions como uma lista ordenada de 1 a 256 passos. O campo layout contém o arranjo de telas para planos com coordenadas. Defina mouse_start como a posição inicial para movimentos do mouse em direção a um alvo. Insira wait entre passos quando o aplicativo de destino precisar de tempo para se atualizar."
+              }
+            },
+            {
+              "type": "table",
+              "headers": [
+                {
+                  "en": "Action",
+                  "pt-BR": "Ação"
+                },
+                {
+                  "en": "Fields and behavior",
+                  "pt-BR": "Campos e comportamento"
+                }
+              ],
+              "rows": [
+                [
+                  {
+                    "en": "wait",
+                    "pt-BR": "wait"
+                  },
+                  {
+                    "en": "ms adds a pause in milliseconds.",
+                    "pt-BR": "ms adiciona uma pausa em milissegundos."
+                  }
+                ],
+                [
+                  {
+                    "en": "mouse_move",
+                    "pt-BR": "mouse_move"
+                  },
+                  {
+                    "en": "target is a rectangle. The planner varies the approach based on distance and size.",
+                    "pt-BR": "target é um retângulo. O planejador varia a aproximação conforme a distância e o tamanho."
+                  }
+                ],
+                [
+                  {
+                    "en": "click",
+                    "pt-BR": "click"
+                  },
+                  {
+                    "en": "target with optional button (left by default), count (1 or 2), hold_ms, and follow. Follow modes are off, settle for a short drift, or park with a target rectangle.",
+                    "pt-BR": "target com button opcional (left por padrão), count (1 ou 2), hold_ms e follow. Os modos de follow são off, settle para um pequeno deslocamento ou park com um retângulo de destino."
+                  }
+                ],
+                [
+                  {
+                    "en": "mouse_drag / mouse_button",
+                    "pt-BR": "mouse_drag / mouse_button"
+                  },
+                  {
+                    "en": "Drag uses from and to rectangles and an optional button. A separate button action uses button and down.",
+                    "pt-BR": "O arraste usa retângulos from e to e um button opcional. Uma ação de botão avulsa usa button e down."
+                  }
+                ],
+                [
+                  {
+                    "en": "scroll",
+                    "pt-BR": "scroll"
+                  },
+                  {
+                    "en": "Nonzero signed delta per pulse. Optional target, horizontal, and pulses (1 to 32). Standard Windows wheel increments are 120 units.",
+                    "pt-BR": "delta não nulo com sinal por pulso. target, horizontal e pulses (1 a 32) são opcionais. O incremento padrão da roda no Windows é de 120 unidades."
+                  }
+                ],
+                [
+                  {
+                    "en": "key_tap / key_press",
+                    "pt-BR": "key_tap / key_press"
+                  },
+                  {
+                    "en": "Supply key and optional hold_ms for a tap, or key and down for a separate press or release.",
+                    "pt-BR": "Informe key e hold_ms opcional para um toque, ou key e down para pressionar ou soltar separadamente."
+                  }
+                ],
+                [
+                  {
+                    "en": "chord",
+                    "pt-BR": "chord"
+                  },
+                  {
+                    "en": "Two to eight physical scan keys in keys, with optional hold_ms. Keys release in reverse order.",
+                    "pt-BR": "De duas a oito teclas físicas por código de varredura em keys, com hold_ms opcional. As teclas são soltas em ordem inversa."
+                  }
+                ],
+                [
+                  {
+                    "en": "type_text",
+                    "pt-BR": "type_text"
+                  },
+                  {
+                    "en": "text with optional mistakes, correction, keyboard_layout, mistake_characters and language.",
+                    "pt-BR": "text com mistakes, correction, keyboard_layout, mistake_characters e language opcionais."
+                  }
+                ],
+                [
+                  {
+                    "en": "touch_tap",
+                    "pt-BR": "touch_tap"
+                  },
+                  {
+                    "en": "point, optional count (1 or 2), and optional hold_ms.",
+                    "pt-BR": "point, count opcional (1 ou 2) e hold_ms opcional."
+                  }
+                ],
+                [
+                  {
+                    "en": "touch_stroke",
+                    "pt-BR": "touch_stroke"
+                  },
+                  {
+                    "en": "from and to points, duration_ms, and optional flick.",
+                    "pt-BR": "Pontos from e to, duration_ms e flick opcional."
+                  }
+                ],
+                [
+                  {
+                    "en": "two_finger",
+                    "pt-BR": "two_finger"
+                  },
+                  {
+                    "en": "center, span_px, duration_ms and optional translation, scale and degrees. Scale below 1 pinches, above 1 spreads. Positive degrees rotate clockwise in screen coordinates.",
+                    "pt-BR": "center, span_px, duration_ms e translation, scale e degrees opcionais. Escala abaixo de 1 fecha a pinça, acima de 1 expande. Graus positivos giram no sentido horário nas coordenadas da tela."
+                  }
+                ]
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Use signed physical desktop pixels. Rectangle right and bottom edges are exclusive. Touch contacts within one gesture must remain on one display. To combine input devices, order the actions explicitly. For example, click a known field, wait for focus, then type text.",
+                "pt-BR": "Use pixels físicos da área de trabalho com sinal. As bordas direita e inferior do retângulo são exclusivas. Os contatos de um gesto de toque devem ficar na mesma tela. Para combinar dispositivos, defina a ordem das ações. Por exemplo, clique em um campo conhecido, aguarde o foco e digite."
+              }
+            }
+          ]
+        },
+        {
+          "id": "mistakes",
+          "title": {
+            "en": "Control typing mistakes",
+            "pt-BR": "Controle os erros de digitação"
+          },
+          "blocks": [
+            {
+              "type": "table",
+              "headers": [
+                {
+                  "en": "Setting",
+                  "pt-BR": "Configuração"
+                },
+                {
+                  "en": "Behavior",
+                  "pt-BR": "Comportamento"
+                }
+              ],
+              "rows": [
+                [
+                  {
+                    "en": "mistakes: false",
+                    "pt-BR": "mistakes: false"
+                  },
+                  {
+                    "en": "Exact text with variable timing, even when correction is present.",
+                    "pt-BR": "Texto exato com tempos variáveis, mesmo quando correction existe."
+                  }
+                ],
+                [
+                  {
+                    "en": "mistakes: true",
+                    "pt-BR": "mistakes: true"
+                  },
+                  {
+                    "en": "Seeded slips and repairs. An explicit correction takes precedence over automatic mistakes.",
+                    "pt-BR": "Erros e correções com semente. Uma correction explícita tem precedência sobre erros automáticos."
+                  }
+                ],
+                [
+                  {
+                    "en": "mistakes omitted",
+                    "pt-BR": "mistakes omitido"
+                  },
+                  {
+                    "en": "Exact text by default. A supplied correction is still used.",
+                    "pt-BR": "Texto exato por padrão. Uma correction fornecida ainda é aplicada."
+                  }
+                ],
+                [
+                  {
+                    "en": "keyboard_layout",
+                    "pt-BR": "keyboard_layout"
+                  },
+                  {
+                    "en": "us (default), abnt2, or legacy French azerty. The planner uses nearby keys and Shift relations, for example = in place of +.",
+                    "pt-BR": "us (padrão), abnt2 ou azerty francês tradicional. O planejador usa teclas próximas e relações com Shift, como = no lugar de +."
+                  }
+                ],
+                [
+                  {
+                    "en": "mistake_characters",
+                    "pt-BR": "mistake_characters"
+                  },
+                  {
+                    "en": "any (default), letters, or numbers. Numbers limits the mistake to ASCII digits. The filter also checks scripted wrong characters.",
+                    "pt-BR": "any (padrão), letters ou numbers. Numbers limita o erro a dígitos ASCII. O filtro também valida caracteres errados no roteiro."
+                  }
+                ],
+                [
+                  {
+                    "en": "language",
+                    "pt-BR": "language"
+                  },
+                  {
+                    "en": "en, pt-BR, or fr enables a small built-in close-word list. Omit to use key slips and omissions alone.",
+                    "pt-BR": "en, pt-BR ou fr ativa uma pequena lista interna de palavras próximas. Omita para usar apenas erros de teclas e omissões."
+                  }
+                ]
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Automatic mistakes include adjacent-key substitution or overlapping presses, missed or extra Shift, omitted characters, and close-word substitution when enabled. The planner may continue typing before pausing and backspacing. Added repair pauses are 140–380 ms for key slips, 260–650 ms for omissions, and 380–900 ms for word substitutions. Short text can finish without any slip for the chosen seed.",
+                "pt-BR": "Erros automáticos incluem substituição por tecla próxima ou teclas pressionadas em sobreposição, Shift ausente ou excedente, caracteres omitidos e substituição por palavra próxima quando ativada. O planejador pode continuar digitando antes de pausar e apagar com Backspace. A pausa adicional da correção é de 140–380 ms para erros de tecla, 260–650 ms para omissões e 380–900 ms para substituições de palavras. Textos curtos podem terminar sem erros para a semente escolhida."
+              }
+            },
+            {
+              "type": "code",
+              "language": "json",
+              "caption": {
+                "en": "Try seeded slips in an ASCII-digit field",
+                "pt-BR": "Experimente erros com semente em um campo de dígitos ASCII"
+              },
+              "code": "{\n  \"seed\": 7,\n  \"actions\": [\n    {\n      \"action\": \"type_text\",\n      \"text\": \"734900182674509123\",\n      \"mistakes\": true,\n      \"keyboard_layout\": \"abnt2\",\n      \"mistake_characters\": \"numbers\"\n    }\n  ]\n}"
+            },
+            {
+              "type": "code",
+              "language": "json",
+              "caption": {
+                "en": "Example of a scripted correction",
+                "pt-BR": "Exemplo de erro com correção programada"
+              },
+              "code": "{\n  \"after_chars\": 4,\n  \"wrong_ascii\": \"zx\",\n  \"pause_ms\": 350\n}"
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "after_chars counts Unicode code points in the intended text. wrong_ascii accepts 1 to 12 printable ASCII characters without spaces. The planner inserts them, waits, erases them with Backspace, and resumes. Use a field that accepts Unicode input and Backspace to observe the final intended text.",
+                "pt-BR": "after_chars conta pontos de código Unicode no texto esperado. wrong_ascii aceita de 1 a 12 caracteres ASCII imprimíveis sem espaços. O planejador os insere, aguarda, apaga com Backspace e retoma a digitação. Use um campo que aceite entradas Unicode e Backspace para observar o texto final esperado."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api",
+      "title": {
+        "en": "Python and Node.js API",
+        "pt-BR": "API Python e Node.js"
+      },
+      "sources": [
+        {
+          "path": "packages/python/src/mimetism/client.py"
+        },
+        {
+          "path": "packages/python/src/mimetism/types.py"
+        },
+        {
+          "path": "packages/typescript/src/index.ts"
+        },
+        {
+          "path": "packages/typescript/src/types.ts"
+        },
+        {
+          "path": "src/sdk.rs"
+        }
+      ],
+      "sections": [
+        {
+          "id": "client",
+          "title": {
+            "en": "Client configuration",
+            "pt-BR": "Configuração do cliente"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Import Mimetism and MimetismError from mimetism. The Python client takes keyword-only data_dir and executable. The Node.js constructor takes an optional object with dataDir and executable. Relative override paths resolve from the caller’s current directory. Calls are synchronous in Python and return promises in Node.js except launchApp. SDK methods invoke the bundled Windows runtime. Native errors surface as MimetismError.",
+                "pt-BR": "Importe Mimetism e MimetismError de mimetism. O cliente Python recebe data_dir e executable como parâmetros nomeados. O construtor Node.js recebe um objeto opcional com dataDir e executable. Caminhos relativos são resolvidos a partir do diretório atual do chamador. As chamadas são síncronas em Python e retornam promessas em Node.js, exceto launchApp. Os métodos usam o runtime Windows incluído. Erros do runtime chegam como MimetismError."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Recipe, Layout, model and report types are in mimetism.types for Python and are exported from mimetism in TypeScript. JSON fields use snake_case in both SDKs. In Node.js, use bigint for a seed above Number.MAX_SAFE_INTEGER and savePlan for lossless serialization.",
+                "pt-BR": "Os tipos Recipe, Layout, de modelos e de relatórios ficam em mimetism.types no Python e são exportados por mimetism no TypeScript. Os campos JSON usam snake_case nos dois SDKs. Em Node.js, use bigint para sementes acima de Number.MAX_SAFE_INTEGER e savePlan para salvar sem perda de precisão."
+              }
+            }
+          ]
+        },
+        {
+          "id": "collections-and-models",
+          "title": {
+            "en": "Collections and models",
+            "pt-BR": "Coleções e modelos"
+          },
+          "blocks": [
+            {
+              "type": "table",
+              "headers": [
+                {
+                  "en": "Python",
+                  "pt-BR": "Python"
+                },
+                {
+                  "en": "Node.js",
+                  "pt-BR": "Node.js"
+                },
+                {
+                  "en": "Result and requirements",
+                  "pt-BR": "Resultado e requisitos"
+                }
+              ],
+              "rows": [
+                [
+                  {
+                    "en": "launch_app()",
+                    "pt-BR": "launch_app()"
+                  },
+                  {
+                    "en": "launchApp()",
+                    "pt-BR": "launchApp()"
+                  },
+                  {
+                    "en": "Opens the app. Returns Popen in Python or an AppProcess with pid and wait() in Node.js.",
+                    "pt-BR": "Abre o aplicativo. Retorna Popen no Python ou um AppProcess com pid e wait() no Node.js."
+                  }
+                ],
+                [
+                  {
+                    "en": "list_collections()",
+                    "pt-BR": "list_collections()"
+                  },
+                  {
+                    "en": "listCollections()",
+                    "pt-BR": "listCollections()"
+                  },
+                  {
+                    "en": "Collection manifests in the selected root.",
+                    "pt-BR": "Manifestos das coleções no diretório escolhido."
+                  }
+                ],
+                [
+                  {
+                    "en": "create_collection(name, options)",
+                    "pt-BR": "create_collection(name, options)"
+                  },
+                  {
+                    "en": "createCollection(name, options)",
+                    "pt-BR": "createCollection(name, options)"
+                  },
+                  {
+                    "en": "New manifest. Options include setup (single, multi or both), tasks, and a display-selection map keyed by layout. Use {} for the default display selection.",
+                    "pt-BR": "Novo manifesto. As opções incluem setup (single, multi ou both), tasks e um mapa de seleção de telas por arranjo. Use {} para a seleção padrão."
+                  }
+                ],
+                [
+                  {
+                    "en": "collection(id)",
+                    "pt-BR": "collection(id)"
+                  },
+                  {
+                    "en": "collection(id)",
+                    "pt-BR": "collection(id)"
+                  },
+                  {
+                    "en": "Manifest, sessions, counts, audit and recovery warnings.",
+                    "pt-BR": "Manifesto, sessões, contagens, auditoria e avisos de recuperação."
+                  }
+                ],
+                [
+                  {
+                    "en": "export_collection(id, path)",
+                    "pt-BR": "export_collection(id, path)"
+                  },
+                  {
+                    "en": "exportCollection(id, path)",
+                    "pt-BR": "exportCollection(id, path)"
+                  },
+                  {
+                    "en": "Writes the collection to JSON Lines.",
+                    "pt-BR": "Grava a coleção em JSON Lines."
+                  }
+                ],
+                [
+                  {
+                    "en": "train_mouse(id)",
+                    "pt-BR": "train_mouse(id)"
+                  },
+                  {
+                    "en": "trainMouse(id)",
+                    "pt-BR": "trainMouse(id)"
+                  },
+                  {
+                    "en": "Fits and saves the profile. Returns model info and audit.",
+                    "pt-BR": "Ajusta e salva o perfil. Retorna informações do modelo e auditoria."
+                  }
+                ],
+                [
+                  {
+                    "en": "mouse_model(model, layout=…)",
+                    "pt-BR": "mouse_model(model, layout=…)"
+                  },
+                  {
+                    "en": "mouseModel(model, { layout })",
+                    "pt-BR": "mouseModel(model, { layout })"
+                  },
+                  {
+                    "en": "Model metadata and candidate conditions when a layout is supplied.",
+                    "pt-BR": "Metadados do modelo e condições candidatas quando um arranjo é informado."
+                  }
+                ],
+                [
+                  {
+                    "en": "plan_mouse(model, target)",
+                    "pt-BR": "plan_mouse(model, target)"
+                  },
+                  {
+                    "en": "planMouse(model, target)",
+                    "pt-BR": "planMouse(model, target)"
+                  },
+                  {
+                    "en": "A fitted mouse timeline. See the target geometry in the training guide.",
+                    "pt-BR": "Uma sequência de mouse ajustada. Veja a geometria do alvo no guia de treino."
+                  }
+                ],
+                [
+                  {
+                    "en": "validate_mouse(model, layout=…, rounds=…, seed=…)",
+                    "pt-BR": "validate_mouse(model, layout=…, rounds=…, seed=…)"
+                  },
+                  {
+                    "en": "validateMouse(model, { layout, rounds, seed })",
+                    "pt-BR": "validateMouse(model, { layout, rounds, seed })"
+                  },
+                  {
+                    "en": "Simulated outcomes and a PlanBundle. 1–50 rounds, default 5. Uses the current layout by default.",
+                    "pt-BR": "Resultados simulados e um PlanBundle. De 1 a 50 rodadas, 5 por padrão. Usa o arranjo atual por padrão."
+                  }
+                ],
+                [
+                  {
+                    "en": "saved_inference_plans(id, layout=…)",
+                    "pt-BR": "saved_inference_plans(id, layout=…)"
+                  },
+                  {
+                    "en": "savedInferencePlans(id, { layout })",
+                    "pt-BR": "savedInferencePlans(id, { layout })"
+                  },
+                  {
+                    "en": "PlanBundle from a saved inference run. Pass a matching layout for a legacy run without one.",
+                    "pt-BR": "PlanBundle de uma execução salva. Informe um arranjo compatível para uma execução antiga sem arranjo."
+                  }
+                ]
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Collection IDs come from create or list. A ModelSource is either {\"kind\":\"collection\",\"collection_id\":\"…\"} or {\"kind\":\"file\",\"path\":\"mouse-model.json\"}. Creating a collection or training acquires the data-root write lock. Close an app instance using that root before either operation.",
+                "pt-BR": "Os IDs vêm da criação ou listagem de coleções. Um ModelSource aceita {\"kind\":\"collection\",\"collection_id\":\"…\"} ou {\"kind\":\"file\",\"path\":\"mouse-model.json\"}. A criação de coleção e o treino adquirem a trava de escrita do diretório de dados. Feche o aplicativo que usa esse diretório antes de qualquer uma das operações."
+              }
+            }
+          ]
+        },
+        {
+          "id": "plans",
+          "title": {
+            "en": "Plans and playback",
+            "pt-BR": "Planos e reprodução"
+          },
+          "blocks": [
+            {
+              "type": "table",
+              "headers": [
+                {
+                  "en": "Python",
+                  "pt-BR": "Python"
+                },
+                {
+                  "en": "Node.js",
+                  "pt-BR": "Node.js"
+                },
+                {
+                  "en": "Result and requirements",
+                  "pt-BR": "Resultado e requisitos"
+                }
+              ],
+              "rows": [
+                [
+                  {
+                    "en": "layout()",
+                    "pt-BR": "layout()"
+                  },
+                  {
+                    "en": "layout()",
+                    "pt-BR": "layout()"
+                  },
+                  {
+                    "en": "Snapshot of Windows desktop displays and digitizers.",
+                    "pt-BR": "Retrato das telas e dos digitalizadores do Windows."
+                  }
+                ],
+                [
+                  {
+                    "en": "cursor_position()",
+                    "pt-BR": "cursor_position()"
+                  },
+                  {
+                    "en": "cursorPosition()",
+                    "pt-BR": "cursorPosition()"
+                  },
+                  {
+                    "en": "Current cursor position in physical desktop pixels.",
+                    "pt-BR": "Posição atual do cursor em pixels físicos."
+                  }
+                ],
+                [
+                  {
+                    "en": "example_recipe()",
+                    "pt-BR": "example_recipe()"
+                  },
+                  {
+                    "en": "exampleRecipe()",
+                    "pt-BR": "exampleRecipe()"
+                  },
+                  {
+                    "en": "An editable recipe for the current primary display.",
+                    "pt-BR": "Receita editável para a tela principal atual."
+                  }
+                ],
+                [
+                  {
+                    "en": "plan(recipe)",
+                    "pt-BR": "plan(recipe)"
+                  },
+                  {
+                    "en": "plan(recipe)",
+                    "pt-BR": "plan(recipe)"
+                  },
+                  {
+                    "en": "Validated baseline Timeline from a seeded Recipe.",
+                    "pt-BR": "Timeline de referência validada a partir de uma Recipe com semente."
+                  }
+                ],
+                [
+                  {
+                    "en": "load_plan(path)",
+                    "pt-BR": "load_plan(path)"
+                  },
+                  {
+                    "en": "loadPlan(path)",
+                    "pt-BR": "loadPlan(path)"
+                  },
+                  {
+                    "en": "Read and validate a Timeline or PlanBundle.",
+                    "pt-BR": "Lê e valida uma Timeline ou um PlanBundle."
+                  }
+                ],
+                [
+                  {
+                    "en": "save_plan(plan, path)",
+                    "pt-BR": "save_plan(plan, path)"
+                  },
+                  {
+                    "en": "savePlan(plan, path)",
+                    "pt-BR": "savePlan(plan, path)"
+                  },
+                  {
+                    "en": "Validate and write a Timeline or PlanBundle.",
+                    "pt-BR": "Valida e grava uma Timeline ou um PlanBundle."
+                  }
+                ],
+                [
+                  {
+                    "en": "inspect(plan, round=…)",
+                    "pt-BR": "inspect(plan, round=…)"
+                  },
+                  {
+                    "en": "inspect(plan, { round })",
+                    "pt-BR": "inspect(plan, { round })"
+                  },
+                  {
+                    "en": "PlanSummary array for all selected rounds.",
+                    "pt-BR": "Lista de PlanSummary para as rodadas selecionadas."
+                  }
+                ],
+                [
+                  {
+                    "en": "dry_run(plan, round=…)",
+                    "pt-BR": "dry_run(plan, round=…)"
+                  },
+                  {
+                    "en": "dryRun(plan, { round })",
+                    "pt-BR": "dryRun(plan, { round })"
+                  },
+                  {
+                    "en": "PlaybackReport from a virtual clock. Select a round for a multi-round bundle.",
+                    "pt-BR": "PlaybackReport com relógio virtual. Selecione a rodada de um pacote com várias rodadas."
+                  }
+                ],
+                [
+                  {
+                    "en": "play(plan, window_title=…, round=…, cancel=…)",
+                    "pt-BR": "play(plan, window_title=…, round=…, cancel=…)"
+                  },
+                  {
+                    "en": "play(plan, { windowTitle, round, signal })",
+                    "pt-BR": "play(plan, { windowTitle, round, signal })"
+                  },
+                  {
+                    "en": "PlaybackReport for a foreground window. Use threading.Event or AbortSignal for cooperative cancellation.",
+                    "pt-BR": "PlaybackReport de uma janela em primeiro plano. Use threading.Event ou AbortSignal para cancelamento cooperativo."
+                  }
+                ]
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "The final three methods accept a Plan object or a JSON file path. Round selection is one-based. Dry-run and live playback reports distinguish completed, cancelled, and failed. An invalid request or precondition can raise an SDK error before creating a report.",
+                "pt-BR": "Os três últimos métodos aceitam um objeto Plan ou um caminho para um arquivo JSON. A seleção da rodada começa em um. Os relatórios de simulação e reprodução distinguem completed, cancelled e failed. Uma solicitação inválida ou uma precondição pode gerar um erro do SDK antes de criar um relatório."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "adaptation",
+      "title": {
+        "en": "Rust integration",
+        "pt-BR": "Integração em Rust"
+      },
+      "sources": [
+        {
+          "path": "Cargo.toml"
+        },
+        {
+          "path": "src/lib.rs"
+        },
+        {
+          "path": "src/planner.rs"
+        },
+        {
+          "path": "src/timeline.rs"
+        },
+        {
+          "path": "src/scheduler.rs"
+        },
+        {
+          "path": "tests/timeline.rs"
+        }
+      ],
+      "sections": [
+        {
+          "id": "library",
+          "title": {
+            "en": "Use the runtime in process",
+            "pt-BR": "Use o runtime no mesmo processo"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Add the crate from a local checkout as a Cargo path dependency. Its public modules are model, planner, timeline, and scheduler. The Windows collector, fitted training, and desktop dispatch are executable features exposed through the app or SDK bridge.",
+                "pt-BR": "Adicione o crate de uma cópia local como dependência Cargo por caminho. Os módulos públicos são model, planner, timeline e scheduler. A coleta no Windows, o treino de perfis e o envio de entradas ficam no executável e são expostos pelo aplicativo ou pela ponte dos SDKs."
+              }
+            },
+            {
+              "type": "code",
+              "language": "toml",
+              "caption": {
+                "en": "Add the Rust library and JSON parser",
+                "pt-BR": "Adicione a biblioteca Rust e o leitor JSON"
+              },
+              "code": "[dependencies]\nmimetism = { path = \"../Mimetism\" }\nserde_json = \"1\""
+            },
+            {
+              "type": "code",
+              "language": "rust",
+              "caption": {
+                "en": "Generate and dry-run a timeline in process",
+                "pt-BR": "Gere e simule uma sequência no mesmo processo"
+              },
+              "code": "use mimetism::{planner, scheduler};\n\nfn main() -> Result<(), Box<dyn std::error::Error>> {\n    let recipe: planner::Recipe = serde_json::from_str(\n        r#\"{\"seed\":42,\"actions\":[{\"action\":\"type_text\",\"text\":\"Hello\"}]}\"#,\n    )?;\n    let plan = planner::plan(&recipe)?;\n    let report = scheduler::dry_run(&plan)?;\n    assert_eq!(report.status, scheduler::Status::Completed);\n    Ok(())\n}"
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Use model::Layout, Display, Digitizer, Point, and Rect for geometry. planner::plan(&Recipe) returns a validated Timeline. PlanFile deserializes a single Timeline or a bundle. Use plans or select for inspection and select_one for execution. Use Timeline::validate before consuming manually constructed events.",
+                "pt-BR": "Use model::Layout, Display, Digitizer, Point e Rect para geometria. planner::plan(&Recipe) retorna uma Timeline validada. PlanFile desserializa uma Timeline ou um pacote. Use plans ou select para inspecionar e select_one para executar. Use Timeline::validate antes de consumir eventos montados manualmente."
+              }
+            }
+          ]
+        },
+        {
+          "id": "backend",
+          "title": {
+            "en": "Implement a scheduler backend",
+            "pt-BR": "Implemente um backend de execução"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "scheduler::play accepts a Timeline, a Backend, a Clock, and a cancellation predicate. Implement Clock::now_us and wait_us with a monotonic microsecond time base. Backend::prepare can validate the target before scheduling. Backend::check can find failures during waits and before dispatch. Backend::dispatch must accept an entire event on success and none on error. Backend::release handles cleanup and defaults to dispatch.",
+                "pt-BR": "scheduler::play recebe uma Timeline, um Backend, um Clock e uma função de cancelamento. Implemente Clock::now_us e wait_us usando tempo monotônico em microssegundos. Backend::prepare pode validar o destino antes do agendamento. Backend::check pode identificar falhas durante esperas e antes do envio. Backend::dispatch deve aceitar o evento por completo em caso de sucesso. Em caso de erro, a aceita??o deve ser at?mica. Backend::release cuida da limpeza e por padrão chama dispatch."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "The scheduler validates input state, tracks accepted presses and contacts, and reports attempted releases when a run stops. Keep application-specific targeting and result checks in your backend or test fixture. cargo doc --no-deps --open lists the public Rust types and exact signatures for the current checkout.",
+                "pt-BR": "O agendador valida o estado das entradas, acompanha pressões e contatos aceitos e registra tentativas de soltura quando a execução para. Mantenha o direcionamento específico do aplicativo e as verificações de resultado no backend ou na estrutura de teste. cargo doc --no-deps --open lista os tipos Rust públicos e as assinaturas exatas da cópia atual."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "edge-cases",
+      "title": {
+        "en": "Layouts and compatibility",
+        "pt-BR": "Arranjos e compatibilidade"
+      },
+      "sources": [
+        {
+          "path": "src/model.rs"
+        },
+        {
+          "path": "src/training.rs"
+        },
+        {
+          "path": "src/timeline.rs"
+        },
+        {
+          "path": "src/platform/win.rs"
+        },
+        {
+          "path": "src/platform/player.rs"
+        }
+      ],
+      "sections": [
+        {
+          "id": "coordinates",
+          "title": {
+            "en": "Physical pixels and display scale",
+            "pt-BR": "Pixels físicos e escala de tela"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "A display is described by signed desktop bounds, DPI, rotation, primary flag, and optional digitizers. Negative coordinates can be valid when a monitor sits left of or above the primary display. DPI is the effective scaling value, with 96 corresponding to 100%. Use the layout command or SDK rather than deriving physical positions from logical UI coordinates.",
+                "pt-BR": "Uma tela é descrita por limites da área de trabalho com sinal, DPI, rotação, indicação de tela principal e digitalizadores opcionais. Coordenadas negativas podem ser válidas quando um monitor fica à esquerda ou acima do principal. DPI é o valor efetivo da escala, com 96 correspondendo a 100%. Use o comando layout ou o SDK para obter as posições físicas sem derivá-las das coordenadas lógicas da interface."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "A capture layout records positions, resolution, scale, and supported contacts. Coverage and fitting distinguish single and multiple displays. Cross-display mouse tasks need a route through adjoining desktop bounds. Coordinated touch stays on one display per gesture. A profile can match a compatible saved layout only when it has suitable fitted conditions. Use the recorded or matching live layout when generating or replaying coordinates.",
+                "pt-BR": "O arranjo de captura registra posições, resolução, escala e contatos suportados. Cobertura e ajuste distinguem tela única de várias telas. Exercícios de mouse entre telas precisam de uma rota por limites adjacentes da área de trabalho. Contatos coordenados permanecem na mesma tela por gesto. Um perfil pode corresponder a um arranjo salvo compatível apenas quando contém condições ajustadas adequadas. Use o arranjo gravado ou um arranjo atual compatível ao gerar ou reproduzir coordenadas."
+              }
+            }
+          ]
+        },
+        {
+          "id": "validation",
+          "title": {
+            "en": "Plan validation and limits",
+            "pt-BR": "Validação e limites dos planos"
+          },
+          "blocks": [
+            {
+              "type": "list",
+              "items": [
+                {
+                  "en": "A timeline supports up to 100,000 events and at most 30 minutes. Events are sorted by t_us and use zero-based seq.",
+                  "pt-BR": "Uma sequência permite até 100.000 eventos e no máximo 30 minutos. Os eventos ficam em ordem de t_us e usam seq a partir de zero."
+                },
+                {
+                  "en": "A press must pair with a release. Use accepted phases for each touch contact, supply one complete frame per update, and end with no held inputs.",
+                  "pt-BR": "Um pressionamento deve corresponder a uma soltura. Use fases aceitas para cada contato, informe um quadro completo por atualização e encerre sem entradas pressionadas."
+                },
+                {
+                  "en": "A chord requires physical scan codes. Unicode keys carry UTF-16 units. The text planner produces the needed units and pairs.",
+                  "pt-BR": "Atalhos simultâneos exigem códigos de varredura físicos. Teclas Unicode carregam unidades UTF-16. O planejador de texto produz as unidades e os pares necessários."
+                },
+                {
+                  "en": "Saved display geometry, target window focus, and Windows input permissions all matter for live playback. A dry run checks event structure and scheduling independently of the desktop.",
+                  "pt-BR": "A geometria de telas salva, o foco da janela de destino e as permissões de entrada do Windows são importantes para reprodução real. Uma simulação verifica estrutura e agendamento independentemente do desktop."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reference",
+      "title": {
+        "en": "CLI and JSON reference",
+        "pt-BR": "Referência da CLI e do JSON"
+      },
+      "sources": [
+        {
+          "path": "src/commands.rs"
+        },
+        {
+          "path": "src/platform/mod.rs"
+        },
+        {
+          "path": "src/platform/replay.rs"
+        },
+        {
+          "path": "src/timeline.rs"
+        },
+        {
+          "path": "src/storage.rs"
+        }
+      ],
+      "sections": [
+        {
+          "id": "cli",
+          "title": {
+            "en": "Commands",
+            "pt-BR": "Comandos"
+          },
+          "blocks": [
+            {
+              "type": "table",
+              "headers": [
+                {
+                  "en": "Invocation",
+                  "pt-BR": "Invocação"
+                },
+                {
+                  "en": "Behavior",
+                  "pt-BR": "Comportamento"
+                }
+              ],
+              "rows": [
+                [
+                  {
+                    "en": "mimetism.exe [--data-dir DIRECTORY]",
+                    "pt-BR": "mimetism.exe [--data-dir DIRECTORY]"
+                  },
+                  {
+                    "en": "Opens the desktop workspace, optionally with a different data root.",
+                    "pt-BR": "Abre o ambiente de trabalho, opcionalmente com outro diretório de dados."
+                  }
+                ],
+                [
+                  {
+                    "en": "mimetism.exe [--data-dir DIRECTORY] --train-mouse",
+                    "pt-BR": "mimetism.exe [--data-dir DIRECTORY] --train-mouse"
+                  },
+                  {
+                    "en": "Fits the most recent collection and runs seeded in-game validation without the workspace.",
+                    "pt-BR": "Ajusta a coleção mais recente e executa validação com semente no jogo sem abrir o ambiente."
+                  }
+                ],
+                [
+                  {
+                    "en": "mimetism.exe layout OUTPUT.json",
+                    "pt-BR": "mimetism.exe layout OUTPUT.json"
+                  },
+                  {
+                    "en": "Writes the live Windows layout.",
+                    "pt-BR": "Grava o arranjo atual do Windows."
+                  }
+                ],
+                [
+                  {
+                    "en": "mimetism.exe example RECIPE.json",
+                    "pt-BR": "mimetism.exe example RECIPE.json"
+                  },
+                  {
+                    "en": "Writes an editable example for the primary display.",
+                    "pt-BR": "Grava um exemplo editável para a tela principal."
+                  }
+                ],
+                [
+                  {
+                    "en": "mimetism.exe plan RECIPE.json OUTPUT.json",
+                    "pt-BR": "mimetism.exe plan RECIPE.json OUTPUT.json"
+                  },
+                  {
+                    "en": "Writes a validated baseline timeline.",
+                    "pt-BR": "Grava uma sequência de referência validada."
+                  }
+                ],
+                [
+                  {
+                    "en": "mimetism.exe inspect PLAN.json [--round N]",
+                    "pt-BR": "mimetism.exe inspect PLAN.json [--round N]"
+                  },
+                  {
+                    "en": "Prints a JSON array of summaries. With no round, a bundle reports all plans.",
+                    "pt-BR": "Imprime uma lista JSON de resumos. Sem número de rodada, o pacote inclui todos os planos."
+                  }
+                ],
+                [
+                  {
+                    "en": "mimetism.exe dry-run PLAN.json [--round N] [--report REPORT.json]",
+                    "pt-BR": "mimetism.exe dry-run PLAN.json [--round N] [--report REPORT.json]"
+                  },
+                  {
+                    "en": "Writes a virtual-clock report to the file or stdout. Select a round from a multi-round bundle.",
+                    "pt-BR": "Grava um relatório com relógio virtual no arquivo ou na saída padrão. Selecione uma rodada em um pacote com várias rodadas."
+                  }
+                ],
+                [
+                  {
+                    "en": "mimetism.exe play PLAN.json --window-title TITLE [--round N] [--report REPORT.json]",
+                    "pt-BR": "mimetism.exe play PLAN.json --window-title TITLE [--round N] [--report REPORT.json]"
+                  },
+                  {
+                    "en": "Plays one round through native Windows input and emits a dispatch report.",
+                    "pt-BR": "Reproduz uma rodada com entradas nativas do Windows e gera um relatório de envio."
+                  }
+                ],
+                [
+                  {
+                    "en": "mimetism.exe --help",
+                    "pt-BR": "mimetism.exe --help"
+                  },
+                  {
+                    "en": "Prints command syntax.",
+                    "pt-BR": "Mostra a sintaxe dos comandos."
+                  }
+                ]
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "When scripting the GUI-subsystem executable in PowerShell, pipe stdout to Out-Host for commands that should finish before the next command. Use a report file for machine-readable output. The play command returns a failure exit status for a report that did not complete.",
+                "pt-BR": "Ao usar o executável de subsistema gráfico em scripts PowerShell, encaminhe a saída para Out-Host para aguardar a conclusão antes do próximo comando. Use um arquivo de relatório para saída estruturada. O comando play retorna um código de falha quando o relatório indica que a execução não foi concluída."
+              }
+            }
+          ]
+        },
+        {
+          "id": "schema",
+          "title": {
+            "en": "Timeline and event schema",
+            "pt-BR": "Estrutura de sequência e eventos"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "A timeline contains schema_version (1), generator, seed, events, and optionally layout. The generator is baseline with its version or mouse_model with its version, training timestamp, fitted layout key, and exercise condition. A bundle has bundle_version (1) and a nonempty plans array.",
+                "pt-BR": "Uma sequência contém schema_version (1), generator, seed, events e, opcionalmente, layout. O gerador é baseline com sua versão ou mouse_model com sua versão, horário de treino, chave do arranjo ajustado e condição de exercício. Um pacote tem bundle_version (1) e uma lista plans não vazia."
+              }
+            },
+            {
+              "type": "table",
+              "headers": [
+                {
+                  "en": "Event kind",
+                  "pt-BR": "Tipo de evento"
+                },
+                {
+                  "en": "Fields",
+                  "pt-BR": "Campos"
+                }
+              ],
+              "rows": [
+                [
+                  {
+                    "en": "mouse_move",
+                    "pt-BR": "mouse_move"
+                  },
+                  {
+                    "en": "point in physical desktop pixels.",
+                    "pt-BR": "point em pixels físicos da área de trabalho."
+                  }
+                ],
+                [
+                  {
+                    "en": "mouse_button",
+                    "pt-BR": "mouse_button"
+                  },
+                  {
+                    "en": "button and down.",
+                    "pt-BR": "button e down."
+                  }
+                ],
+                [
+                  {
+                    "en": "mouse_wheel",
+                    "pt-BR": "mouse_wheel"
+                  },
+                  {
+                    "en": "delta and horizontal.",
+                    "pt-BR": "delta e horizontal."
+                  }
+                ],
+                [
+                  {
+                    "en": "key",
+                    "pt-BR": "key"
+                  },
+                  {
+                    "en": "key and down. key is {mode:\"scan\", code, extended?} or {mode:\"unicode\", unit}.",
+                    "pt-BR": "key e down. key pode ser {mode:\"scan\", code, extended?} ou {mode:\"unicode\", unit}."
+                  }
+                ],
+                [
+                  {
+                    "en": "touch_frame",
+                    "pt-BR": "touch_frame"
+                  },
+                  {
+                    "en": "contacts with id, phase and point, plus optional area, pressure, and orientation. Include all active and ending contacts.",
+                    "pt-BR": "contacts com id, phase e point, mais os opcionais area, pressure e orientation. Inclua todos os contatos ativos e em encerramento."
+                  }
+                ]
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Each event combines its kind and fields with t_us relative to the start and seq for tie order. The capture format is a different JSON Lines stream of round metadata and observed events. Use Export plans from inference to obtain a playable bundle.",
+                "pt-BR": "Cada evento combina kind e seus campos com t_us relativo ao início e seq para ordenar empates. O formato de captura é um fluxo JSON Lines de metadados da rodada e eventos observados. Use Export plans na inferência para obter um pacote reproduzível."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "playback",
+      "title": {
+        "en": "Play a plan on Windows",
+        "pt-BR": "Reproduzir um plano no Windows"
+      },
+      "sources": [
+        {
+          "path": "src/platform/player.rs"
+        },
+        {
+          "path": "src/scheduler.rs"
+        },
+        {
+          "path": "src/commands.rs"
+        },
+        {
+          "path": "src/sdk.rs"
+        }
+      ],
+      "sections": [
+        {
+          "id": "play",
+          "title": {
+            "en": "Play in a named test window",
+            "pt-BR": "Reproduza em uma janela de teste identificada"
+          },
+          "blocks": [
+            {
+              "type": "steps",
+              "items": [
+                {
+                  "en": "Prepare the test window with controls at the coordinates in the plan. Use the same Windows integrity level as the runtime.",
+                  "pt-BR": "Prepare a janela de teste com controles nas coordenadas do plano. Use o mesmo nível de integridade do Windows que o runtime."
+                },
+                {
+                  "en": "Dry-run the plan first. Start play with the exact target window title. Focus it within 12 seconds and leave it in the foreground.",
+                  "pt-BR": "Faça uma simulação primeiro. Inicie play com o título exato da janela. Coloque-a em primeiro plano em até 12 segundos e mantenha o foco."
+                },
+                {
+                  "en": "Read the report and check the receiving app's own state or logs. Change focus or use Ctrl+C in the attached console to stop. SDK callers can signal cancellation.",
+                  "pt-BR": "Leia o relatório e confira o estado ou os logs do aplicativo de destino. Para parar, mude o foco ou pressione Ctrl+C no console anexado. Chamadores dos SDKs podem sinalizar cancelamento."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "language": "powershell",
+              "caption": {
+                "en": "Replace the title with your local test window’s exact title",
+                "pt-BR": "Substitua pelo título exato da sua janela local de teste"
+              },
+              "code": "$app = '.\\target\\release\\mimetism.exe'\n& $app dry-run plan.json | Out-Host\n& $app play plan.json --window-title 'My test window' --report playback.json | Out-Host"
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "For multi-round bundles add --round N. Coordinate plans require a compatible live layout. Native playback uses Windows keyboard and mouse injection and touch injection. Keep the target focused until the run ends. Mimetism attempts cleanup releases for held input after interruption or failure.",
+                "pt-BR": "Para pacotes com várias rodadas, adicione --round N. Planos com coordenadas exigem um arranjo atual compatível. A reprodução nativa usa injeção de teclado, mouse e toque do Windows. Mantenha o foco no destino até o final da execução. O Mimetism tenta soltar entradas ainda pressionadas após interrupção ou falha."
+              }
+            }
+          ]
+        },
+        {
+          "id": "report",
+          "title": {
+            "en": "Interpret a dispatch report",
+            "pt-BR": "Interprete um relatório de envio"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "status is completed, cancelled, or failed. Each dispatch records seq, planned_us, attempted_us, finished_us and accepted. cleanup lists attempted releases and any errors. Accepted means that the backend accepted the dispatch. Use the receiving application's state to check that a control actually changed.",
+                "pt-BR": "status é completed, cancelled ou failed. Cada envio registra seq, planned_us, attempted_us, finished_us e accepted. cleanup lista tentativas de soltura e eventuais erros. Accepted indica que o backend aceitou o envio. Use o estado do aplicativo de destino para verificar se um controle realmente mudou."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "faq",
+      "title": {
+        "en": "FAQ",
+        "pt-BR": "Perguntas frequentes"
+      },
+      "sources": [
+        {
+          "path": "src/planner.rs"
+        },
+        {
+          "path": "src/training.rs"
+        },
+        {
+          "path": "src/platform/player.rs"
+        }
+      ],
+      "sections": [
+        {
+          "id": "models",
+          "title": {
+            "en": "Do I need training data?",
+            "pt-BR": "Preciso de dados de treino?"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Seeded recipes work without a collection. Fitting a mouse model needs successful samples from the exercises and layouts you want to use. Use held-out timing and fresh inference rounds to evaluate the fit.",
+                "pt-BR": "Receitas com semente funcionam sem coleção. Para ajustar um modelo de mouse, reúna amostras bem-sucedidas dos exercícios e arranjos que deseja usar. Avalie o ajuste com tempos de validação e novas rodadas de inferência."
+              }
+            }
+          ]
+        },
+        {
+          "id": "touch",
+          "title": {
+            "en": "Do I need a touchscreen?",
+            "pt-BR": "Preciso de uma tela sensível ao toque?"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Touch capture needs a compatible digitizer. You can plan and dry-run touch gestures from a display layout without collecting touch data. Live dispatch depends on Windows touch injection and the receiving app’s gesture handling.",
+                "pt-BR": "A captura de toque exige um digitalizador compatível. É possível planejar e simular gestos a partir de um arranjo de telas sem dados de toque. O envio real depende da injeção de toque do Windows e do tratamento de gestos no aplicativo de destino."
+              }
+            }
+          ]
+        },
+        {
+          "id": "hardware",
+          "title": {
+            "en": "Does playback emulate a USB or serial device?",
+            "pt-BR": "A reprodução emula um dispositivo USB ou serial?"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "The current Windows backend uses native software input APIs. Use the timestamped JSON timeline if you need to consume the events in a custom backend.",
+                "pt-BR": "O backend Windows atual usa APIs nativas de entrada por software. Use a sequência JSON com tempos para consumir os eventos em um backend próprio."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "troubleshooting",
+      "title": {
+        "en": "Troubleshooting",
+        "pt-BR": "Solução de problemas"
+      },
+      "sources": [
+        {
+          "path": "src/sdk.rs"
+        },
+        {
+          "path": "src/storage.rs"
+        },
+        {
+          "path": "src/platform/mod.rs"
+        },
+        {
+          "path": "src/platform/player.rs"
+        },
+        {
+          "path": "src/training.rs"
+        },
+        {
+          "path": "packages/typescript/src/index.ts"
+        }
+      ],
+      "sections": [
+        {
+          "id": "workspace",
+          "title": {
+            "en": "Collection and training issues",
+            "pt-BR": "Problemas de coleta e treino"
+          },
+          "blocks": [
+            {
+              "type": "table",
+              "headers": [
+                {
+                  "en": "Symptom",
+                  "pt-BR": "Sintoma"
+                },
+                {
+                  "en": "What to check",
+                  "pt-BR": "O que verificar"
+                }
+              ],
+              "rows": [
+                [
+                  {
+                    "en": "Data folder is already open",
+                    "pt-BR": "O diretório de dados já está aberto"
+                  },
+                  {
+                    "en": "Close the app or concurrent writer using that root and check write access. Use a different data directory to keep independent collections.",
+                    "pt-BR": "Feche o aplicativo ou gravador simultâneo que usa esse diretório e confira a permissão de escrita. Use outro diretório para manter coleções independentes."
+                  }
+                ],
+                [
+                  {
+                    "en": "Touch exercise is unavailable",
+                    "pt-BR": "Exercício de toque indisponível"
+                  },
+                  {
+                    "en": "Select a display with a Windows digitizer and enough simultaneous contacts.",
+                    "pt-BR": "Selecione uma tela com digitalizador no Windows e contatos simultâneos suficientes."
+                  }
+                ],
+                [
+                  {
+                    "en": "Coverage stays incomplete",
+                    "pt-BR": "A cobertura não termina"
+                  },
+                  {
+                    "en": "Open Coverage. Fill missing regions, recognized gestures, and crossings for each enabled setup. Practice and interrupted rounds stay outside the totals.",
+                    "pt-BR": "Abra Coverage. Complete regiões, gestos reconhecidos e cruzamentos que faltam em cada configuração ativa. Rodadas de prática e interrompidas ficam fora das contagens."
+                  }
+                ],
+                [
+                  {
+                    "en": "No fitted exercise or timing scores",
+                    "pt-BR": "Nenhum exercício ajustado ou pontuação de tempo"
+                  },
+                  {
+                    "en": "Check excluded samples and the current layout. Record another session of successful approaches and refit to evaluate holdout timing.",
+                    "pt-BR": "Confira as amostras excluídas e o arranjo atual. Grave outra sessão de aproximações bem-sucedidas e refaça o ajuste para avaliar os tempos."
+                  }
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "execution",
+          "title": {
+            "en": "Planning and playback issues",
+            "pt-BR": "Problemas de planejamento e reprodução"
+          },
+          "blocks": [
+            {
+              "type": "table",
+              "headers": [
+                {
+                  "en": "Symptom",
+                  "pt-BR": "Sintoma"
+                },
+                {
+                  "en": "What to check",
+                  "pt-BR": "O que verificar"
+                }
+              ],
+              "rows": [
+                [
+                  {
+                    "en": "Runtime missing or unsupported platform",
+                    "pt-BR": "Runtime ausente ou plataforma incompatível"
+                  },
+                  {
+                    "en": "Install the Windows x64 artifact with the bundled runtime. If overriding the executable, verify its path and compatibility.",
+                    "pt-BR": "Instale o artefato Windows x64 com o runtime incluído. Se usar outro executável, confira o caminho e a compatibilidade."
+                  }
+                ],
+                [
+                  {
+                    "en": "Invalid geometry or held input",
+                    "pt-BR": "Geometria inválida ou entrada pressionada"
+                  },
+                  {
+                    "en": "Check signed physical coordinates. Pair every press and release and include complete touch frames. Try dry-run again.",
+                    "pt-BR": "Confira as coordenadas físicas com sinal. Associe cada pressão à soltura e inclua quadros completos de toque. Tente dry-run novamente."
+                  }
+                ],
+                [
+                  {
+                    "en": "Window did not become foreground",
+                    "pt-BR": "A janela não entrou em primeiro plano"
+                  },
+                  {
+                    "en": "Copy the exact title and focus the test window within 12 seconds. Verify that the app and Mimetism have the same integrity level.",
+                    "pt-BR": "Copie o título exato e foque a janela em até 12 segundos. Verifique se o aplicativo e o Mimetism têm o mesmo nível de integridade."
+                  }
+                ],
+                [
+                  {
+                    "en": "Layout no longer matches",
+                    "pt-BR": "Arranjo de telas incompatível"
+                  },
+                  {
+                    "en": "Check monitor positions, resolution, scale, and rotation. Re-export the layout and regenerate the plan.",
+                    "pt-BR": "Confira posições, resolução, escala e rotação. Exporte o arranjo novamente e gere o plano."
+                  }
+                ],
+                [
+                  {
+                    "en": "Unsafe integer in Node.js",
+                    "pt-BR": "Número inteiro inseguro em Node.js"
+                  },
+                  {
+                    "en": "Use bigint for large seeds and loadPlan or savePlan to preserve them in JSON files.",
+                    "pt-BR": "Use bigint para sementes grandes e loadPlan ou savePlan para preservá-las em arquivos JSON."
+                  }
+                ]
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "contributing",
+      "title": {
+        "en": "Development and documentation",
+        "pt-BR": "Desenvolvimento e documentação"
+      },
+      "sources": [
+        {
+          "path": "README.md"
+        },
+        {
+          "path": "DESIGN.md"
+        },
+        {
+          "path": "Cargo.toml"
+        },
+        {
+          "path": "scripts/build_packages.py"
+        },
+        {
+          "path": "scripts/test_packages.py"
+        },
+        {
+          "path": "tests/timeline.rs"
+        },
+        {
+          "path": "tests/sdk_python.py"
+        },
+        {
+          "path": "tests/sdk_node.mjs"
+        },
+        {
+          "path": "tests/sdk_types.ts"
+        }
+      ],
+      "sections": [
+        {
+          "id": "checks",
+          "title": {
+            "en": "Build and verify changes",
+            "pt-BR": "Compile e verifique alterações"
+          },
+          "blocks": [
+            {
+              "type": "code",
+              "language": "powershell",
+              "caption": {
+                "en": "Run the Rust and installed-package checks on Windows",
+                "pt-BR": "Execute as verificações Rust e dos pacotes instalados no Windows"
+              },
+              "code": "cargo test --locked\ncargo clippy --all-targets --locked -- -D warnings\npython scripts/build_packages.py\npython scripts/test_packages.py"
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "The SDK checks install artifacts into disposable projects and use synthetic data. When changing capture, exercise the affected device and recovery flow with a separate data root. Include the OS, display layout, scale, and the command or recipe in any reproduction. The project currently has no declared software license.",
+                "pt-BR": "As verificações dos SDKs instalam artefatos em projetos descartáveis e usam dados sintéticos. Ao alterar a captura, teste o dispositivo e o fluxo de recuperação afetados com outro diretório de dados. Inclua sistema, arranjo de telas, escala e comando ou receita na reprodução. O projeto ainda não declara uma licença de software."
+              }
+            }
+          ]
+        },
+        {
+          "id": "docs",
+          "title": {
+            "en": "Rebuild this documentation",
+            "pt-BR": "Gere novamente esta documentação"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Edit both locales in .documentation/project.json and update screenshots and citations as behavior changes. Use Contextory’s bundled documentation tools to map sources, validate, and build the Carbon site and Markdown exports under .documentation/site. Update the reviewed fingerprint after reviewing changes to cited source.",
+                "pt-BR": "Edite os dois idiomas em .documentation/project.json e atualize imagens e citações conforme o comportamento mudar. Use as ferramentas integradas do Contextory para mapear as fontes, validar e gerar o site Carbon e exportações Markdown em .documentation/site. Atualize a impressão digital revisada após conferir as alterações nas fontes citadas."
+              }
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "The generated symbol catalog covers the Python and TypeScript SDKs. The Rust runtime, Windows app, and CLI are covered in the guides. Cargo documentation contains the native Rust API signatures. Deploy generated artifacts separately on gh-pages.",
+                "pt-BR": "O catálogo de símbolos gerado cobre os SDKs Python e TypeScript. Os guias cobrem o runtime Rust, o aplicativo Windows e a CLI. A documentação do Cargo contém as assinaturas da API Rust. Publique os artefatos gerados separadamente em gh-pages."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "navigation": [
+    {
+      "id": "start",
+      "title": {
+        "en": "Get started",
+        "pt-BR": "Comece aqui"
+      },
+      "pages": [
+        "overview",
+        "install",
+        "quickstart"
+      ]
+    },
+    {
+      "id": "guides",
+      "title": {
+        "en": "Guides",
+        "pt-BR": "Guias"
+      },
+      "pages": [
+        "features",
+        "walkthroughs",
+        "training",
+        "advanced",
+        "playback"
+      ]
+    },
+    {
+      "id": "reference",
+      "title": {
+        "en": "Reference",
+        "pt-BR": "Referência"
+      },
+      "pages": [
+        "api",
+        "reference",
+        "adaptation",
+        "edge-cases"
+      ]
+    },
+    {
+      "id": "help",
+      "title": {
+        "en": "Help",
+        "pt-BR": "Ajuda"
+      },
+      "pages": [
+        "faq",
+        "troubleshooting",
+        "contributing"
+      ]
+    }
+  ]
+}
