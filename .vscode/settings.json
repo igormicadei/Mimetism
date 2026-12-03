@@ -21,7 +21,7 @@
     },
     {
       "id": "published-docs",
-      "name": "Published Pages and README links",
+      "name": "Published Pages, README, and release quarantine status",
       "executable": "python",
       "args": [
         "scripts/check_docs.py",

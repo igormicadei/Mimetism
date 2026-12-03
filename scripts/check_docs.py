@@ -11,6 +11,7 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / ".documentation/site"
 PAGES_PREFIX = "https://igormicadei.github.io/Mimetism/"
+RELEASE_API = "https://api.github.com/repos/igormicadei/Mimetism/releases/tags/v0.2.0"
 ENTRY_POINTS = (
     "en/overview.html",
     "pt-BR/overview.html",
@@ -25,6 +26,8 @@ ENTRY_POINTS = (
 
 def check_readme() -> None:
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    if "Trojan:Win32/Bearfoos.B!ml" not in readme or "Do not restore or run" not in readme:
+        raise ValueError("README is missing the current Windows release notice.")
     links = re.findall(r"\]\(([^)]+)\)", readme)
     for link in links:
         url = urlsplit(link)
@@ -34,6 +37,20 @@ def check_readme() -> None:
     for entry_point in ENTRY_POINTS:
         if PAGES_PREFIX + entry_point not in links:
             raise ValueError(f"README is missing the Pages link for {entry_point}.")
+
+
+def check_release_status() -> None:
+    request = Request(
+        RELEASE_API,
+        headers={"Accept": "application/vnd.github+json", "User-Agent": "Mimetism release status check"},
+    )
+    with urlopen(request, timeout=15) as response:
+        release = json.load(response)
+    if release.get("assets"):
+        raise ValueError("The quarantined v0.2.0 release must not have downloadable assets.")
+    body = release.get("body", "")
+    if "Microsoft Defender" not in body or "Do not run" not in body:
+        raise ValueError("The v0.2.0 release is missing the Defender quarantine notice.")
 
 
 def check_build() -> bytes:
@@ -54,6 +71,7 @@ def check_deployment(manifest: bytes) -> None:
         expected = manifest if name == "manifest.json" else (SITE / name).read_bytes()
         if actual != expected:
             raise ValueError(f"Live Pages differs from the verified local build: {name}")
+    check_release_status()
 
 
 def main() -> None:
