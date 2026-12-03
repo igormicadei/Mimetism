@@ -24,29 +24,9 @@ Mimetism turns input recipes into timestamped event plans. Use the Windows works
 | **Generate** | Convert a seeded recipe into a JSON timeline. Combine clicks, drags, scrolling, typing, shortcuts, swipes, and two-finger gestures. |
 | **Simulate or play** | Check plans with a virtual clock or send them to a named foreground test window. Export dispatch timing and cleanup results. |
 
-## Download for Windows
+## Windows release status
 
-Extract the Windows x64 ZIP and open `mimetism.exe`. The portable app includes collection, training, the CLI, and the MCP server. [Latest GitHub release](https://github.com/igormicadei/Mimetism/releases/latest)
-
-## Quickstart
-
-Build on Windows with [Rust and the MSVC toolchain](https://rustup.rs/) and the Visual Studio C++ build tools.
-
-```powershell
-cargo build --release --locked
-.\target\release\mimetism.exe
-```
-
-In the app, choose **New collection** from the **Collection** picker. Select your exercises and display setup, then choose **Practice** or **Start level**. Press **F11** to toggle the workspace’s full-screen mode.
-
-To generate and inspect a plan without collecting data, run these commands from the repository root.
-
-```powershell
-$app = '.\target\release\mimetism.exe'
-& $app example recipe.json | Out-Host
-& $app plan recipe.json plan.json | Out-Host
-& $app dry-run plan.json | Out-Host
-```
+Microsoft Defender identified the Windows executable in the v0.2.0 release as `Trojan:Win32/Bearfoos.B!ml`. We removed the ZIP and checksum while investigating. Do not restore or run a downloaded copy. We have not confirmed whether this is a false positive, and no replacement download is available. [Release status](https://github.com/igormicadei/Mimetism/releases/tag/v0.2.0)
 
 ## Personal profiles
 
