@@ -12,9 +12,12 @@
 | mimetism.exe inspect PLAN.json [--round N] | Prints a JSON array of summaries. With no round, a bundle reports all plans. |
 | mimetism.exe dry-run PLAN.json [--round N] [--report REPORT.json] | Writes a virtual-clock report to the file or stdout. Select a round from a multi-round bundle. |
 | mimetism.exe play PLAN.json --window-title TITLE [--round N] [--report REPORT.json] | Plays one round through native Windows input and emits a dispatch report. |
+| mimetism.exe mcp [--data-dir DIRECTORY] | Runs the MCP stdio server on Windows when built with the mcp feature. |
 | mimetism.exe --help | Prints command syntax. |
 
 When scripting the GUI-subsystem executable in PowerShell, pipe stdout to Out-Host for commands that should finish before the next command. Use a report file for machine-readable output. The play command returns a failure exit status for a report that did not complete.
+
+[MCP setup and tool reference](mcp.md)
 
 ## Timeline and event schema
 

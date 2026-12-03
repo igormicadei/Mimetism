@@ -12,9 +12,12 @@
 | mimetism.exe inspect PLAN.json [--round N] | Imprime uma lista JSON de resumos. Sem número de rodada, o pacote inclui todos os planos. |
 | mimetism.exe dry-run PLAN.json [--round N] [--report REPORT.json] | Grava um relatório com relógio virtual no arquivo ou na saída padrão. Selecione uma rodada em um pacote com várias rodadas. |
 | mimetism.exe play PLAN.json --window-title TITLE [--round N] [--report REPORT.json] | Reproduz uma rodada com entradas nativas do Windows e gera um relatório de envio. |
+| mimetism.exe mcp [--data-dir DIRECTORY] | Executa o servidor MCP stdio no Windows quando compilado com o recurso mcp. |
 | mimetism.exe --help | Mostra a sintaxe dos comandos. |
 
 Ao usar o executável de subsistema gráfico em scripts PowerShell, encaminhe a saída para Out-Host para aguardar a conclusão antes do próximo comando. Use um arquivo de relatório para saída estruturada. O comando play retorna um código de falha quando o relatório indica que a execução não foi concluída.
+
+[Configuração e referência de ferramentas MCP](mcp.md)
 
 ## Estrutura de sequência e eventos
 

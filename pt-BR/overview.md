@@ -20,6 +20,9 @@ Uma coleção salva no ambiente do Windows. As capturas de tela destes guias usa
 | CLI | Planejamento com arquivos, inspeção, simulação, reprodução e treino de mouse sem interface. |
 | Python / Node.js | Fluxos de aplicação, operações com modelos e coleções e receitas tipadas. |
 | Rust | Planejamento de referência no mesmo processo, validação de sequências e backends personalizados de execução. |
+| MCP | Exponha ferramentas de captura, planejamento, simulação e reprodução a um hospedeiro de agentes local. |
+
+[Instale o servidor MCP](mcp.md)
 
 ## Fontes
 

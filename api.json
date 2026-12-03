@@ -1210,9 +1210,15 @@
         "reason": "cited outside source ownership roots"
       },
       {
+        "path": "Cargo.lock",
+        "sha256": "a9cd32a234d0f83138723aa1eb0acb48fa5531ae5b8a9227cfc0dd203b68118c",
+        "bytes": 19878,
+        "reason": "cited outside source ownership roots"
+      },
+      {
         "path": "Cargo.toml",
-        "sha256": "218e8037b95d557bdda2678c0a3c885f412d4ae7807a495f44504243557209ef",
-        "bytes": 730,
+        "sha256": "10835c0c0e8beb7e531b4c1c97def404ae58ac2b7bfa58714892fe1acef1dba0",
+        "bytes": 1031,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -1223,8 +1229,20 @@
       },
       {
         "path": "README.md",
-        "sha256": "d52468ed02e0fc2504e59ddbe3c74c9fffba0469d4a2334fbd956015137a1eed",
-        "bytes": 4157,
+        "sha256": "35462b83c5d31291a0b17d0517ac6f787ddd544718bbc6050de1eb5759458377",
+        "bytes": 5085,
+        "reason": "cited outside source ownership roots"
+      },
+      {
+        "path": "integrations/mcp/manifest.json",
+        "sha256": "c8c8376486673721b5d7be9a287f6ed406c1bba2d9590d5b1c2e5053a414e7ea",
+        "bytes": 894,
+        "reason": "cited outside source ownership roots"
+      },
+      {
+        "path": "integrations/mcp/mcp.json",
+        "sha256": "fac26f6e4e76dc9b149d54aa1942c8d13a1a50c8ab8b151d7401863fc294e541",
+        "bytes": 117,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -1251,9 +1269,15 @@
         "reason": "cited outside source ownership roots"
       },
       {
+        "path": "scripts/build_mcp_bundle.py",
+        "sha256": "317e94227586434d3f7bf7e4a81745253024743169c5f6ece08cc30e803a696b",
+        "bytes": 1527,
+        "reason": "cited outside source ownership roots"
+      },
+      {
         "path": "scripts/build_packages.py",
-        "sha256": "6ffe00be16288fd5143bf717d4de891c099e9ff2e15c60c48bf54fdab36e933e",
-        "bytes": 3112,
+        "sha256": "310063dcedea39ec1562203306e34374b9b5f1b4418cd22eff7daed984a7e10b",
+        "bytes": 3235,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -1270,8 +1294,8 @@
       },
       {
         "path": "src/commands.rs",
-        "sha256": "2ec33991a28979100a2016fc9040b0294a72dfb6d486441f31e84e1a10f960c6",
-        "bytes": 8449,
+        "sha256": "6ef8c5bb15483acf8c3ffbf9288a5384ca53999f017cf91c7ec9e4589e98df81",
+        "bytes": 8795,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -1281,21 +1305,27 @@
         "reason": "cited outside source ownership roots"
       },
       {
+        "path": "src/mcp.rs",
+        "sha256": "249780c3b936ce769784e2f9091bea448970bbc7ba047a07683eaa7a87b027a4",
+        "bytes": 13356,
+        "reason": "cited outside source ownership roots"
+      },
+      {
         "path": "src/model.rs",
-        "sha256": "0875d7ec6b5629aa9b2278cc8884ddff56568233657c5097eb65512067518397",
-        "bytes": 30377,
+        "sha256": "e0b8af57ae1872f45512d1f737d4ec34d71647ddf57cefe4a97a2249df58e559",
+        "bytes": 31061,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "src/planner.rs",
-        "sha256": "833c8d7660e5d35a13ede0868fe68f0babe6ab5d781882665e2385771195a6da",
-        "bytes": 20083,
+        "sha256": "a93d8d744d3b935239c676e84c0f91c53ed8c743f4c64999a601a2086c5d6a27",
+        "bytes": 20807,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "src/planner/typing.rs",
-        "sha256": "3d6f69221087e4a238700db2369b60522a5022e93a3674f90d734fdc1990bfc6",
-        "bytes": 14864,
+        "sha256": "f804a43e9990a0c1270d7045606aa5efd69dcc033c7184fe4556bdc4047215ee",
+        "bytes": 15041,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -1354,8 +1384,8 @@
       },
       {
         "path": "src/sdk.rs",
-        "sha256": "bbe76e245f828f36420e99a00c500048e67083b2a70076281487ffb6e383060c",
-        "bytes": 15613,
+        "sha256": "1082a404583c87df295fbd02b585e6516bc81ca8f22f97ff9e8d61438e8028a5",
+        "bytes": 18197,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -1366,8 +1396,8 @@
       },
       {
         "path": "src/timeline.rs",
-        "sha256": "b33d4663c4d305ac5c48e720eb41772a2ba68b27801e0fd607405b403a411d42",
-        "bytes": 11814,
+        "sha256": "7a0f87c35af9962c9ce2bee2721234902030aa518ee2e956e4b1e8253b5d7084",
+        "bytes": 12286,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -1392,6 +1422,12 @@
         "path": "tests/sdk_types.ts",
         "sha256": "9b46b9611c6285f5bb78ac1b6965e8435edc686232ae4536ea05bf2591e2d446",
         "bytes": 948,
+        "reason": "cited outside source ownership roots"
+      },
+      {
+        "path": "tests/test_mcp.py",
+        "sha256": "46b9c4901dfc4f2ff87b215ccafea4d9806dbc039765b830ee3118710d2e4c09",
+        "bytes": 10554,
         "reason": "cited outside source ownership roots"
       },
       {

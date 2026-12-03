@@ -130,8 +130,26 @@
                     "en": "In-process baseline planning, timeline validation, and custom scheduling backends.",
                     "pt-BR": "Planejamento de referência no mesmo processo, validação de sequências e backends personalizados de execução."
                   }
+                ],
+                [
+                  {
+                    "en": "MCP",
+                    "pt-BR": "MCP"
+                  },
+                  {
+                    "en": "Expose capture, planning, simulation, and playback tools to a local agent host.",
+                    "pt-BR": "Exponha ferramentas de captura, planejamento, simulação e reprodução a um hospedeiro de agentes local."
+                  }
                 ]
               ]
+            },
+            {
+              "type": "link",
+              "text": {
+                "en": "Install the MCP server",
+                "pt-BR": "Instale o servidor MCP"
+              },
+              "href": "mcp"
             }
           ]
         }
@@ -5312,6 +5330,16 @@
                 ],
                 [
                   {
+                    "en": "mimetism.exe mcp [--data-dir DIRECTORY]",
+                    "pt-BR": "mimetism.exe mcp [--data-dir DIRECTORY]"
+                  },
+                  {
+                    "en": "Runs the MCP stdio server on Windows when built with the mcp feature.",
+                    "pt-BR": "Executa o servidor MCP stdio no Windows quando compilado com o recurso mcp."
+                  }
+                ],
+                [
+                  {
                     "en": "mimetism.exe --help",
                     "pt-BR": "mimetism.exe --help"
                   },
@@ -5328,6 +5356,14 @@
                 "en": "When scripting the GUI-subsystem executable in PowerShell, pipe stdout to Out-Host for commands that should finish before the next command. Use a report file for machine-readable output. The play command returns a failure exit status for a report that did not complete.",
                 "pt-BR": "Ao usar o executável de subsistema gráfico em scripts PowerShell, encaminhe a saída para Out-Host para aguardar a conclusão antes do próximo comando. Use um arquivo de relatório para saída estruturada. O comando play retorna um código de falha quando o relatório indica que a execução não foi concluída."
               }
+            },
+            {
+              "type": "link",
+              "text": {
+                "en": "MCP setup and tool reference",
+                "pt-BR": "Configuração e referência de ferramentas MCP"
+              },
+              "href": "mcp"
             }
           ]
         },
@@ -5496,6 +5532,405 @@
               "text": {
                 "en": "status is completed, cancelled, or failed. Each dispatch records seq, planned_us, attempted_us, finished_us and accepted. cleanup lists attempted releases and any errors. Accepted means that the backend accepted the dispatch. Use the receiving application's state to check that a control actually changed.",
                 "pt-BR": "status é completed, cancelled ou failed. Cada envio registra seq, planned_us, attempted_us, finished_us e accepted. cleanup lista tentativas de soltura e eventuais erros. Accepted indica que o backend aceitou o envio. Use o estado do aplicativo de destino para verificar se um controle realmente mudou."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mcp",
+      "title": {
+        "en": "MCP server for agents",
+        "pt-BR": "Servidor MCP para agentes"
+      },
+      "sources": [
+        {
+          "path": "Cargo.toml"
+        },
+        {
+          "path": "Cargo.lock"
+        },
+        {
+          "path": "src/commands.rs"
+        },
+        {
+          "path": "src/mcp.rs"
+        },
+        {
+          "path": "src/sdk.rs"
+        },
+        {
+          "path": "integrations/mcp/manifest.json"
+        },
+        {
+          "path": "integrations/mcp/mcp.json"
+        },
+        {
+          "path": "scripts/build_mcp_bundle.py"
+        },
+        {
+          "path": "tests/test_mcp.py"
+        }
+      ],
+      "sections": [
+        {
+          "id": "install",
+          "title": {
+            "en": "Install from GitHub",
+            "pt-BR": "Instale pelo GitHub"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "The Mimetism MCP server uses standard local stdio. It runs in the Windows session of the host application. Tool discovery supplies argument schemas and describes which calls affect files or the desktop.",
+                "pt-BR": "O servidor MCP do Mimetism usa stdio local padrão. Ele roda na sessão Windows do programa hospedeiro. A descoberta de ferramentas fornece schemas de argumentos e descreve quais chamadas afetam arquivos ou o desktop."
+              }
+            },
+            {
+              "type": "steps",
+              "items": [
+                {
+                  "en": "Install current stable Rust with the Windows MSVC toolchain, Visual Studio C++ build tools, and Git.",
+                  "pt-BR": "Instale a versão estável atual do Rust com a toolchain Windows MSVC, as ferramentas de compilação C++ do Visual Studio e o Git."
+                },
+                {
+                  "en": "Run the Cargo install command below. This installs an MCP-enabled mimetism.exe into Cargo’s binary directory.",
+                  "pt-BR": "Execute o comando Cargo abaixo. Ele instala um mimetism.exe com suporte a MCP no diretório de binários do Cargo."
+                },
+                {
+                  "en": "Register mimetism mcp in your MCP client. Put Cargo’s binary directory on the client's PATH or give the client the absolute path to mimetism.exe.",
+                  "pt-BR": "Registre mimetism mcp no cliente MCP. Coloque o diretório de binários do Cargo no PATH do cliente ou informe o caminho absoluto para mimetism.exe."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "language": "powershell",
+              "caption": {
+                "en": "Install the MCP-enabled Windows runtime",
+                "pt-BR": "Instale o runtime Windows com suporte a MCP"
+              },
+              "code": "cargo install --locked --git https://github.com/igormicadei/Mimetism.git --branch main --bin mimetism --features mcp"
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "For a source checkout, run cargo build --release --locked --features mcp and point your host at target/release/mimetism.exe. If you already installed a build without MCP, use --force with cargo install to replace it.",
+                "pt-BR": "Em uma cópia do código-fonte, execute cargo build --release --locked --features mcp e aponte o hospedeiro para target/release/mimetism.exe. Se já instalou uma compilação sem MCP, use --force em cargo install para substituí-la."
+              }
+            }
+          ]
+        },
+        {
+          "id": "configure",
+          "title": {
+            "en": "Register the server in an MCP client",
+            "pt-BR": "Registre o servidor em um cliente MCP"
+          },
+          "blocks": [
+            {
+              "type": "code",
+              "language": "powershell",
+              "caption": {
+                "en": "Choose the command for your terminal client",
+                "pt-BR": "Escolha o comando do seu cliente de terminal"
+              },
+              "code": "codex mcp add mimetism -- mimetism mcp\nclaude mcp add --transport stdio mimetism -- mimetism mcp"
+            },
+            {
+              "type": "code",
+              "language": "json",
+              "caption": {
+                "en": "For clients that use an mcpServers configuration",
+                "pt-BR": "Para clientes que usam uma configuração mcpServers"
+              },
+              "code": "{\n  \"mcpServers\": {\n    \"mimetism\": {\n      \"command\": \"mimetism\",\n      \"args\": [\n        \"mcp\"\n      ]\n    }\n  }\n}"
+            },
+            {
+              "type": "code",
+              "language": "json",
+              "caption": {
+                "en": "For VS Code, add to a user or workspace mcp.json",
+                "pt-BR": "No VS Code, adicione ao mcp.json do usuário ou do workspace"
+              },
+              "code": "{\n  \"servers\": {\n    \"mimetism\": {\n      \"type\": \"stdio\",\n      \"command\": \"mimetism\",\n      \"args\": [\n        \"mcp\"\n      ]\n    }\n  }\n}"
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Reload the client and confirm the server exposes plan, dry_run, and the other Mimetism tools. The standard tool discovery method is tools/list. To select a shared capture directory, append --data-dir and its path after mcp. Tools that accept data_dir can select a different directory for a single call. When omitted, the normal Windows collections folder applies.",
+                "pt-BR": "Recarregue o cliente e confirme que o servidor oferece plan, dry_run e as outras ferramentas Mimetism. O método padrão de descoberta é tools/list. Para escolher um diretório de captura compartilhado, acrescente --data-dir e seu caminho após mcp. Ferramentas que recebem data_dir podem escolher outro diretório em uma chamada. Na ausência desse parâmetro, vale a pasta de coleções padrão do Windows."
+              }
+            },
+            {
+              "type": "link",
+              "href": "https://github.com/igormicadei/Mimetism/blob/main/integrations/mcp/mcp.json",
+              "text": {
+                "en": "Copy the repository’s generic client configuration",
+                "pt-BR": "Copie a configuração genérica do repositório"
+              }
+            }
+          ]
+        },
+        {
+          "id": "bundle",
+          "title": {
+            "en": "Build and install an MCP Bundle",
+            "pt-BR": "Gere e instale um pacote MCP Bundle"
+          },
+          "blocks": [
+            {
+              "type": "steps",
+              "items": [
+                {
+                  "en": "Clone the repository on Windows x64 and install the Rust build requirements and Python 3.11 or later.",
+                  "pt-BR": "Clone o repositório no Windows x64 e instale os requisitos de compilação Rust e o Python 3.11 ou posterior."
+                },
+                {
+                  "en": "Run the packaging script from the repository root. It builds the runtime and writes a .mcpb file under dist.",
+                  "pt-BR": "Execute o script de empacotamento a partir da raiz do repositório. Ele compila o runtime e grava um arquivo .mcpb em dist."
+                },
+                {
+                  "en": "Open that archive with an MCP Bundle host, such as Claude Desktop with extension installation enabled. The manifest points the host to its bundled Windows executable.",
+                  "pt-BR": "Abra o arquivo em um hospedeiro compatível com MCP Bundle, como o Claude Desktop com instalação de extensões habilitada. O manifesto aponta para o executável Windows incluído no pacote."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "language": "powershell",
+              "caption": {
+                "en": "Build the Windows x64 MCP Bundle",
+                "pt-BR": "Gere o pacote MCP Bundle para Windows x64"
+              },
+              "code": "python scripts/build_mcp_bundle.py"
+            },
+            {
+              "type": "link",
+              "href": "https://github.com/igormicadei/Mimetism/blob/main/integrations/mcp/manifest.json",
+              "text": {
+                "en": "View the MCP Bundle manifest on GitHub",
+                "pt-BR": "Veja o manifesto do MCP Bundle no GitHub"
+              }
+            }
+          ]
+        },
+        {
+          "id": "quick-call",
+          "title": {
+            "en": "Generate a dry run",
+            "pt-BR": "Faça uma simulação"
+          },
+          "blocks": [
+            {
+              "type": "steps",
+              "items": [
+                {
+                  "en": "Call plan with a seeded recipe. The example below creates timed Unicode typing with mistakes set to false.",
+                  "pt-BR": "Chame plan com uma receita e uma semente. O exemplo abaixo cria digitação Unicode com tempos e mistakes definido como false."
+                },
+                {
+                  "en": "Read structuredContent.result from the response, or parse the equivalent JSON text block in clients that use text results.",
+                  "pt-BR": "Leia structuredContent.result da resposta ou interprete o bloco de texto JSON equivalente em clientes que usam resultados textuais."
+                },
+                {
+                  "en": "Pass that timeline as the plan parameter to dry_run. A completed report contains dispatch and cleanup fields. Use inspect for counts and duration, or save_plan to write it to disk.",
+                  "pt-BR": "Passe a sequência no parâmetro plan de dry_run. Um relatório concluído contém os campos dispatches e cleanup. Use inspect para contagens e duração, ou save_plan para gravar em disco."
+                }
+              ]
+            },
+            {
+              "type": "code",
+              "language": "json",
+              "caption": {
+                "en": "MCP tools/call parameters for a baseline keyboard plan",
+                "pt-BR": "Parâmetros de tools/call do MCP para um plano de teclado"
+              },
+              "code": "{\n  \"name\": \"plan\",\n  \"arguments\": {\n    \"recipe\": {\n      \"seed\": 42,\n      \"actions\": [\n        {\n          \"action\": \"type_text\",\n          \"text\": \"Hello from Mimetism!\",\n          \"mistakes\": false\n        }\n      ]\n    }\n  }\n}"
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "MCP clients using JavaScript number values can represent seeds exactly up to 9007199254740991. Use a saved JSON plan to pass a full-width seed through a file when the host cannot preserve large JSON integers.",
+                "pt-BR": "Clientes MCP que usam valores number do JavaScript representam sementes com precisão até 9007199254740991. Use um plano JSON salvo para passar uma semente de largura total por arquivo quando o hospedeiro não puder preservar inteiros JSON grandes."
+              }
+            },
+            {
+              "type": "link",
+              "href": "advanced",
+              "text": {
+                "en": "Recipe actions and typing options",
+                "pt-BR": "Ações de receitas e opções de digitação"
+              }
+            }
+          ]
+        },
+        {
+          "id": "tool-reference",
+          "title": {
+            "en": "Tools and effects",
+            "pt-BR": "Ferramentas e efeitos"
+          },
+          "blocks": [
+            {
+              "type": "table",
+              "headers": [
+                {
+                  "en": "Tools",
+                  "pt-BR": "Ferramentas"
+                },
+                {
+                  "en": "Behavior",
+                  "pt-BR": "Comportamento"
+                }
+              ],
+              "rows": [
+                [
+                  {
+                    "en": "layout, cursor_position, example_recipe",
+                    "pt-BR": "layout, cursor_position, example_recipe"
+                  },
+                  {
+                    "en": "Read the current display layout, physical pointer position, or a recipe for the primary display.",
+                    "pt-BR": "Leia o arranjo atual de telas, a posição física do ponteiro ou uma receita para a tela principal."
+                  }
+                ],
+                [
+                  {
+                    "en": "plan, inspect, dry_run",
+                    "pt-BR": "plan, inspect, dry_run"
+                  },
+                  {
+                    "en": "Generate a baseline timeline, summarize a plan, or simulate dispatch with a virtual clock. Use a one-based round number to simulate one plan from a bundle.",
+                    "pt-BR": "Gere uma sequência de referência, resuma um plano ou simule o envio com um relógio virtual. Use o número de rodada a partir de um para simular um plano de um pacote."
+                  }
+                ],
+                [
+                  {
+                    "en": "load_plan, save_plan",
+                    "pt-BR": "load_plan, save_plan"
+                  },
+                  {
+                    "en": "Read or write a local JSON timeline or plan bundle. Saving can replace a destination file.",
+                    "pt-BR": "Leia ou grave uma sequência JSON ou pacote de planos local. A gravação pode substituir um arquivo de destino."
+                  }
+                ],
+                [
+                  {
+                    "en": "launch_app",
+                    "pt-BR": "launch_app"
+                  },
+                  {
+                    "en": "Open the Windows workspace and return its process ID. Use the app to complete capture exercises.",
+                    "pt-BR": "Abra o ambiente Windows e retorne o ID do processo. Use o aplicativo para completar exercícios de captura."
+                  }
+                ],
+                [
+                  {
+                    "en": "list_collections, create_collection, collection, export_collection",
+                    "pt-BR": "list_collections, create_collection, collection, export_collection"
+                  },
+                  {
+                    "en": "List or create collections, inspect sessions and capture quality, or write an export. Exports can contain recorded input and text edits.",
+                    "pt-BR": "Liste ou crie coleções, inspecione sessões e qualidade da captura ou grave uma exportação. A exportação pode conter entradas gravadas e edições de texto."
+                  }
+                ],
+                [
+                  {
+                    "en": "train_mouse, mouse_model",
+                    "pt-BR": "train_mouse, mouse_model"
+                  },
+                  {
+                    "en": "Fit a mouse profile from a collection or inspect fitted conditions and holdout statistics. Training can replace mouse-model.json.",
+                    "pt-BR": "Ajuste um perfil de mouse de uma coleção ou inspecione condições ajustadas e estatísticas de validação. O treino pode substituir mouse-model.json."
+                  }
+                ],
+                [
+                  {
+                    "en": "plan_mouse, validate_mouse, saved_inference_plans",
+                    "pt-BR": "plan_mouse, validate_mouse, saved_inference_plans"
+                  },
+                  {
+                    "en": "Plan a fitted mouse task, score simulated rounds, or load a saved inference bundle. Model references accept a collection ID or a standalone model file as indicated by each tool.",
+                    "pt-BR": "Planeje uma tarefa de mouse ajustada, pontue rodadas simuladas ou carregue um pacote de inferência salvo. As referências de modelo aceitam um ID de coleção ou um arquivo independente conforme a ferramenta."
+                  }
+                ],
+                [
+                  {
+                    "en": "play",
+                    "pt-BR": "play"
+                  },
+                  {
+                    "en": "Send real mouse, keyboard, or touch input to the named foreground Windows window. Returns a dispatch report.",
+                    "pt-BR": "Envie entradas reais de mouse, teclado ou toque à janela Windows indicada em primeiro plano. Retorna um relatório de envio."
+                  }
+                ]
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Paths refer to files on the Windows computer running the MCP server. Relative paths use the server process’s working directory. The host receives the runtime’s structured result or an isError tool result with a message. The application’s data directory write lock applies to collection creation and model fitting.",
+                "pt-BR": "Os caminhos se referem a arquivos no computador Windows que executa o servidor MCP. Caminhos relativos usam o diretório de trabalho do processo servidor. O hospedeiro recebe o resultado estruturado do runtime ou um resultado de ferramenta com isError e uma mensagem. A trava de escrita do diretório de dados do aplicativo se aplica à criação de coleções e ao ajuste de modelos."
+              }
+            },
+            {
+              "type": "link",
+              "href": "api",
+              "text": {
+                "en": "Shared data shapes for collections, models, and plans",
+                "pt-BR": "Estruturas compartilhadas de coleções, modelos e planos"
+              }
+            }
+          ]
+        },
+        {
+          "id": "live-playback",
+          "title": {
+            "en": "Run a plan in a test window",
+            "pt-BR": "Execute um plano em uma janela de teste"
+          },
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "Call play with a timeline or plan file and the exact window_title. Focus the visible test window within 12 seconds. Positional plans use the saved layout and require matching displays. The server runs one live playback at a time. Cancellation, focus loss, and host disconnect stop further dispatch and trigger the runtime’s cleanup releases.",
+                "pt-BR": "Chame play com uma sequência ou arquivo de plano e o window_title exato. Coloque a janela de teste visível em primeiro plano em até 12 segundos. Planos posicionais usam o arranjo salvo e exigem telas compatíveis. O servidor executa uma reprodução real por vez. O cancelamento, a perda de foco e a desconexão do hospedeiro interrompem os próximos envios e acionam a soltura de entradas pelo runtime."
+              }
+            },
+            {
+              "type": "link",
+              "href": "playback",
+              "text": {
+                "en": "Playback requirements and report fields",
+                "pt-BR": "Requisitos de reprodução e campos do relatório"
+              }
+            }
+          ]
+        },
+        {
+          "id": "verification",
+          "title": {
+            "en": "Verify the integration",
+            "pt-BR": "Verifique a integração"
+          },
+          "blocks": [
+            {
+              "type": "code",
+              "language": "powershell",
+              "caption": {
+                "en": "Build and smoke-test the MCP Bundle and its stdio tools",
+                "pt-BR": "Gere e teste o pacote MCP Bundle e suas ferramentas stdio"
+              },
+              "code": "python tests/test_mcp.py"
+            },
+            {
+              "type": "paragraph",
+              "text": {
+                "en": "The smoke test uses disposable files and synthetic mouse data. It verifies discovery, seeded plans, collection and model calls, and cancelling a pending play call.",
+                "pt-BR": "O teste usa arquivos descartáveis e dados sintéticos de mouse. Ele verifica descoberta, planos com semente, chamadas de coleção e modelo e cancelamento de uma chamada play pendente."
               }
             }
           ]
@@ -6018,6 +6453,29 @@
         "api",
         "adaptation"
       ]
+    },
+    {
+      "id": "mcp",
+      "name": {
+        "en": "MCP discovery and runtime tools",
+        "pt-BR": "Descoberta e ferramentas do runtime via MCP"
+      },
+      "sources": [
+        {
+          "path": "src/mcp.rs"
+        },
+        {
+          "path": "src/sdk.rs"
+        },
+        {
+          "path": "integrations/mcp/manifest.json"
+        }
+      ],
+      "pages": [
+        "mcp",
+        "playback",
+        "walkthroughs"
+      ]
     }
   ],
   "navigation": [
@@ -6061,6 +6519,16 @@
       ]
     },
     {
+      "id": "integrations",
+      "title": {
+        "en": "Integrations",
+        "pt-BR": "Integrações"
+      },
+      "pages": [
+        "mcp"
+      ]
+    },
+    {
       "id": "help",
       "title": {
         "en": "Help",
@@ -6074,8 +6542,8 @@
     }
   ],
   "hasUserInterface": true,
-  "sourceRevision": "917a333c53a55d56716303328a2d250f933354fd",
-  "sourceFingerprint": "6a85f613bcc0f4501707e4052d999087da2ec6cae49c648c44dc62c1f617bbde",
+  "sourceRevision": "5973a7cc8fb0ca5572c3a1d4ad1f1bc787c3a3e4",
+  "sourceFingerprint": "e636095308dceec28505061525bb606e46201f9e4dd7c0d46fac2cb430bf405e",
   "sources": [
     {
       "path": "packages/python/src/mimetism/__init__.py",
@@ -8603,9 +9071,15 @@
         "reason": "cited outside source ownership roots"
       },
       {
+        "path": "Cargo.lock",
+        "sha256": "a9cd32a234d0f83138723aa1eb0acb48fa5531ae5b8a9227cfc0dd203b68118c",
+        "bytes": 19878,
+        "reason": "cited outside source ownership roots"
+      },
+      {
         "path": "Cargo.toml",
-        "sha256": "218e8037b95d557bdda2678c0a3c885f412d4ae7807a495f44504243557209ef",
-        "bytes": 730,
+        "sha256": "10835c0c0e8beb7e531b4c1c97def404ae58ac2b7bfa58714892fe1acef1dba0",
+        "bytes": 1031,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -8616,8 +9090,20 @@
       },
       {
         "path": "README.md",
-        "sha256": "d52468ed02e0fc2504e59ddbe3c74c9fffba0469d4a2334fbd956015137a1eed",
-        "bytes": 4157,
+        "sha256": "35462b83c5d31291a0b17d0517ac6f787ddd544718bbc6050de1eb5759458377",
+        "bytes": 5085,
+        "reason": "cited outside source ownership roots"
+      },
+      {
+        "path": "integrations/mcp/manifest.json",
+        "sha256": "c8c8376486673721b5d7be9a287f6ed406c1bba2d9590d5b1c2e5053a414e7ea",
+        "bytes": 894,
+        "reason": "cited outside source ownership roots"
+      },
+      {
+        "path": "integrations/mcp/mcp.json",
+        "sha256": "fac26f6e4e76dc9b149d54aa1942c8d13a1a50c8ab8b151d7401863fc294e541",
+        "bytes": 117,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -8644,9 +9130,15 @@
         "reason": "cited outside source ownership roots"
       },
       {
+        "path": "scripts/build_mcp_bundle.py",
+        "sha256": "317e94227586434d3f7bf7e4a81745253024743169c5f6ece08cc30e803a696b",
+        "bytes": 1527,
+        "reason": "cited outside source ownership roots"
+      },
+      {
         "path": "scripts/build_packages.py",
-        "sha256": "6ffe00be16288fd5143bf717d4de891c099e9ff2e15c60c48bf54fdab36e933e",
-        "bytes": 3112,
+        "sha256": "310063dcedea39ec1562203306e34374b9b5f1b4418cd22eff7daed984a7e10b",
+        "bytes": 3235,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -8663,8 +9155,8 @@
       },
       {
         "path": "src/commands.rs",
-        "sha256": "2ec33991a28979100a2016fc9040b0294a72dfb6d486441f31e84e1a10f960c6",
-        "bytes": 8449,
+        "sha256": "6ef8c5bb15483acf8c3ffbf9288a5384ca53999f017cf91c7ec9e4589e98df81",
+        "bytes": 8795,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -8674,21 +9166,27 @@
         "reason": "cited outside source ownership roots"
       },
       {
+        "path": "src/mcp.rs",
+        "sha256": "249780c3b936ce769784e2f9091bea448970bbc7ba047a07683eaa7a87b027a4",
+        "bytes": 13356,
+        "reason": "cited outside source ownership roots"
+      },
+      {
         "path": "src/model.rs",
-        "sha256": "0875d7ec6b5629aa9b2278cc8884ddff56568233657c5097eb65512067518397",
-        "bytes": 30377,
+        "sha256": "e0b8af57ae1872f45512d1f737d4ec34d71647ddf57cefe4a97a2249df58e559",
+        "bytes": 31061,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "src/planner.rs",
-        "sha256": "833c8d7660e5d35a13ede0868fe68f0babe6ab5d781882665e2385771195a6da",
-        "bytes": 20083,
+        "sha256": "a93d8d744d3b935239c676e84c0f91c53ed8c743f4c64999a601a2086c5d6a27",
+        "bytes": 20807,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "src/planner/typing.rs",
-        "sha256": "3d6f69221087e4a238700db2369b60522a5022e93a3674f90d734fdc1990bfc6",
-        "bytes": 14864,
+        "sha256": "f804a43e9990a0c1270d7045606aa5efd69dcc033c7184fe4556bdc4047215ee",
+        "bytes": 15041,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -8747,8 +9245,8 @@
       },
       {
         "path": "src/sdk.rs",
-        "sha256": "bbe76e245f828f36420e99a00c500048e67083b2a70076281487ffb6e383060c",
-        "bytes": 15613,
+        "sha256": "1082a404583c87df295fbd02b585e6516bc81ca8f22f97ff9e8d61438e8028a5",
+        "bytes": 18197,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -8759,8 +9257,8 @@
       },
       {
         "path": "src/timeline.rs",
-        "sha256": "b33d4663c4d305ac5c48e720eb41772a2ba68b27801e0fd607405b403a411d42",
-        "bytes": 11814,
+        "sha256": "7a0f87c35af9962c9ce2bee2721234902030aa518ee2e956e4b1e8253b5d7084",
+        "bytes": 12286,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -8785,6 +9283,12 @@
         "path": "tests/sdk_types.ts",
         "sha256": "9b46b9611c6285f5bb78ac1b6965e8435edc686232ae4536ea05bf2591e2d446",
         "bytes": 948,
+        "reason": "cited outside source ownership roots"
+      },
+      {
+        "path": "tests/test_mcp.py",
+        "sha256": "46b9c4901dfc4f2ff87b215ccafea4d9806dbc039765b830ee3118710d2e4c09",
+        "bytes": 10554,
         "reason": "cited outside source ownership roots"
       },
       {

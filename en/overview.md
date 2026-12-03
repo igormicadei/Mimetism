@@ -20,6 +20,9 @@ A saved collection in the Windows workspace. The screenshots in these guides use
 | CLI | File-based planning, inspection, dry runs, playback, and headless mouse training. |
 | Python / Node.js | Application workflows, model and collection operations, and typed recipes. |
 | Rust | In-process baseline planning, timeline validation, and custom scheduling backends. |
+| MCP | Expose capture, planning, simulation, and playback tools to a local agent host. |
+
+[Install the MCP server](mcp.md)
 
 ## Sources
 
