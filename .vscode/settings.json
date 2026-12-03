@@ -1,0 +1,11 @@
+{
+  "contextory.checks": [
+    {
+      "id": "collector-tests",
+      "name": "Windows collection and recovery tests",
+      "executable": "cargo",
+      "args": ["test", "--locked"],
+      "timeoutMs": 120000
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"C:/Program Files/nodejs/node.exe\" \"c:/Users/IgorCamposMicadeiBue/AppData/Roaming/Code/User/globalStorage/contextory-local.contextory-workspace/projects/492c67122f5be8dcf1d8d00e/runtime/contextory-hook.mjs\" \"c:/Users/IgorCamposMicadeiBue/AppData/Roaming/Code/User/globalStorage/contextory-local.contextory-workspace/projects/492c67122f5be8dcf1d8d00e/codex-hook.json\" \"codex\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"C:/Program Files/nodejs/node.exe\" \"c:/Users/IgorCamposMicadeiBue/AppData/Roaming/Code/User/globalStorage/contextory-local.contextory-workspace/projects/492c67122f5be8dcf1d8d00e/runtime/contextory-hook.mjs\" \"c:/Users/IgorCamposMicadeiBue/AppData/Roaming/Code/User/globalStorage/contextory-local.contextory-workspace/projects/492c67122f5be8dcf1d8d00e/codex-hook.json\" \"codex\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"C:/Program Files/nodejs/node.exe\" \"c:/Users/IgorCamposMicadeiBue/AppData/Roaming/Code/User/globalStorage/contextory-local.contextory-workspace/projects/492c67122f5be8dcf1d8d00e/runtime/contextory-hook.mjs\" \"c:/Users/IgorCamposMicadeiBue/AppData/Roaming/Code/User/globalStorage/contextory-local.contextory-workspace/projects/492c67122f5be8dcf1d8d00e/codex-hook.json\" \"codex\"",
+            "timeout": 300
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"C:/Program Files/nodejs/node.exe\" \"c:/Users/IgorCamposMicadeiBue/AppData/Roaming/Code/User/globalStorage/contextory-local.contextory-workspace/projects/492c67122f5be8dcf1d8d00e/runtime/contextory-hook.mjs\" \"c:/Users/IgorCamposMicadeiBue/AppData/Roaming/Code/User/globalStorage/contextory-local.contextory-workspace/projects/492c67122f5be8dcf1d8d00e/codex-hook.json\" \"codex\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"C:/Program Files/nodejs/node.exe\" \"c:/Users/IgorCamposMicadeiBue/AppData/Roaming/Code/User/globalStorage/contextory-local.contextory-workspace/projects/492c67122f5be8dcf1d8d00e/runtime/contextory-hook.mjs\" \"c:/Users/IgorCamposMicadeiBue/AppData/Roaming/Code/User/globalStorage/contextory-local.contextory-workspace/projects/492c67122f5be8dcf1d8d00e/codex-hook.json\" \"codex\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"C:/Program Files/nodejs/node.exe\" \"c:/Users/IgorCamposMicadeiBue/AppData/Roaming/Code/User/globalStorage/contextory-local.contextory-workspace/projects/492c67122f5be8dcf1d8d00e/runtime/contextory-hook.mjs\" \"c:/Users/IgorCamposMicadeiBue/AppData/Roaming/Code/User/globalStorage/contextory-local.contextory-workspace/projects/492c67122f5be8dcf1d8d00e/codex-hook.json\" \"codex\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"C:/Program Files/nodejs/node.exe\" \"c:/Users/IgorCamposMicadeiBue/AppData/Roaming/Code/User/globalStorage/contextory-local.contextory-workspace/projects/492c67122f5be8dcf1d8d00e/runtime/contextory-hook.mjs\" \"c:/Users/IgorCamposMicadeiBue/AppData/Roaming/Code/User/globalStorage/contextory-local.contextory-workspace/projects/492c67122f5be8dcf1d8d00e/codex-hook.json\" \"codex\"",
+            "timeout": 300
+          }
+        ]
+      }
+    ],
+    "PostModelRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"C:/Program Files/nodejs/node.exe\" \"c:/Users/IgorCamposMicadeiBue/AppData/Roaming/Code/User/globalStorage/contextory-local.contextory-workspace/projects/492c67122f5be8dcf1d8d00e/runtime/contextory-hook.mjs\" \"c:/Users/IgorCamposMicadeiBue/AppData/Roaming/Code/User/globalStorage/contextory-local.contextory-workspace/projects/492c67122f5be8dcf1d8d00e/codex-hook.json\" \"codex\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

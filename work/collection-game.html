@@ -1,0 +1,322 @@
+<section id="mimetism-collection-preview" aria-label="Mimetism game preview">
+  <header class="game-titlebar">
+    <strong>Mimetism</strong>
+    <span>Round preview</span>
+  </header>
+  <nav class="game-modes" aria-label="Round type">
+    <button type="button" data-mode="pointer" aria-pressed="true" aria-controls="hi-pointer">Pointer</button>
+    <button type="button" data-mode="typing" aria-pressed="false" aria-controls="hi-typing">Typing</button>
+    <button type="button" data-mode="mixed" aria-pressed="false" aria-controls="hi-mixed">Mixed</button>
+  </nav>
+
+  <section class="game-round" id="hi-pointer" data-round="pointer" aria-label="Pointer round">
+    <div class="game-round-top">
+      <div class="game-round-label">Round 4 of 12</div>
+      <label class="game-picker" for="hi-exercise">
+        Exercise
+        <select id="hi-exercise">
+          <option value="click">Click</option>
+          <option value="double">Double-click</option>
+          <option value="drag">Drag and drop</option>
+          <option value="scroll">Scroll</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="game-exercise" data-exercise="click">
+      <h2>Click the target</h2>
+      <p>Rest on the start marker. Click the target when it appears.</p>
+      <div class="game-displays" role="img" aria-label="Start marker on the left display and revealed target on the main display">
+        <div class="game-display game-display-left">
+          <span class="game-display-label">Left display</span>
+          <span class="game-home"><span class="game-home-dot"></span>Start</span>
+        </div>
+        <div class="game-display">
+          <span class="game-display-label">Main display</span>
+          <span class="game-target"><span class="game-target-dot"></span>Target</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="game-exercise" data-exercise="double" hidden>
+      <h2>Open the tile</h2>
+      <p>Double-click the tile when it appears.</p>
+      <div class="game-arena game-arena-center" role="img" aria-label="A tile labeled Folder in the center of the display">
+        <span class="game-tile">Folder</span>
+      </div>
+    </div>
+
+    <div class="game-exercise" data-exercise="drag" hidden>
+      <h2>Drop the tile in the box</h2>
+      <p>Keep the button down until the tile is inside the drop zone.</p>
+      <div class="game-arena game-arena-drag" role="img" aria-label="A tile on the left and a drop zone on the right">
+        <span class="game-tile">Tile</span>
+        <span class="game-drop">Drop zone</span>
+      </div>
+    </div>
+
+    <div class="game-exercise" data-exercise="scroll" hidden>
+      <h2>Find Apricot</h2>
+      <p>Scroll the list, then select the matching row.</p>
+      <div class="game-arena game-arena-center">
+        <ul class="game-scroll-list" aria-label="Visible rows in the scrolling list">
+          <li>Nectarine</li>
+          <li>Peach</li>
+          <li>Plum</li>
+          <li>Cherries</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="game-round" id="hi-typing" data-round="typing" aria-label="Typing round" hidden>
+    <div class="game-round-top"><div class="game-round-label">Round 4 of 12</div></div>
+    <h2>Copy the sentence</h2>
+    <p>Type at your usual pace and correct mistakes as you normally would.</p>
+    <div class="game-arena game-form">
+      <div>
+        <div class="game-field-label">Prompt</div>
+        <div class="game-prompt">The blue kite landed behind the fence.</div>
+      </div>
+      <div>
+        <div class="game-field-label">Your text</div>
+        <div class="game-typing-line">The blue ktie<span class="game-caret" aria-hidden="true"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="game-round" id="hi-mixed" data-round="mixed" aria-label="Mixed round" hidden>
+    <div class="game-round-top"><div class="game-round-label">Round 4 of 12</div></div>
+    <h2>Choose Portugal</h2>
+    <p>Use the mouse, arrow keys, or type the first letters.</p>
+    <div class="game-arena game-form">
+      <div class="game-choice">
+        <div class="game-field-label">Country</div>
+        <div class="game-current-choice">Choose a country</div>
+        <ul class="game-options" aria-label="Open country menu">
+          <li>Poland</li>
+          <li class="game-option-highlighted">Portugal</li>
+          <li>Spain</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</section>
+
+<style>
+  #mimetism-collection-preview {
+    color-scheme: light dark;
+    --game-surface: light-dark(#fff, #20242c);
+    --game-field: light-dark(#f3f6fa, #181c24);
+    --game-ink: light-dark(#202a39, #e8edf5);
+    --game-muted: light-dark(#4c5b6e, #b0bdd0);
+    --game-rule: light-dark(#cbd5e2, #465365);
+    --game-accent: light-dark(#1659a6, #9bc9ff);
+    --game-tint: light-dark(#e2efff, #223c59);
+    font: 14px/1.45 "Segoe UI", sans-serif;
+    color: var(--game-ink);
+    background: var(--game-surface);
+    border: 1px solid var(--game-rule);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  #mimetism-collection-preview * { box-sizing: border-box; }
+  #mimetism-collection-preview [hidden] { display: none !important; }
+  #mimetism-collection-preview h2 { margin: 2px 0 4px; font-size: 22px; font-weight: 600; }
+  #mimetism-collection-preview p { margin: 0; color: var(--game-muted); }
+  #mimetism-collection-preview .game-titlebar {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding: 16px 20px 12px;
+  }
+  #mimetism-collection-preview .game-titlebar strong { font-size: 16px; font-weight: 600; }
+  #mimetism-collection-preview .game-titlebar span { color: var(--game-muted); }
+  #mimetism-collection-preview .game-modes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 4px 20px 12px;
+    border-bottom: 1px solid var(--game-rule);
+  }
+  #mimetism-collection-preview button,
+  #mimetism-collection-preview select {
+    color: var(--game-ink);
+    background: var(--game-surface);
+    border: 1px solid var(--game-rule);
+    border-radius: 6px;
+    font: inherit;
+    min-height: 38px;
+    padding: 5px 12px;
+  }
+  #mimetism-collection-preview button[aria-pressed="true"] {
+    color: var(--game-accent);
+    background: var(--game-tint);
+    border-color: var(--game-accent);
+    font-weight: 600;
+  }
+  #mimetism-collection-preview .game-round { padding: 16px 20px 22px; }
+  #mimetism-collection-preview .game-round-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-height: 38px;
+    margin-bottom: 8px;
+  }
+  #mimetism-collection-preview .game-round-label,
+  #mimetism-collection-preview .game-picker,
+  #mimetism-collection-preview .game-field-label { color: var(--game-muted); }
+  #mimetism-collection-preview .game-picker { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  #mimetism-collection-preview .game-displays {
+    display: grid;
+    grid-template-columns: 4fr 5fr;
+    gap: 6px;
+    align-items: end;
+    min-height: 180px;
+    margin-top: 14px;
+  }
+  #mimetism-collection-preview .game-display,
+  #mimetism-collection-preview .game-arena {
+    background: var(--game-field);
+    border: 1px solid var(--game-rule);
+    border-radius: 8px;
+  }
+  #mimetism-collection-preview .game-display {
+    position: relative;
+    min-width: 0;
+    height: 180px;
+  }
+  #mimetism-collection-preview .game-display-left { height: 155px; }
+  #mimetism-collection-preview .game-display-label {
+    display: block;
+    margin: 10px 8px;
+    color: var(--game-muted);
+  }
+  #mimetism-collection-preview .game-home,
+  #mimetism-collection-preview .game-target {
+    position: absolute;
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    font-weight: 600;
+  }
+  #mimetism-collection-preview .game-home { left: 20%; bottom: 21%; }
+  #mimetism-collection-preview .game-target { right: 19%; top: 35%; color: var(--game-accent); }
+  #mimetism-collection-preview .game-home-dot,
+  #mimetism-collection-preview .game-target-dot {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 2px solid var(--game-muted);
+  }
+  #mimetism-collection-preview .game-target-dot {
+    border-color: var(--game-accent);
+    background: var(--game-tint);
+    display: grid;
+    place-items: center;
+  }
+  #mimetism-collection-preview .game-target-dot::after {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--game-accent);
+  }
+  #mimetism-collection-preview .game-arena { margin-top: 14px; min-height: 180px; padding: 14px; }
+  #mimetism-collection-preview .game-arena-center { display: grid; place-items: center; }
+  #mimetism-collection-preview .game-arena-drag {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  #mimetism-collection-preview .game-tile,
+  #mimetism-collection-preview .game-drop {
+    display: grid;
+    place-items: center;
+    min-width: 78px;
+    min-height: 50px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-weight: 600;
+  }
+  #mimetism-collection-preview .game-tile {
+    border: 1px solid var(--game-accent);
+    color: var(--game-accent);
+    background: var(--game-tint);
+  }
+  #mimetism-collection-preview .game-drop {
+    border: 1px dashed var(--game-muted);
+    min-height: 72px;
+  }
+  #mimetism-collection-preview .game-form { display: grid; align-content: center; gap: 12px; }
+  #mimetism-collection-preview .game-field-label { margin-bottom: 4px; font-weight: 600; }
+  #mimetism-collection-preview .game-prompt { font-weight: 600; }
+  #mimetism-collection-preview .game-typing-line,
+  #mimetism-collection-preview .game-current-choice,
+  #mimetism-collection-preview .game-options,
+  #mimetism-collection-preview .game-scroll-list {
+    border: 1px solid var(--game-rule);
+    background: var(--game-surface);
+    border-radius: 6px;
+    margin: 0;
+  }
+  #mimetism-collection-preview .game-typing-line,
+  #mimetism-collection-preview .game-current-choice { padding: 8px 10px; }
+  #mimetism-collection-preview .game-typing-line { border-color: var(--game-accent); }
+  #mimetism-collection-preview .game-caret {
+    display: inline-block;
+    height: 1em;
+    vertical-align: text-bottom;
+    margin-left: 2px;
+    border-left: 1px solid var(--game-accent);
+  }
+  #mimetism-collection-preview .game-choice,
+  #mimetism-collection-preview .game-scroll-list { width: min(100%, 240px); }
+  #mimetism-collection-preview .game-options,
+  #mimetism-collection-preview .game-scroll-list { list-style: none; padding: 3px; }
+  #mimetism-collection-preview .game-options { margin-top: 4px; }
+  #mimetism-collection-preview li { padding: 4px 8px; }
+  #mimetism-collection-preview .game-scroll-list li + li { border-top: 1px solid var(--game-rule); }
+  #mimetism-collection-preview .game-option-highlighted {
+    color: var(--game-accent);
+    background: var(--game-tint);
+    border-radius: 4px;
+    font-weight: 600;
+  }
+  @media (pointer: coarse) {
+    #mimetism-collection-preview button,
+    #mimetism-collection-preview select { min-height: 44px; }
+  }
+</style>
+
+<script>
+  (() => {
+    const root = document.getElementById('mimetism-collection-preview');
+    const buttons = root.querySelectorAll('[data-mode]');
+    const rounds = root.querySelectorAll('[data-round]');
+    const select = root.querySelector('#hi-exercise');
+    const exercises = root.querySelectorAll('[data-exercise]');
+
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        const mode = button.dataset.mode;
+        for (const option of buttons) {
+          option.setAttribute('aria-pressed', String(option.dataset.mode === mode));
+        }
+        for (const round of rounds) {
+          round.hidden = round.dataset.round !== mode;
+        }
+      });
+    }
+
+    select.addEventListener('change', () => {
+      for (const exercise of exercises) {
+        exercise.hidden = exercise.dataset.exercise !== select.value;
+      }
+    });
+  })();
+</script>

@@ -1,0 +1,131 @@
+use crate::model::{Point, Rect};
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Page {
+    #[default]
+    Collect,
+    Train,
+    Inference,
+}
+
+impl Page {
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Collect => "Collect data",
+            Self::Train => "Train model",
+            Self::Inference => "Inference tests",
+        }
+    }
+}
+
+pub const MIN_WIDTH_DIP: i32 = 836;
+const WIDTH_DIP: i32 = 1016;
+const HEIGHT_DIP: i32 = 656;
+pub const RAIL: i32 = 174;
+pub const BODY_LEFT: i32 = 199;
+
+#[derive(Clone, Copy)]
+pub struct Frame {
+    pub bounds: Rect,
+    dpi: i32,
+    pub right: i32,
+    pub split: i32,
+}
+
+impl Frame {
+    pub fn new(width: i32, height: i32, dpi: u32) -> Self {
+        let dpi = dpi as i32;
+        let bounds = Rect::centered(
+            Point {
+                x: width / 2,
+                y: height / 2,
+            },
+            width.min((WIDTH_DIP * dpi + 48) / 96),
+            height.min((HEIGHT_DIP * dpi + 48) / 96),
+        );
+        let right = bounds.width() * 96 / dpi - 25;
+        let split = BODY_LEFT + (right - BODY_LEFT) * 53 / 100;
+        Self {
+            bounds,
+            dpi,
+            right,
+            split,
+        }
+    }
+
+    pub fn px(self, value: i32) -> i32 {
+        (value * self.dpi + 48) / 96
+    }
+
+    pub fn area(self, left: i32, top: i32, right: i32, bottom: i32) -> Rect {
+        Rect {
+            left: self.bounds.left + self.px(left),
+            top: self.bounds.top + self.px(top),
+            right: self.bounds.left + self.px(right),
+            bottom: self.bounds.top + self.px(bottom),
+        }
+    }
+
+    pub fn nav(self, index: usize) -> Rect {
+        let y = 118 + index as i32 * 55;
+        self.area(14, y, RAIL - 14, y + 46)
+    }
+
+    pub fn collection(self) -> Rect {
+        self.area(self.right - 373, 54, self.right - 164, 290)
+    }
+    pub fn full_screen(self) -> Rect {
+        self.area(self.right - 149, 54, self.right, 91)
+    }
+    pub fn exit(self) -> Rect {
+        self.area(14, 586, RAIL - 14, 632)
+    }
+    pub fn setup(self) -> Rect {
+        self.area(self.split + 30, 156, self.right - 17, 299)
+    }
+    pub fn tasks(self) -> Rect {
+        self.area(BODY_LEFT + 16, 211, self.split - 16, 426)
+    }
+    pub fn displays(self) -> Rect {
+        self.area(self.split + 30, 250, self.right - 17, 367)
+    }
+
+    pub fn filter(self, index: usize) -> Rect {
+        let first = BODY_LEFT + 16;
+        let size = (self.split - first - 10) / 5;
+        let x = first + index as i32 * size;
+        self.area(x, 166, x + size - 5, 199)
+    }
+
+    pub fn action(self, offset: i32, width: i32) -> Rect {
+        self.area(BODY_LEFT + offset, 591, BODY_LEFT + offset + width, 635)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_shared_controls_and_actions_fit_the_workspace_at_high_dpi() {
+        for (w, h, dpi) in [(836, 656, 96), (1254, 984, 144), (3200, 2000, 144)] {
+            let frame = Frame::new(w, h, dpi);
+            for rect in [
+                frame.nav(0),
+                frame.nav(2),
+                frame.collection(),
+                frame.full_screen(),
+                frame.exit(),
+                frame.tasks(),
+                frame.displays(),
+                frame.filter(4),
+                frame.action(333, 115),
+            ] {
+                assert_eq!(frame.bounds.intersect(rect), Some(rect));
+            }
+            assert!(frame.collection().intersect(frame.full_screen()).is_none());
+            assert!(frame.tasks().intersect(frame.displays()).is_none());
+            assert!(frame.nav(2).intersect(frame.exit()).is_none());
+        }
+    }
+}

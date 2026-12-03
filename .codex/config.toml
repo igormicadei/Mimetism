@@ -1,0 +1,5 @@
+# contextory:begin contextory_companion_492c67122f5b
+[mcp_servers.contextory_companion_492c67122f5b]
+command = "C:\\Program Files\\nodejs\\node.exe"
+args = [ "c:\\Users\\IgorCamposMicadeiBue\\AppData\\Roaming\\Code\\User\\globalStorage\\contextory-local.contextory-workspace\\projects\\492c67122f5be8dcf1d8d00e\\runtime\\mcp-proxy.mjs", "c:\\Users\\IgorCamposMicadeiBue\\AppData\\Roaming\\Code\\User\\globalStorage\\contextory-local.contextory-workspace\\projects\\492c67122f5be8dcf1d8d00e\\codex.json" ]
+# contextory:end contextory_companion_492c67122f5b
