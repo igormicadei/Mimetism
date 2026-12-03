@@ -1,0 +1,62 @@
+"""Check README links and match the live Pages site to the local Carbon build."""
+
+import argparse
+import hashlib
+import json
+import re
+from pathlib import Path
+from urllib.parse import urljoin, urlsplit
+from urllib.request import Request, urlopen
+
+ROOT = Path(__file__).resolve().parents[1]
+SITE = ROOT / ".documentation/site"
+PAGES_PREFIX = "https://igormicadei.github.io/Mimetism/"
+ENTRY_POINTS = ("en/overview.html", "pt-BR/overview.html", "llms.txt", "api.json")
+
+
+def check_readme() -> None:
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    links = re.findall(r"\]\(([^)]+)\)", readme)
+    for link in links:
+        url = urlsplit(link)
+        if not url.scheme and url.path and not (ROOT / url.path).is_file():
+            raise ValueError(f"Missing README link target: {link}")
+
+    for entry_point in ENTRY_POINTS:
+        if PAGES_PREFIX + entry_point not in links:
+            raise ValueError(f"README is missing the Pages link for {entry_point}.")
+
+
+def check_build() -> bytes:
+    manifest_bytes = (SITE / "manifest.json").read_bytes()
+    manifest = json.loads(manifest_bytes)
+    for name, expected in manifest["files"].items():
+        actual = hashlib.sha256((SITE / name).read_bytes()).hexdigest()
+        if actual != expected:
+            raise ValueError(f"Generated documentation differs from its manifest: {name}")
+    return manifest_bytes
+
+
+def check_deployment(manifest: bytes) -> None:
+    for name in ("manifest.json", *ENTRY_POINTS):
+        request = Request(urljoin(PAGES_PREFIX, name), headers={"Cache-Control": "no-cache"})
+        with urlopen(request, timeout=15) as response:
+            actual = response.read()
+        expected = manifest if name == "manifest.json" else (SITE / name).read_bytes()
+        if actual != expected:
+            raise ValueError(f"Live Pages differs from the verified local build: {name}")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--deployed", action="store_true", help="Verify live GitHub Pages.")
+    args = parser.parse_args()
+    check_readme()
+    manifest = check_build()
+    if args.deployed:
+        check_deployment(manifest)
+    print("Documentation checks passed.")
+
+
+if __name__ == "__main__":
+    main()

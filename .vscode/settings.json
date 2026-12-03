@@ -6,6 +6,13 @@
       "executable": "cargo",
       "args": ["test", "--locked"],
       "timeoutMs": 120000
+    },
+    {
+      "id": "published-docs",
+      "name": "Published Pages and README links",
+      "executable": "python",
+      "args": ["scripts/check_docs.py", "--deployed"],
+      "timeoutMs": 120000
     }
   ]
 }
