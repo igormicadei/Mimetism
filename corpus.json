@@ -6542,8 +6542,8 @@
     }
   ],
   "hasUserInterface": true,
-  "sourceRevision": "5973a7cc8fb0ca5572c3a1d4ad1f1bc787c3a3e4",
-  "sourceFingerprint": "e636095308dceec28505061525bb606e46201f9e4dd7c0d46fac2cb430bf405e",
+  "sourceRevision": "8ce9c92ba1be14360a75b4eb746a43077f24b50f",
+  "sourceFingerprint": "f8de7a053045c3a568498026aefc9d2525a0ea22e28afe35abb20ba22f81a9d9",
   "sources": [
     {
       "path": "packages/python/src/mimetism/__init__.py",
@@ -9072,7 +9072,7 @@
       },
       {
         "path": "Cargo.lock",
-        "sha256": "a9cd32a234d0f83138723aa1eb0acb48fa5531ae5b8a9227cfc0dd203b68118c",
+        "sha256": "e4560580d1ddd46073843679af8e140c50460a6fadaa51f5f33bb4b62bc361ab",
         "bytes": 19878,
         "reason": "cited outside source ownership roots"
       },

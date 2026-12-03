@@ -1,8 +1,8 @@
 # Mimetism (pt-BR)
 
 Version: 0.2.0
-Source revision: 5973a7cc8fb0ca5572c3a1d4ad1f1bc787c3a3e4
-Source fingerprint: e636095308dceec28505061525bb606e46201f9e4dd7c0d46fac2cb430bf405e
+Source revision: 8ce9c92ba1be14360a75b4eb746a43077f24b50f
+Source fingerprint: f8de7a053045c3a568498026aefc9d2525a0ea22e28afe35abb20ba22f81a9d9
 
 # Mimetism
 
@@ -3779,8 +3779,8 @@ Static mapping does not prove runtime feature coverage. Review routes, commands,
 # Mimetism (en)
 
 Version: 0.2.0
-Source revision: 5973a7cc8fb0ca5572c3a1d4ad1f1bc787c3a3e4
-Source fingerprint: e636095308dceec28505061525bb606e46201f9e4dd7c0d46fac2cb430bf405e
+Source revision: 8ce9c92ba1be14360a75b4eb746a43077f24b50f
+Source fingerprint: f8de7a053045c3a568498026aefc9d2525a0ea22e28afe35abb20ba22f81a9d9
 
 # Mimetism
 
