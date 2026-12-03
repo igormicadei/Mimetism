@@ -116,10 +116,13 @@ Clientes MCP que usam valores number do JavaScript representam sementes com prec
 | train_mouse, mouse_model | Ajuste um perfil de mouse de uma coleção ou inspecione condições ajustadas e estatísticas de validação. O treino pode substituir mouse-model.json. |
 | plan_mouse, validate_mouse, saved_inference_plans | Planeje uma tarefa de mouse ajustada, pontue rodadas simuladas ou carregue um pacote de inferência salvo. As referências de modelo aceitam um ID de coleção ou um arquivo independente conforme a ferramenta. |
 | play | Envie entradas reais de mouse, teclado ou toque à janela Windows indicada em primeiro plano. Retorna um relatório de envio. |
+| profile | Treine do zero ou refine um perfil de mouse, teclado ou toque. Importe, exporte, consulte ou planeje a partir de um arquivo ou coleção compatível. |
 
 Os caminhos se referem a arquivos no computador Windows que executa o servidor MCP. Caminhos relativos usam o diretório de trabalho do processo servidor. O hospedeiro recebe o resultado estruturado do runtime ou um resultado de ferramenta com isError e uma mensagem. A trava de escrita do diretório de dados do aplicativo se aplica à criação de coleções e ao ajuste de modelos.
 
 [Estruturas compartilhadas de coleções, modelos e planos](api.md)
+
+[Treino e troca de perfis](profiles.md)
 
 ## Execute um plano em uma janela de teste
 

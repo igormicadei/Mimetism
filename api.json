@@ -18,222 +18,230 @@
     },
     {
       "path": "packages/python/src/mimetism/client.py",
-      "sha256": "d6190a44fe180ef8b3fe6e87031dae755e93a43b1567918c76cc96a05de46093",
+      "sha256": "bbaf499fa46396aa2c4762d8f25b7f62df2611d9310f35c5db484da61e40f3ee",
       "language": "python",
       "symbols": [
         {
           "name": "<module>",
           "kind": "module",
           "line": 1,
-          "endLine": 360,
+          "endLine": 369,
           "docstring": "PT-BR: Cliente Python para o executável Mimetism e seu protocolo de solicitações.\n\nEN: Python client for the Mimetism executable and its request protocol.",
           "signature": "packages/python/src/mimetism/client.py"
         },
         {
           "name": "MimetismError",
           "kind": "class",
-          "line": 37,
-          "endLine": 41,
+          "line": 39,
+          "endLine": 43,
           "signature": "class MimetismError(RuntimeError)",
           "docstring": "PT-BR: O runtime Windows falhou ao iniciar, recusou uma solicitação ou retornou uma resposta inválida.\n\nEN: The Windows runtime failed to start, rejected a request, or returned an invalid response."
         },
         {
           "name": "Mimetism",
           "kind": "class",
-          "line": 44,
-          "endLine": 352,
+          "line": 46,
+          "endLine": 361,
           "signature": "class Mimetism",
           "docstring": "PT-BR: Use o runtime Windows com caminhos resolvidos a partir do diretório atual do chamador.\n\nEN: Invoke the Windows runtime using paths resolved from the caller's working directory."
         },
         {
           "name": "Mimetism.__init__",
           "kind": "method",
-          "line": 50,
-          "endLine": 61,
+          "line": 52,
+          "endLine": 63,
           "signature": "__init__(self, *, data_dir: PathInput | None=None, executable: PathInput | None=None)",
           "docstring": "PT-BR: Configure um diretório opcional de coleções e um executável alternativo. O padrão é o runtime Windows incluído no pacote.\n\nEN: Configure an optional collection directory and executable override. The Windows runtime bundled with the package is the default."
         },
         {
           "name": "Mimetism._command",
           "kind": "method",
-          "line": 63,
-          "endLine": 72,
+          "line": 65,
+          "endLine": 74,
           "signature": "_command(self, *args: str) -> list[str]",
           "docstring": "PT-BR: Verifique se o executável existe no Windows antes de preparar a chamada do subprocesso.\n\nEN: Check that the executable exists on Windows before preparing the subprocess invocation."
         },
         {
           "name": "Mimetism.launch_app",
           "kind": "method",
-          "line": 74,
-          "endLine": 88,
+          "line": 76,
+          "endLine": 90,
           "signature": "launch_app(self) -> subprocess.Popen[bytes]",
           "docstring": "PT-BR: Abra o ambiente de captura, treino de mouse e inferência. Retorne um identificador do processo sem aguardar o encerramento.\n\nEN: Open the desktop workspace for capture, mouse training, and inference. Return a process handle without waiting for exit."
         },
         {
           "name": "Mimetism._request",
           "kind": "method",
-          "line": 90,
-          "endLine": 140,
+          "line": 92,
+          "endLine": 142,
           "signature": "_request(self, op: str, *, cancel: Event | None=None, **params: object) -> Any",
           "docstring": "PT-BR: Envie uma solicitação de protocolo a um processo filho e decodifique o resultado. Mantenha a entrada da reprodução aberta para cancelamento.\n\nEN: Send one protocol request to a child process and decode its result. Keep playback input open for cancellation."
         },
         {
           "name": "Mimetism._play_request",
           "kind": "method",
-          "line": 143,
-          "endLine": 169,
+          "line": 145,
+          "endLine": 171,
           "signature": "_play_request(child: subprocess.Popen, payload: bytes, cancel: Event | None) -> bytes",
           "docstring": "PT-BR: Aguarde a resposta da reprodução e feche a entrada quando houver sinal de cancelamento.\n\nEN: Wait for the playback reply and close the input pipe when cancellation is signaled."
         },
         {
           "name": "Mimetism.list_collections",
           "kind": "method",
-          "line": 171,
-          "endLine": 176,
+          "line": 173,
+          "endLine": 178,
           "signature": "list_collections(self) -> list[CollectionManifest]",
           "docstring": "PT-BR: Liste os manifestos no diretório de dados configurado ou padrão do Windows.\n\nEN: List collection manifests in the configured or default Windows data root."
         },
         {
           "name": "Mimetism.create_collection",
           "kind": "method",
-          "line": 178,
-          "endLine": 187,
+          "line": 180,
+          "endLine": 189,
           "signature": "create_collection(self, name: str, options: CollectionOptions) -> CollectionManifest",
           "docstring": "PT-BR: Crie uma coleção com o nome, exercícios e arranjo de telas informados. Retorne seu manifesto.\n\nEN: Create a named collection with the specified tasks and display setup. Return its manifest."
         },
         {
           "name": "Mimetism.collection",
           "kind": "method",
-          "line": 189,
-          "endLine": 196,
+          "line": 191,
+          "endLine": 198,
           "signature": "collection(self, collection_id: str) -> CollectionInfo",
           "docstring": "PT-BR: Leia uma coleção por ID e retorne manifesto, sessões, contagens e auditoria.\n\nEN: Read a collection by ID and return its manifest, sessions, counts, and audit."
         },
         {
           "name": "Mimetism.export_collection",
           "kind": "method",
-          "line": 198,
-          "endLine": 208,
+          "line": 200,
+          "endLine": 210,
           "signature": "export_collection(self, collection_id: str, path: PathInput) -> None",
           "docstring": "PT-BR: Grave a coleção selecionada em um arquivo JSON Lines no caminho informado.\n\nEN: Write the selected collection to a JSON Lines file at the given path."
         },
         {
+          "name": "Mimetism.profile",
+          "kind": "method",
+          "line": 212,
+          "endLine": 217,
+          "signature": "profile(self, request: ProfileRequest) -> ProfileInfo | Timeline",
+          "docstring": "PT-BR: Treine, importe, exporte, consulte ou use um perfil pessoal de entrada.\n\nEN: Train, import, export, inspect, or use a personal input profile."
+        },
+        {
           "name": "Mimetism.train_mouse",
           "kind": "method",
-          "line": 210,
-          "endLine": 217,
+          "line": 219,
+          "endLine": 226,
           "signature": "train_mouse(self, collection_id: str) -> ModelInfo",
           "docstring": "PT-BR: Ajuste um perfil de mouse a partir da coleção, salve-o e retorne os metadados.\n\nEN: Fit a mouse profile from the collection, save it, and return its metadata."
         },
         {
           "name": "Mimetism.mouse_model",
           "kind": "method",
-          "line": 219,
-          "endLine": 228,
+          "line": 228,
+          "endLine": 237,
           "signature": "mouse_model(self, model: ModelSource, *, layout: Layout | None=None) -> ModelInfo",
           "docstring": "PT-BR: Leia os metadados do perfil. Ao informar um arranjo, retorne também as condições ajustadas disponíveis para ele.\n\nEN: Read profile metadata. A supplied layout also returns the available fitted conditions for it."
         },
         {
           "name": "Mimetism.plan_mouse",
           "kind": "method",
-          "line": 230,
-          "endLine": 237,
+          "line": 239,
+          "endLine": 246,
           "signature": "plan_mouse(self, model: ModelSource, target: MouseTarget) -> Timeline",
           "docstring": "PT-BR: Gere uma sequência de mouse ajustada a partir de um modelo e de um alvo em pixels físicos.\n\nEN: Generate a fitted mouse timeline from a model and a target in physical desktop pixels."
         },
         {
           "name": "Mimetism.validate_mouse",
           "kind": "method",
-          "line": 239,
-          "endLine": 258,
+          "line": 248,
+          "endLine": 267,
           "signature": "validate_mouse(self, model: ModelSource, *, layout: Layout | None=None, rounds: int | None=None, seed: int | None=None) -> MouseValidation",
           "docstring": "PT-BR: Avalie de 1 a 50 rodadas com semente pelas regras do jogo e retorne resultados e planos.\n\nEN: Score a seeded batch of 1 to 50 modeled rounds against the game rules and return outcomes and plans."
         },
         {
           "name": "Mimetism.saved_inference_plans",
           "kind": "method",
-          "line": 260,
-          "endLine": 272,
+          "line": 269,
+          "endLine": 281,
           "signature": "saved_inference_plans(self, collection_id: str, *, layout: Layout | None=None) -> PlanBundle",
           "docstring": "PT-BR: Leia as sequências de validação salvas. Informe um arranjo compatível para recuperar um relatório antigo.\n\nEN: Read a collection's saved validation timelines. Supply a matching layout when recovering a legacy report."
         },
         {
           "name": "Mimetism.layout",
           "kind": "method",
-          "line": 274,
-          "endLine": 279,
+          "line": 283,
+          "endLine": 288,
           "signature": "layout(self) -> Layout",
           "docstring": "PT-BR: Leia a geometria, a escala e os recursos de toque das telas atuais do Windows.\n\nEN: Read the current Windows display geometry, scaling, and touch capabilities."
         },
         {
           "name": "Mimetism.cursor_position",
           "kind": "method",
-          "line": 281,
-          "endLine": 286,
+          "line": 290,
+          "endLine": 295,
           "signature": "cursor_position(self) -> Point",
           "docstring": "PT-BR: Leia a posição do cursor em pixels físicos com sinal.\n\nEN: Read the cursor in signed physical desktop pixels."
         },
         {
           "name": "Mimetism.example_recipe",
           "kind": "method",
-          "line": 288,
-          "endLine": 293,
+          "line": 297,
+          "endLine": 302,
           "signature": "example_recipe(self) -> Recipe",
           "docstring": "PT-BR: Crie uma receita de referência editável para a tela principal atual.\n\nEN: Create an editable baseline recipe for the current primary display."
         },
         {
           "name": "Mimetism.plan",
           "kind": "method",
-          "line": 295,
-          "endLine": 300,
+          "line": 304,
+          "endLine": 309,
           "signature": "plan(self, recipe: Recipe) -> Timeline",
           "docstring": "PT-BR: Gere uma sequência validada a partir de uma receita ordenada com semente.\n\nEN: Generate a validated timeline from an ordered, seeded recipe."
         },
         {
           "name": "Mimetism.load_plan",
           "kind": "method",
-          "line": 302,
-          "endLine": 307,
+          "line": 311,
+          "endLine": 316,
           "signature": "load_plan(self, path: PathInput) -> Plan",
           "docstring": "PT-BR: Leia e valide uma sequência ou um pacote de um arquivo JSON.\n\nEN: Read and validate a single timeline or bundle from a JSON file."
         },
         {
           "name": "Mimetism.save_plan",
           "kind": "method",
-          "line": 309,
-          "endLine": 314,
+          "line": 318,
+          "endLine": 323,
           "signature": "save_plan(self, plan: Plan, path: PathInput) -> None",
           "docstring": "PT-BR: Valide e grave uma sequência de eventos ou um pacote em arquivo JSON.\n\nEN: Validate and write an event timeline or bundle to a JSON file."
         },
         {
           "name": "Mimetism.inspect",
           "kind": "method",
-          "line": 316,
-          "endLine": 323,
+          "line": 325,
+          "endLine": 332,
           "signature": "inspect(self, plan: Plan | PathInput, *, round: int | None=None) -> list[PlanSummary]",
           "docstring": "PT-BR: Resuma todos os planos da entrada ou selecione um pelo número de rodada a partir de um.\n\nEN: Summarize every plan in the input or select one by its one-based round number."
         },
         {
           "name": "Mimetism.dry_run",
           "kind": "method",
-          "line": 325,
-          "endLine": 332,
+          "line": 334,
+          "endLine": 341,
           "signature": "dry_run(self, plan: Plan | PathInput, *, round: int | None=None) -> PlaybackReport",
           "docstring": "PT-BR: Execute uma sequência com relógio virtual e retorne o relatório sem enviar entradas ao desktop.\n\nEN: Run a timeline against a virtual clock and return its dispatch report without sending desktop input."
         },
         {
           "name": "Mimetism.play",
           "kind": "method",
-          "line": 334,
-          "endLine": 352,
+          "line": 343,
+          "endLine": 361,
           "signature": "play(self, plan: Plan | PathInput, *, window_title: str, round: int | None=None, cancel: Event | None=None) -> PlaybackReport",
           "docstring": "PT-BR: Envie uma sequência à janela Windows identificada em primeiro plano. Sinalize cancelamento para parar e tentar soltar entradas ativas.\n\nEN: Send a timeline to the named foreground Windows window. Signal cancellation to stop and attempt releases."
         },
         {
           "name": "_plan_source",
           "kind": "function",
-          "line": 355,
-          "endLine": 360,
+          "line": 364,
+          "endLine": 369,
           "signature": "_plan_source(plan: Plan | PathInput) -> Plan | str",
           "docstring": "PT-BR: Passe um plano em memória ou converta um valor de caminho em texto.\n\nEN: Pass an inline plan through or resolve a path-like value to a file path string."
         }
@@ -242,383 +250,439 @@
     },
     {
       "path": "packages/python/src/mimetism/types.py",
-      "sha256": "9a2ad9712f21ba7ed93251db72b63c6a30e45da4345017751b03a2eb35054c6d",
+      "sha256": "d650a32d79a0e75499c239167c86f2f8acc11274ec7d20ee79eb377804d7019c",
       "language": "python",
       "symbols": [
         {
           "name": "<module>",
           "kind": "module",
           "line": 1,
-          "endLine": 614,
+          "endLine": 688,
           "docstring": "PT-BR: Contratos públicos de receitas, arranjos, eventos, coleções e modelos compartilhados com o runtime.\n\nEN: Public recipe, layout, event, collection, and model contracts shared with the runtime.",
           "signature": "packages/python/src/mimetism/types.py"
         },
         {
           "name": "Point",
           "kind": "class",
-          "line": 39,
-          "endLine": 45,
+          "line": 40,
+          "endLine": 46,
           "signature": "class Point(TypedDict)",
           "docstring": "PT-BR: Uma posição no desktop em pixels físicos com sinal.\n\nEN: A signed physical desktop position in pixels."
         },
         {
           "name": "Rect",
           "kind": "class",
-          "line": 48,
-          "endLine": 56,
+          "line": 49,
+          "endLine": 57,
           "signature": "class Rect(TypedDict)",
           "docstring": "PT-BR: Limites em pixels físicos com bordas direita e inferior exclusivas.\n\nEN: Physical pixel bounds with exclusive right and bottom edges."
         },
         {
           "name": "Digitizer",
           "kind": "class",
-          "line": 59,
-          "endLine": 67,
+          "line": 60,
+          "endLine": 68,
           "signature": "class Digitizer(TypedDict)",
           "docstring": "PT-BR: Mapeamento do digitalizador em HIMETRIC e coordenadas do desktop com sua capacidade de contatos simultâneos.\n\nEN: Digitizer mapping in HIMETRIC and desktop coordinates with its simultaneous contact capacity."
         },
         {
           "name": "Display",
           "kind": "class",
-          "line": 70,
-          "endLine": 82,
+          "line": 71,
+          "endLine": 83,
           "signature": "class Display(TypedDict)",
           "docstring": "PT-BR: Geometria, DPI, rotação, frequência e digitalizadores de uma tela do Windows.\n\nEN: Windows output geometry, DPI, rotation, refresh rate, and attached digitizers."
         },
         {
           "name": "Layout",
           "kind": "class",
-          "line": 85,
-          "endLine": 91,
+          "line": 86,
+          "endLine": 92,
           "signature": "class Layout(TypedDict)",
           "docstring": "PT-BR: Retrato do arranjo com a contagem de saídas do Windows e a geometria de cada tela.\n\nEN: A display snapshot with the Windows output count and per-display geometry."
         },
         {
           "name": "ScanKey",
           "kind": "class",
-          "line": 94,
-          "endLine": 101,
+          "line": 95,
+          "endLine": 102,
           "signature": "class ScanKey(TypedDict)",
           "docstring": "PT-BR: Um código de varredura físico do Windows com indicador opcional de tecla estendida.\n\nEN: A Windows physical scan code with an optional extended-key flag."
         },
         {
           "name": "UnicodeKey",
           "kind": "class",
-          "line": 104,
-          "endLine": 110,
+          "line": 105,
+          "endLine": 111,
           "signature": "class UnicodeKey(TypedDict)",
           "docstring": "PT-BR: Uma unidade UTF-16 enviada como evento de tecla Unicode no Windows.\n\nEN: One UTF-16 unit emitted as a Windows Unicode key event."
         },
         {
           "name": "Correction",
           "kind": "class",
-          "line": 116,
-          "endLine": 123,
+          "line": 117,
+          "endLine": 124,
           "signature": "class Correction(TypedDict)",
           "docstring": "PT-BR: Uma inserção e correção programadas após um deslocamento em pontos de código Unicode.\n\nEN: A scripted insertion and repair after a Unicode code-point offset."
         },
         {
           "name": "Park",
           "kind": "class",
-          "line": 126,
-          "endLine": 132,
+          "line": 127,
+          "endLine": 133,
           "signature": "class Park(TypedDict)",
           "docstring": "PT-BR: Afaste o cursor do alvo clicado em direção a outro retângulo.\n\nEN: Move the cursor away from the clicked target toward another rectangle."
         },
         {
           "name": "Settle",
           "kind": "class",
-          "line": 135,
-          "endLine": 140,
+          "line": 136,
+          "endLine": 141,
           "signature": "class Settle(TypedDict)",
           "docstring": "PT-BR: Selecione um pequeno deslocamento após o clique ou desative o movimento posterior.\n\nEN: Select a small post-click drift or disable follow-through."
         },
         {
           "name": "Click",
           "kind": "class",
-          "line": 143,
-          "endLine": 153,
+          "line": 144,
+          "endLine": 154,
           "signature": "class Click(TypedDict)",
           "docstring": "PT-BR: Aproxime-se de um retângulo e clique, dê clique duplo ou segure o botão selecionado.\n\nEN: Approach a rectangle and click, double-click, or hold the selected mouse button."
         },
         {
           "name": "Wait",
           "kind": "class",
-          "line": 156,
-          "endLine": 162,
+          "line": 157,
+          "endLine": 163,
           "signature": "class Wait(TypedDict)",
           "docstring": "PT-BR: Pause os eventos seguintes da receita por uma duração em milissegundos.\n\nEN: Pause further recipe events for a duration in milliseconds."
         },
         {
           "name": "MouseMove",
           "kind": "class",
-          "line": 165,
-          "endLine": 171,
+          "line": 166,
+          "endLine": 172,
           "signature": "class MouseMove(TypedDict)",
           "docstring": "PT-BR: Aproxime-se de um retângulo a partir da posição planejada do cursor.\n\nEN: Approach a target rectangle from the planned cursor position."
         },
         {
           "name": "MousePress",
           "kind": "class",
-          "line": 185,
-          "endLine": 192,
+          "line": 186,
+          "endLine": 193,
           "signature": "class MousePress(TypedDict)",
           "docstring": "PT-BR: Agende um pressionamento ou uma soltura do botão de mouse indicado.\n\nEN: Schedule one press or release of the specified mouse button."
         },
         {
           "name": "Scroll",
           "kind": "class",
-          "line": 195,
-          "endLine": 204,
+          "line": 196,
+          "endLine": 205,
           "signature": "class Scroll(TypedDict)",
           "docstring": "PT-BR: Emita incrementos de roda com sinal, opcionalmente após mover para um alvo.\n\nEN: Emit signed wheel increments, optionally after moving toward a target."
         },
         {
           "name": "KeyTap",
           "kind": "class",
-          "line": 207,
-          "endLine": 214,
+          "line": 208,
+          "endLine": 215,
           "signature": "class KeyTap(TypedDict)",
           "docstring": "PT-BR: Pressione e solte um código de varredura ou unidade Unicode com duração opcional.\n\nEN: Press and release a scan code or Unicode unit with an optional hold duration."
         },
         {
           "name": "KeyPress",
           "kind": "class",
-          "line": 217,
-          "endLine": 224,
+          "line": 218,
+          "endLine": 225,
           "signature": "class KeyPress(TypedDict)",
           "docstring": "PT-BR: Agende um evento de pressão ou soltura para a tecla indicada.\n\nEN: Send one down or up event for the specified key."
         },
         {
           "name": "Chord",
           "kind": "class",
-          "line": 227,
-          "endLine": 234,
+          "line": 228,
+          "endLine": 235,
           "signature": "class Chord(TypedDict)",
           "docstring": "PT-BR: Pressione teclas físicas em ordem e solte-as na ordem inversa.\n\nEN: Press physical scan keys in order and release them in reverse order."
         },
         {
           "name": "TypeText",
           "kind": "class",
-          "line": 237,
-          "endLine": 248,
+          "line": 238,
+          "endLine": 249,
           "signature": "class TypeText(TypedDict)",
           "docstring": "PT-BR: Envie texto Unicode temporizado com erros e correções opcionais com semente ou roteiro.\n\nEN: Send timed Unicode text with optional seeded or scripted mistakes and repairs."
         },
         {
           "name": "TouchTap",
           "kind": "class",
-          "line": 251,
-          "endLine": 259,
+          "line": 252,
+          "endLine": 260,
           "signature": "class TouchTap(TypedDict)",
           "docstring": "PT-BR: Planeje um ou dois toques em um ponto físico da tela.\n\nEN: Plan one or two touchscreen taps at a physical point."
         },
         {
           "name": "TwoFinger",
           "kind": "class",
-          "line": 274,
-          "endLine": 285,
+          "line": 275,
+          "endLine": 286,
           "signature": "class TwoFinger(TypedDict)",
           "docstring": "PT-BR: Desloque, redimensione ou gire um par de contatos durante o período informado.\n\nEN: Translate, scale, or rotate a pair of contacts over the specified duration."
         },
         {
           "name": "Recipe",
           "kind": "class",
-          "line": 305,
-          "endLine": 313,
+          "line": 306,
+          "endLine": 314,
           "signature": "class Recipe(TypedDict)",
           "docstring": "PT-BR: Lista de ações com semente e campos opcionais de arranjo de telas e posição inicial do cursor.\n\nEN: Seeded action list with optional layout and initial cursor position."
         },
         {
           "name": "Contact",
           "kind": "class",
-          "line": 316,
-          "endLine": 326,
+          "line": 317,
+          "endLine": 327,
           "signature": "class Contact(TypedDict)",
           "docstring": "PT-BR: ID e fase de um contato com posição, área opcional, pressão e orientação.\n\nEN: One contact ID and phase with position and optional area, pressure, and orientation."
         },
         {
           "name": "EventKind",
           "kind": "class",
-          "line": 329,
-          "endLine": 341,
+          "line": 330,
+          "endLine": 342,
           "signature": "class EventKind(TypedDict)",
           "docstring": "PT-BR: Dados do evento de mouse, teclado ou quadro completo de toque.\n\nEN: Event payload for mouse, keyboard, or a complete touch frame."
         },
         {
           "name": "Event",
           "kind": "class",
-          "line": 344,
-          "endLine": 350,
+          "line": 345,
+          "endLine": 351,
           "signature": "class Event(EventKind)",
           "docstring": "PT-BR: Um evento com tempo em microssegundos e índice de sequência a partir de zero.\n\nEN: One event with a microsecond timestamp and zero-based sequence index."
         },
         {
           "name": "Generator",
           "kind": "class",
-          "line": 358,
-          "endLine": 367,
+          "line": 359,
+          "endLine": 369,
           "signature": "class Generator(TypedDict)",
-          "docstring": "PT-BR: Origem de uma sequência de referência ou ajustada de mouse.\n\nEN: Provenance of a baseline or fitted mouse timeline."
+          "docstring": "PT-BR: Origem de uma sequência de referência ou de um perfil ajustado.\n\nEN: Provenance of a baseline or fitted profile timeline."
         },
         {
           "name": "Timeline",
           "kind": "class",
-          "line": 370,
-          "endLine": 379,
+          "line": 372,
+          "endLine": 381,
           "signature": "class Timeline(TypedDict)",
           "docstring": "PT-BR: Sequência versionada de eventos com semente, origem e retrato opcional das telas.\n\nEN: Versioned sequence of events with a seed, provenance, and optional display snapshot."
         },
         {
           "name": "PlanBundle",
           "kind": "class",
-          "line": 382,
-          "endLine": 388,
+          "line": 384,
+          "endLine": 390,
           "signature": "class PlanBundle(TypedDict)",
           "docstring": "PT-BR: Contêiner versionado de uma ou mais sequências independentes.\n\nEN: Versioned container for one or more independent timelines."
         },
         {
           "name": "PlanSummary",
           "kind": "class",
-          "line": 394,
-          "endLine": 406,
+          "line": 396,
+          "endLine": 408,
           "signature": "class PlanSummary(TypedDict)",
           "docstring": "PT-BR: Totais de eventos, duração, semente e origem de uma sequência.\n\nEN: Event totals, duration, seed, and provenance for one timeline."
         },
         {
           "name": "Dispatch",
           "kind": "class",
-          "line": 409,
-          "endLine": 418,
+          "line": 411,
+          "endLine": 420,
           "signature": "class Dispatch(TypedDict)",
           "docstring": "PT-BR: Resultado de envio com tempos planejado, tentado e finalizado em microssegundos.\n\nEN: Dispatch result with planned, attempted, and finished times in microseconds."
         },
         {
           "name": "Cleanup",
           "kind": "class",
-          "line": 421,
-          "endLine": 428,
+          "line": 423,
+          "endLine": 430,
           "signature": "class Cleanup(TypedDict)",
           "docstring": "PT-BR: Soltura tentada ao encerrar uma execução, com aceitação e erro opcional.\n\nEN: Release attempted while stopping a run, with its acceptance and optional error."
         },
         {
           "name": "PlaybackReport",
           "kind": "class",
-          "line": 431,
-          "endLine": 440,
+          "line": 433,
+          "endLine": 442,
           "signature": "class PlaybackReport(TypedDict)",
           "docstring": "PT-BR: Estado da execução, tempo decorrido, tempos de envio e resultados de limpeza.\n\nEN: Run status, elapsed time, dispatch timings, and cleanup outcomes."
         },
         {
           "name": "CollectionOptions",
           "kind": "class",
-          "line": 443,
-          "endLine": 450,
+          "line": 445,
+          "endLine": 452,
           "signature": "class CollectionOptions(TypedDict)",
           "docstring": "PT-BR: Arranjo alvo, nomes dos exercícios e seleção opcional de telas por arranjo.\n\nEN: Target display setup, exercise names, and optional per-layout display selection."
         },
         {
           "name": "CollectionManifest",
           "kind": "class",
-          "line": 453,
-          "endLine": 463,
+          "line": 455,
+          "endLine": 465,
           "signature": "class CollectionManifest(TypedDict)",
           "docstring": "PT-BR: ID da coleção, instante de criação, opções de captura e versões de armazenamento.\n\nEN: Collection ID, creation timestamp, capture options, and storage versions."
         },
         {
           "name": "CaptureSession",
           "kind": "class",
-          "line": 466,
-          "endLine": 480,
+          "line": 468,
+          "endLine": 482,
           "signature": "class CaptureSession(TypedDict)",
           "docstring": "PT-BR: Metadados da sessão com a origem do contador de desempenho do Windows e o retrato das telas.\n\nEN: Session metadata with the Windows performance counter origin and the display snapshot."
         },
         {
           "name": "Audit",
           "kind": "class",
-          "line": 483,
-          "endLine": 497,
+          "line": 485,
+          "endLine": 499,
           "signature": "class Audit(TypedDict)",
           "docstring": "PT-BR: Contagens para auditar candidatas ao ajuste, amostras bem-sucedidas, erros, exclusões e movimentos após cliques.\n\nEN: Counts used to audit fit candidates, successful samples, misses, exclusions, and post-click tails."
         },
         {
           "name": "CollectionInfo",
           "kind": "class",
-          "line": 500,
-          "endLine": 511,
+          "line": 502,
+          "endLine": 513,
           "signature": "class CollectionInfo(TypedDict)",
           "docstring": "PT-BR: Manifesto, sessões de captura, totais aproveitáveis e reconhecidos e avisos de recuperação.\n\nEN: Collection manifest, capture sessions, usable and recognized totals, and recovery warnings."
         },
         {
           "name": "CollectionModel",
           "kind": "class",
-          "line": 514,
-          "endLine": 520,
+          "line": 516,
+          "endLine": 522,
           "signature": "class CollectionModel(TypedDict)",
           "docstring": "PT-BR: Selecione um modelo ajustado pelo ID da coleção.\n\nEN: Select a fitted model using the collection ID."
         },
         {
           "name": "ModelFile",
           "kind": "class",
-          "line": 523,
-          "endLine": 529,
+          "line": 525,
+          "endLine": 531,
           "signature": "class ModelFile(TypedDict)",
           "docstring": "PT-BR: Selecione um arquivo JSON independente de modelo ajustado.\n\nEN: Select a standalone fitted model JSON file."
         },
         {
           "name": "Holdout",
           "kind": "class",
-          "line": 535,
-          "endLine": 548,
+          "line": 537,
+          "endLine": 550,
           "signature": "class Holdout(TypedDict)",
           "docstring": "PT-BR: Contagem de aproximações avaliadas, erros absolutos médios em milissegundos e trajetórias comparadas.\n\nEN: Scored approach counts, mean absolute timing errors in milliseconds, and comparison paths."
         },
         {
           "name": "ModelInfo",
           "kind": "class",
-          "line": 551,
-          "endLine": 563,
+          "line": 553,
+          "endLine": 565,
           "signature": "class ModelInfo(TypedDict)",
           "docstring": "PT-BR: Origem do perfil ajustado, auditoria, métricas de validação e dados do arranjo salvo.\n\nEN: Fitted profile provenance, audit, holdout metrics, and saved layout data."
         },
         {
           "name": "ScrollList",
           "kind": "class",
-          "line": 566,
-          "endLine": 573,
+          "line": 568,
+          "endLine": 575,
           "signature": "class ScrollList(TypedDict)",
           "docstring": "PT-BR: Índice do item de rolagem, altura da linha e deslocamento máximo em pixels físicos.\n\nEN: Scroll item index, row size, and maximum offset in physical pixels."
         },
         {
           "name": "MouseTarget",
           "kind": "class",
-          "line": 576,
-          "endLine": 591,
+          "line": 578,
+          "endLine": 593,
           "signature": "class MouseTarget(TypedDict)",
           "docstring": "PT-BR: Exercício de mouse ajustado, semente, início, alvo e geometria ou tempo do exercício.\n\nEN: Fitted mouse task, seed, start, target, and task-specific geometry or timing."
         },
         {
           "name": "ValidationRound",
           "kind": "class",
-          "line": 594,
-          "endLine": 603,
+          "line": 596,
+          "endLine": 605,
           "signature": "class ValidationRound(TypedDict)",
           "docstring": "PT-BR: Resultado das regras do jogo e contagens de eventos de uma rodada simulada.\n\nEN: Game scoring result and event counts for one simulated round."
         },
         {
           "name": "MouseValidation",
           "kind": "class",
-          "line": 606,
-          "endLine": 614,
+          "line": 608,
+          "endLine": 616,
           "signature": "class MouseValidation(TypedDict)",
           "docstring": "PT-BR: Arranjo, instante do modelo, resultados por rodada e pacote de planos gerado.\n\nEN: Layout, model timestamp, per-round results, and the generated plan bundle."
+        },
+        {
+          "name": "_ProfileOptions",
+          "kind": "class",
+          "line": 619,
+          "endLine": 625,
+          "signature": "class _ProfileOptions(TypedDict)",
+          "docstring": "PT-BR: Dispositivo do perfil e diretório opcional de coleções.\n\nEN: Profile device and optional collection directory."
+        },
+        {
+          "name": "TrainProfile",
+          "kind": "class",
+          "line": 628,
+          "endLine": 635,
+          "signature": "class TrainProfile(_ProfileOptions)",
+          "docstring": "PT-BR: Treine com uma coleção e um perfil base opcional.\n\nEN: Fit a collection from scratch or refine an optional base profile."
+        },
+        {
+          "name": "ImportProfile",
+          "kind": "class",
+          "line": 638,
+          "endLine": 645,
+          "signature": "class ImportProfile(_ProfileOptions)",
+          "docstring": "PT-BR: Instale um perfil salvo em uma coleção.\n\nEN: Install a saved profile into a collection."
+        },
+        {
+          "name": "ExportProfile",
+          "kind": "class",
+          "line": 648,
+          "endLine": 655,
+          "signature": "class ExportProfile(_ProfileOptions)",
+          "docstring": "PT-BR: Grave o perfil escolhido em um arquivo portátil.\n\nEN: Write the selected profile to a portable file."
+        },
+        {
+          "name": "InspectProfile",
+          "kind": "class",
+          "line": 658,
+          "endLine": 664,
+          "signature": "class InspectProfile(_ProfileOptions)",
+          "docstring": "PT-BR: Consulte os metadados do perfil escolhido.\n\nEN: Inspect the selected profile's metadata."
+        },
+        {
+          "name": "PlanProfile",
+          "kind": "class",
+          "line": 667,
+          "endLine": 674,
+          "signature": "class PlanProfile(_ProfileOptions)",
+          "docstring": "PT-BR: Planeje com um perfil de teclado ou toque.\n\nEN: Plan with a fitted keyboard or touch profile."
+        },
+        {
+          "name": "ProfileInfo",
+          "kind": "class",
+          "line": 680,
+          "endLine": 688,
+          "signature": "class ProfileInfo(TypedDict)",
+          "docstring": "PT-BR: Dispositivo, origem, tempo de ajuste e quantidade de rodadas do perfil.\n\nEN: Profile device, collection, fit timestamp, and fitted round count."
         }
       ],
       "coverage": "python-ast"
     },
     {
       "path": "packages/typescript/src/index.ts",
-      "sha256": "518eaaabb60803f9b5132fb5db5368d5f5b267272f3bf191fa84de0e4e035f64",
+      "sha256": "ec8645fd8bb808fd8ab559c8cabcbe301b9eb40cb8f2dd01750b5a583ebffa47",
       "language": "ts",
       "symbols": [
         {
@@ -804,100 +868,107 @@
           "docstring": "  /**\n   * PT-BR: Grave a coleção selecionada em um arquivo JSON Lines no caminho informado.\n   * EN: Write the selected collection to a JSON Lines file at the given path.\n   */"
         },
         {
-          "name": "Mimetism.trainMouse",
+          "name": "Mimetism.profile",
           "kind": "method",
           "line": 273,
+          "signature": "profile(request: ProfileRequest): Promise<ProfileInfo | Timeline>",
+          "docstring": "  /**\n   * PT-BR: Treine, importe, exporte, consulte ou use um perfil pessoal de entrada.\n   * EN: Train, import, export, inspect, or use a personal input profile.\n   */"
+        },
+        {
+          "name": "Mimetism.trainMouse",
+          "kind": "method",
+          "line": 281,
           "signature": "trainMouse(collectionId: string): Promise<ModelInfo>",
           "docstring": "  /**\n   * PT-BR: Ajuste um perfil de mouse a partir da coleção, salve-o e retorne os metadados.\n   * EN: Fit a mouse profile from the collection, save it, and return its metadata.\n   */"
         },
         {
           "name": "Mimetism.mouseModel",
           "kind": "method",
-          "line": 281,
+          "line": 289,
           "signature": "mouseModel(model: ModelSource, options: { layout?: Layout } = {}): Promise<ModelInfo>",
           "docstring": "  /**\n   * PT-BR: Leia os metadados do perfil. Ao informar um arranjo, retorne também as condições ajustadas disponíveis para ele.\n   * EN: Read profile metadata. A supplied layout also returns the available fitted conditions for it.\n   */"
         },
         {
           "name": "Mimetism.planMouse",
           "kind": "method",
-          "line": 289,
+          "line": 297,
           "signature": "planMouse(model: ModelSource, target: MouseTarget): Promise<Timeline>",
           "docstring": "  /**\n   * PT-BR: Gere uma sequência de mouse ajustada a partir de um modelo e de um alvo em pixels físicos.\n   * EN: Generate a fitted mouse timeline from a model and a target in physical desktop pixels.\n   */"
         },
         {
           "name": "Mimetism.validateMouse",
           "kind": "method",
-          "line": 297,
+          "line": 305,
           "signature": "validateMouse(model: ModelSource, options: ValidationOptions = {}): Promise<MouseValidation>",
           "docstring": "  /**\n   * PT-BR: Avalie de 1 a 50 rodadas com semente pelas regras do jogo e retorne resultados e planos.\n   * EN: Score a seeded batch of 1 to 50 modeled rounds against the game rules and return outcomes and plans.\n   */"
         },
         {
           "name": "Mimetism.savedInferencePlans",
           "kind": "method",
-          "line": 305,
+          "line": 313,
           "signature": "savedInferencePlans(collectionId: string, options: { layout?: Layout } = {}): Promise<PlanBundle>",
           "docstring": "  /**\n   * PT-BR: Leia as sequências de validação salvas. Informe um arranjo compatível para recuperar um relatório antigo.\n   * EN: Read a collection's saved validation timelines. Supply a matching layout when recovering a legacy report.\n   */"
         },
         {
           "name": "Mimetism.layout",
           "kind": "method",
-          "line": 315,
+          "line": 323,
           "signature": "layout(): Promise<Layout>",
           "docstring": "  /**\n   * PT-BR: Leia a geometria, a escala e os recursos de toque das telas atuais do Windows.\n   * EN: Read the current Windows display geometry, scaling, and touch capabilities.\n   */"
         },
         {
           "name": "Mimetism.cursorPosition",
           "kind": "method",
-          "line": 320,
+          "line": 328,
           "signature": "cursorPosition(): Promise<Point>",
           "docstring": "  /**\n   * PT-BR: Leia a posição do cursor em pixels físicos com sinal.\n   * EN: Read the cursor in signed physical desktop pixels.\n   */"
         },
         {
           "name": "Mimetism.exampleRecipe",
           "kind": "method",
-          "line": 325,
+          "line": 333,
           "signature": "exampleRecipe(): Promise<Recipe>",
           "docstring": "  /**\n   * PT-BR: Crie uma receita de referência editável para a tela principal atual.\n   * EN: Create an editable baseline recipe for the current primary display.\n   */"
         },
         {
           "name": "Mimetism.plan",
           "kind": "method",
-          "line": 330,
+          "line": 338,
           "signature": "plan(recipe: Recipe): Promise<Timeline>",
           "docstring": "  /**\n   * PT-BR: Gere uma sequência validada a partir de uma receita ordenada com semente.\n   * EN: Generate a validated timeline from an ordered, seeded recipe.\n   */"
         },
         {
           "name": "Mimetism.loadPlan",
           "kind": "method",
-          "line": 335,
+          "line": 343,
           "signature": "loadPlan(path: string): Promise<Plan>",
           "docstring": "  /**\n   * PT-BR: Leia e valide uma sequência ou um pacote de um arquivo JSON.\n   * EN: Read and validate a single timeline or bundle from a JSON file.\n   */"
         },
         {
           "name": "Mimetism.savePlan",
           "kind": "method",
-          "line": 340,
+          "line": 348,
           "signature": "savePlan(plan: Plan, path: string): Promise<void>",
           "docstring": "  /**\n   * PT-BR: Valide e grave uma sequência de eventos ou um pacote em arquivo JSON.\n   * EN: Validate and write an event timeline or bundle to a JSON file.\n   */"
         },
         {
           "name": "Mimetism.inspect",
           "kind": "method",
-          "line": 346,
+          "line": 354,
           "signature": "inspect(plan: PlanSource, options: RoundOptions = {}): Promise<PlanSummary[]>",
           "docstring": "  /**\n   * PT-BR: Resuma todos os planos da entrada ou selecione um pelo número de rodada a partir de um.\n   * EN: Summarize every plan in the input or select one by its one-based round number.\n   */"
         },
         {
           "name": "Mimetism.dryRun",
           "kind": "method",
-          "line": 354,
+          "line": 362,
           "signature": "dryRun(plan: PlanSource, options: RoundOptions = {}): Promise<PlaybackReport>",
           "docstring": "  /**\n   * PT-BR: Execute uma sequência com relógio virtual e retorne o relatório sem enviar entradas ao desktop.\n   * EN: Run a timeline against a virtual clock and return its dispatch report without sending desktop input.\n   */"
         },
         {
           "name": "Mimetism.play",
           "kind": "method",
-          "line": 362,
+          "line": 370,
           "signature": "play(plan: PlanSource, options: PlayOptions): Promise<PlaybackReport>",
           "docstring": "  /**\n   * PT-BR: Envie uma sequência à janela Windows identificada em primeiro plano. Sinalize cancelamento para parar e tentar soltar entradas ativas.\n   * EN: Send a timeline to the named foreground Windows window. Signal cancellation to stop and attempt releases.\n   */"
         }
@@ -906,7 +977,7 @@
     },
     {
       "path": "packages/typescript/src/types.ts",
-      "sha256": "482dfaa91a21a201688c0eb412f210f6452cb6248ab97db6ff2c63e84bd81c65",
+      "sha256": "c35f595ed30328cd5a6c0c500631240cfe44718e04e75d801b321e39fd93d3cc",
       "language": "ts",
       "symbols": [
         {
@@ -1053,148 +1124,169 @@
           "name": "Generator",
           "kind": "class",
           "line": 156,
-          "signature": "export type Generator =\n  | { kind: \"baseline\"; version: number }\n  | {\n      kind: \"mouse_model\"; version: number; trained_unix_ms: number;\n      fitted_layout_key: string; condition: MouseCondition;\n    }",
-          "docstring": "/**\n * PT-BR: Origem de uma sequência de referência ou ajustada de mouse.\n * EN: Provenance of a baseline or fitted mouse timeline.\n */"
+          "signature": "export type Generator =\n  | { kind: \"baseline\"; version: number }\n  | { kind: \"timing_profile\"; version: number; device: InputDevice; trained_unix_ms: number }\n  | {\n      kind: \"mouse_model\"; version: number; trained_unix_ms: number;\n      fitted_layout_key: string; condition: MouseCondition;\n    }",
+          "docstring": "/**\n * PT-BR: Origem de uma sequência de referência ou de um perfil ajustado.\n * EN: Provenance of a baseline or fitted profile timeline.\n */"
         },
         {
           "name": "Timeline",
           "kind": "class",
-          "line": 167,
+          "line": 168,
           "signature": "export interface Timeline",
           "docstring": "/**\n * PT-BR: Sequência versionada de eventos com semente, origem e retrato opcional das telas.\n * EN: Versioned sequence of events with a seed, provenance, and optional display snapshot.\n */"
         },
         {
           "name": "PlanBundle",
           "kind": "class",
-          "line": 172,
+          "line": 173,
           "signature": "export interface PlanBundle",
           "docstring": "/**\n * PT-BR: Contêiner versionado de uma ou mais sequências independentes.\n * EN: Versioned container for one or more independent timelines.\n */"
         },
         {
           "name": "Plan",
           "kind": "class",
-          "line": 177,
+          "line": 178,
           "signature": "export type Plan = Timeline | PlanBundle",
           "docstring": "/**\n * PT-BR: Uma sequência validada ou um pacote de sequências.\n * EN: A validated timeline or a bundle of timelines.\n */"
         },
         {
           "name": "PlanSource",
           "kind": "class",
-          "line": 182,
+          "line": 183,
           "signature": "export type PlanSource = Plan | string",
           "docstring": "/**\n * PT-BR: Um plano em memória ou o caminho de um arquivo de plano JSON.\n * EN: An inline plan or the path to a JSON plan file.\n */"
         },
         {
           "name": "PlanSummary",
           "kind": "class",
-          "line": 187,
+          "line": 188,
           "signature": "export interface PlanSummary",
           "docstring": "/**\n * PT-BR: Totais de eventos, duração, semente e origem de uma sequência.\n * EN: Event totals, duration, seed, and provenance for one timeline.\n */"
         },
         {
           "name": "Dispatch",
           "kind": "class",
-          "line": 202,
+          "line": 203,
           "signature": "export interface Dispatch",
           "docstring": "/**\n * PT-BR: Resultado de envio com tempos planejado, tentado e finalizado em microssegundos.\n * EN: Dispatch result with planned, attempted, and finished times in microseconds.\n */"
         },
         {
           "name": "Cleanup",
           "kind": "class",
-          "line": 213,
+          "line": 214,
           "signature": "export interface Cleanup",
           "docstring": "/**\n * PT-BR: Soltura tentada ao encerrar uma execução, com aceitação e erro opcional.\n * EN: Release attempted while stopping a run, with its acceptance and optional error.\n */"
         },
         {
           "name": "PlaybackReport",
           "kind": "class",
-          "line": 218,
+          "line": 219,
           "signature": "export interface PlaybackReport",
           "docstring": "/**\n * PT-BR: Estado da execução, tempo decorrido, tempos de envio e resultados de limpeza.\n * EN: Run status, elapsed time, dispatch timings, and cleanup outcomes.\n */"
         },
         {
           "name": "CollectionOptions",
           "kind": "class",
-          "line": 230,
+          "line": 231,
           "signature": "export interface CollectionOptions",
           "docstring": "/**\n * PT-BR: Arranjo alvo, nomes dos exercícios e seleção opcional de telas por arranjo.\n * EN: Target display setup, exercise names, and optional per-layout display selection.\n */"
         },
         {
           "name": "CollectionManifest",
           "kind": "class",
-          "line": 239,
+          "line": 240,
           "signature": "export interface CollectionManifest",
           "docstring": "/**\n * PT-BR: ID da coleção, instante de criação, opções de captura e versões de armazenamento.\n * EN: Collection ID, creation timestamp, capture options, and storage versions.\n */"
         },
         {
           "name": "CaptureSession",
           "kind": "class",
-          "line": 251,
+          "line": 252,
           "signature": "export interface CaptureSession",
           "docstring": "/**\n * PT-BR: Metadados da sessão com a origem do contador de desempenho do Windows e o retrato das telas.\n * EN: Session metadata with the Windows performance counter origin and the display snapshot.\n */"
         },
         {
           "name": "Audit",
           "kind": "class",
-          "line": 267,
+          "line": 268,
           "signature": "export interface Audit",
           "docstring": "/**\n * PT-BR: Contagens para auditar candidatas ao ajuste, amostras bem-sucedidas, erros, exclusões e movimentos após cliques.\n * EN: Counts used to audit fit candidates, successful samples, misses, exclusions, and post-click tails.\n */"
         },
         {
           "name": "CollectionInfo",
           "kind": "class",
-          "line": 283,
+          "line": 284,
           "signature": "export interface CollectionInfo",
           "docstring": "/**\n * PT-BR: Manifesto, sessões de captura, totais aproveitáveis e reconhecidos e avisos de recuperação.\n * EN: Collection manifest, capture sessions, usable and recognized totals, and recovery warnings.\n */"
         },
         {
           "name": "ModelSource",
           "kind": "class",
-          "line": 296,
+          "line": 297,
           "signature": "export type ModelSource = { kind: \"collection\"; collection_id: string } | { kind: \"file\"; path: string }",
           "docstring": "/**\n * PT-BR: Um modelo indicado pelo ID da coleção ou pelo caminho de um JSON independente.\n * EN: A model selected by collection ID or by standalone JSON file path.\n */"
         },
         {
           "name": "Holdout",
           "kind": "class",
-          "line": 301,
+          "line": 302,
           "signature": "export interface Holdout",
           "docstring": "/**\n * PT-BR: Contagem de aproximações avaliadas, erros absolutos médios em milissegundos e trajetórias comparadas.\n * EN: Scored approach counts, mean absolute timing errors in milliseconds, and comparison paths.\n */"
         },
         {
           "name": "ModelInfo",
           "kind": "class",
-          "line": 316,
+          "line": 317,
           "signature": "export interface ModelInfo",
           "docstring": "/**\n * PT-BR: Origem do perfil ajustado, auditoria, métricas de validação e dados do arranjo salvo.\n * EN: Fitted profile provenance, audit, holdout metrics, and saved layout data.\n */"
         },
         {
           "name": "ScrollList",
           "kind": "class",
-          "line": 330,
+          "line": 331,
           "signature": "export interface ScrollList",
           "docstring": "/**\n * PT-BR: Índice do item de rolagem, altura da linha e deslocamento máximo em pixels físicos.\n * EN: Scroll item index, row size, and maximum offset in physical pixels.\n */"
         },
         {
           "name": "MouseTarget",
           "kind": "class",
-          "line": 335,
+          "line": 336,
           "signature": "export interface MouseTarget",
           "docstring": "/**\n * PT-BR: Exercício de mouse ajustado, semente, início, alvo e geometria ou tempo do exercício.\n * EN: Fitted mouse task, seed, start, target, and task-specific geometry or timing.\n */"
         },
         {
           "name": "ValidationRound",
           "kind": "class",
-          "line": 352,
+          "line": 353,
           "signature": "export interface ValidationRound",
           "docstring": "/**\n * PT-BR: Resultado das regras do jogo e contagens de eventos de uma rodada simulada.\n * EN: Game scoring result and event counts for one simulated round.\n */"
         },
         {
           "name": "MouseValidation",
           "kind": "class",
-          "line": 363,
+          "line": 364,
           "signature": "export interface MouseValidation",
           "docstring": "/**\n * PT-BR: Arranjo, instante do modelo, resultados por rodada e pacote de planos gerado.\n * EN: Layout, model timestamp, per-round results, and the generated plan bundle.\n */"
+        },
+        {
+          "name": "InputDevice",
+          "kind": "class",
+          "line": 376,
+          "signature": "export type InputDevice = \"mouse\" | \"keyboard\" | \"touch\"",
+          "docstring": "/**\n * PT-BR: Dispositivo representado pelo perfil pessoal.\n * EN: Device represented by a personal profile.\n */"
+        },
+        {
+          "name": "ProfileRequest",
+          "kind": "class",
+          "line": 382,
+          "signature": "export type ProfileRequest = { device: InputDevice; data_dir?: string } & (\n  | { action: \"train\"; collection_id: string; base?: ModelSource }\n  | { action: \"import\"; collection_id: string; path: string }\n  | { action: \"export\"; model: ModelSource; path: string }\n  | { action: \"inspect\"; model: ModelSource }\n  | { action: \"plan\"; model: ModelSource; recipe: Recipe }\n)",
+          "docstring": "/**\n * PT-BR: Operação de perfil para treinar, importar, exportar, consultar ou planejar.\n * EN: Profile operation for training, import, export, inspection, or planning.\n */"
+        },
+        {
+          "name": "ProfileInfo",
+          "kind": "class",
+          "line": 394,
+          "signature": "export interface ProfileInfo",
+          "docstring": "/**\n * PT-BR: Metadados e quantidade de rodadas do perfil ajustado.\n * EN: Fitted profile metadata and round count.\n */"
         }
       ],
       "coverage": "reviewed-external-inventory"
@@ -1211,13 +1303,13 @@
       },
       {
         "path": "Cargo.lock",
-        "sha256": "e4560580d1ddd46073843679af8e140c50460a6fadaa51f5f33bb4b62bc361ab",
+        "sha256": "d543a7b13af9600da8b1bedd17ed5bb102e9c399bd51e4ac790a99fa143271f1",
         "bytes": 19878,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "Cargo.toml",
-        "sha256": "10835c0c0e8beb7e531b4c1c97def404ae58ac2b7bfa58714892fe1acef1dba0",
+        "sha256": "d57c8071d41362226dfbad91ed9f340a14b9e3a0bc47d7cc0d5005891e8139ef",
         "bytes": 1031,
         "reason": "cited outside source ownership roots"
       },
@@ -1229,13 +1321,13 @@
       },
       {
         "path": "README.md",
-        "sha256": "35462b83c5d31291a0b17d0517ac6f787ddd544718bbc6050de1eb5759458377",
-        "bytes": 5085,
+        "sha256": "fce2eafe3d92d7c7de232d3501d53313097563a8b02c2f692475d3141ac6e12d",
+        "bytes": 6161,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "integrations/mcp/manifest.json",
-        "sha256": "c8c8376486673721b5d7be9a287f6ed406c1bba2d9590d5b1c2e5053a414e7ea",
+        "sha256": "878de93705d2f92bf3ba7908714844c7f391f06cf0ff48a7f17e21b95d4f4854",
         "bytes": 894,
         "reason": "cited outside source ownership roots"
       },
@@ -1247,7 +1339,7 @@
       },
       {
         "path": "packages/python/pyproject.toml",
-        "sha256": "39e30798950cb0e7c52e1044bdf4c94f6b97ba67184569a526d66162b1e4ada6",
+        "sha256": "1bc5417ad3758a5887a72e7daece088af84aa3e193f5fda5f577d9aa7715c85c",
         "bytes": 532,
         "reason": "cited outside source ownership roots"
       },
@@ -1264,7 +1356,7 @@
       },
       {
         "path": "packages/typescript/package.json",
-        "sha256": "70eb117bd482e64db948ecc029b99407df7bb2605b40242eaf98b51ffca9caa5",
+        "sha256": "f24fa09d6674c5f47d02f29270d501a0c75cd52d512842af01bc3b1913e10242",
         "bytes": 609,
         "reason": "cited outside source ownership roots"
       },
@@ -1281,6 +1373,12 @@
         "reason": "cited outside source ownership roots"
       },
       {
+        "path": "scripts/build_windows_release.py",
+        "sha256": "a0a3b818adb6747a21678686c5e2795111efe2107e20f6f42e39d77337d19b26",
+        "bytes": 2151,
+        "reason": "cited outside source ownership roots"
+      },
+      {
         "path": "scripts/finalize_docs.py",
         "sha256": "9f589839c37750a639cb4ae8cc516ac84bb49dd456b9bc2c3fb36efccbd89277",
         "bytes": 1398,
@@ -1294,20 +1392,20 @@
       },
       {
         "path": "src/commands.rs",
-        "sha256": "6ef8c5bb15483acf8c3ffbf9288a5384ca53999f017cf91c7ec9e4589e98df81",
-        "bytes": 8795,
+        "sha256": "85b2b61aa1b7b44a17d419a54447a1118fc9f3c83841a52d5910b1c93e70359c",
+        "bytes": 9356,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "src/lib.rs",
-        "sha256": "1392c320fc6a3ab8ed00c75694518b2f2d8b97a8319a4c9647de5c07d5e83fc2",
-        "bytes": 69,
+        "sha256": "cc68e3769b6e5a4ab0e9d8d337a063ad78079cbdd87ef9f0d155341c0fcda981",
+        "bytes": 87,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "src/mcp.rs",
-        "sha256": "249780c3b936ce769784e2f9091bea448970bbc7ba047a07683eaa7a87b027a4",
-        "bytes": 13356,
+        "sha256": "7b53ddfb10188e71a7e253389102214e26ec1896d819a16a0bf09d929a2061da",
+        "bytes": 13791,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -1318,14 +1416,14 @@
       },
       {
         "path": "src/planner.rs",
-        "sha256": "a93d8d744d3b935239c676e84c0f91c53ed8c743f4c64999a601a2086c5d6a27",
-        "bytes": 20807,
+        "sha256": "9ef5aad474c3a585df9866cf044dd618d568cf4276b677b61bb199985dc78ecc",
+        "bytes": 23135,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "src/planner/typing.rs",
-        "sha256": "f804a43e9990a0c1270d7045606aa5efd69dcc033c7184fe4556bdc4047215ee",
-        "bytes": 15041,
+        "sha256": "327f8a1dcbeeaf16f2352ea7df151ce747528d5b90fb086936eee0437f1a4d05",
+        "bytes": 15373,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -1336,8 +1434,8 @@
       },
       {
         "path": "src/platform/mod.rs",
-        "sha256": "d6ce27d7baff5df422b7711ac7b6f91d8cdb60f9d02a4297f4317f4f3070cbf1",
-        "bytes": 77582,
+        "sha256": "085c3351d406c7b05056b46f8c38d4919c7daa953dff2d2e5cbc694ec731335c",
+        "bytes": 79534,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -1348,8 +1446,8 @@
       },
       {
         "path": "src/platform/paint/dashboard.rs",
-        "sha256": "22cd0e0880bf2b6c2bb5eee02fac414055b9f5445290221bdc086a244bca6d3e",
-        "bytes": 21242,
+        "sha256": "a9be6bef04240c33133666df1078f667bfba637ee4b48f34d60cf5323d0c7f0b",
+        "bytes": 25438,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -1366,14 +1464,26 @@
       },
       {
         "path": "src/platform/trainer.rs",
-        "sha256": "28b200ffc620bc8a7e8c9f2087003865bbcf0b0d94f35e4bee0860102e1ee42c",
-        "bytes": 8730,
+        "sha256": "a0403070990b035a2c3ef1992ec12e5ad08b3920872492617d4c7cea7b9d2ee2",
+        "bytes": 15535,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "src/platform/win.rs",
         "sha256": "e506d1a4ccf7eed802cb2fd63118331c62058536e0821f420be17d84a2b5680f",
         "bytes": 16637,
+        "reason": "cited outside source ownership roots"
+      },
+      {
+        "path": "src/profile_store.rs",
+        "sha256": "549ccc2d3cbacb5acf75290faf2afefd56bfdb2e749dd017df604fe37b955f9c",
+        "bytes": 14063,
+        "reason": "cited outside source ownership roots"
+      },
+      {
+        "path": "src/profiles.rs",
+        "sha256": "99e2629601c484346749b647bab6e081a2184bdffd9db2701de2a342b2644770",
+        "bytes": 4587,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -1384,8 +1494,8 @@
       },
       {
         "path": "src/sdk.rs",
-        "sha256": "1082a404583c87df295fbd02b585e6516bc81ca8f22f97ff9e8d61438e8028a5",
-        "bytes": 18197,
+        "sha256": "d8f8e8492f4ceb0d667995bb0c2234ec9732a10aa72a6219ad5a1915fc921a44",
+        "bytes": 18572,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -1396,38 +1506,50 @@
       },
       {
         "path": "src/timeline.rs",
-        "sha256": "7a0f87c35af9962c9ce2bee2721234902030aa518ee2e956e4b1e8253b5d7084",
-        "bytes": 12286,
+        "sha256": "26220c30a8061918cbb9320382fb5e895c11759ae05e82b16ee5e7ed1d3d2eba",
+        "bytes": 12430,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "src/training.rs",
-        "sha256": "9358b251a7f2a0b26815a39391a0dcf9b34881ca47b95dcdce5ee602cd5c2527",
-        "bytes": 39753,
+        "sha256": "20bc8f6cefd66edc7279c76c6ec26ec8f477acf24e2521bc1f1a9bc490adaa22",
+        "bytes": 45041,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "tests/sdk_node.mjs",
-        "sha256": "87ca22f4052f569be07dc98bad6b48290d3fb0d49ccdf0fd25874a38e05b9051",
-        "bytes": 4256,
+        "sha256": "34e8dbf4a10adfcb45130f27bb2fcccdf361d1d3b24eed094b6417b7786aca82",
+        "bytes": 4352,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "tests/sdk_python.py",
-        "sha256": "68d65ef68bf0343f82f5fd7eb0ea55b678ed8f78a55695519e62b679c43d5e76",
-        "bytes": 9528,
+        "sha256": "2d9b01664ef333d7dc0b32b3ecb9ee6f48fd4800d678d5c81eed24e05374d575",
+        "bytes": 9632,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "tests/sdk_types.ts",
-        "sha256": "9b46b9611c6285f5bb78ac1b6965e8435edc686232ae4536ea05bf2591e2d446",
-        "bytes": 948,
+        "sha256": "2c429236e4ef2bfac8780b4179c32a2974efc6faff7382fc81520159dd48c550",
+        "bytes": 1318,
         "reason": "cited outside source ownership roots"
       },
       {
         "path": "tests/test_mcp.py",
-        "sha256": "46b9c4901dfc4f2ff87b215ccafea4d9806dbc039765b830ee3118710d2e4c09",
-        "bytes": 10554,
+        "sha256": "07a5a6e3751e9c458507de8d05b1825d165ffd91e301eed449537a146f49ee6f",
+        "bytes": 10681,
+        "reason": "cited outside source ownership roots"
+      },
+      {
+        "path": "tests/test_profile_app.py",
+        "sha256": "337ecd57a00889e7cafd39860cc413a610078e2a07d5e5ddaeabd9d403afe665",
+        "bytes": 10455,
+        "reason": "cited outside source ownership roots"
+      },
+      {
+        "path": "tests/test_profiles.py",
+        "sha256": "79f4e530ab1f1f0836d8c845c8f2aa3d3a8d8e823bf092a6bdc67e3aaa632f07",
+        "bytes": 8031,
         "reason": "cited outside source ownership roots"
       },
       {
@@ -1437,7 +1559,7 @@
         "reason": "cited outside source ownership roots"
       }
     ],
-    "symbols": 155,
+    "symbols": 167,
     "skippedCount": 1,
     "redactedSkipped": null,
     "skipped": [

@@ -9,7 +9,7 @@
 | Touch | Tap, double-tap, hold, drag and drop, flick, pan, edge swipe, and two- or three-finger exercises. | Seeded taps, strokes, flicks, and combined two-finger pinch, spread, rotate, and pan. Custom timelines allow additional contacts within backend limits. |
 | Mixed | Dropdown selection and focus-and-type exercises. | Sequences combine mouse, keyboard, and touch in caller-specified order. The caller supplies target geometry and waits. |
 
-The built-in fit is for mouse input. Keyboard and touch captures are available for analysis and export and use seeded baseline behavior in generated recipes. A general dropdown discovery or selection API is described in the design proposal as future work.
+The mouse fit learns trajectories and timing. Keyboard and touch profiles learn timing from captured rounds. Seeded recipes remain available for planning before training. A general dropdown discovery API remains in the design proposal.
 
 ## Sources
 

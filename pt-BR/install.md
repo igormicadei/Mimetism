@@ -19,13 +19,13 @@ python scripts/build_packages.py
 
 ## Instale os artefatos dos SDKs
 
-Execute o comando correspondente no projeto consumidor com o caminho para o artefato compilado. Os comandos abaixo usam caminhos relativos à raiz do repositório Mimetism na versão 0.2.0 dos SDKs. Ambos localizam o executável incluído por padrão. Informe um executável alternativo para desenvolver com uma compilação local compatível.
+Execute o comando correspondente no projeto consumidor com o caminho para o artefato compilado. Os comandos abaixo usam caminhos relativos à raiz do repositório Mimetism na versão 0.3.0 dos SDKs. Ambos localizam o executável incluído por padrão. Informe um executável alternativo para desenvolver com uma compilação local compatível.
 
 Instale no ambiente Python ou projeto Node.js escolhido
 
 ```powershell
-python -m pip install .\dist\mimetism-0.2.0-py3-none-win_amd64.whl
-npm install .\dist\mimetism-0.2.0.tgz
+python -m pip install .\dist\mimetism-0.3.0-py3-none-win_amd64.whl
+npm install .\dist\mimetism-0.3.0.tgz
 ```
 
 Remova o SDK Python com python -m pip uninstall mimetism ou o SDK Node.js com npm uninstall mimetism. As coleções ficam em arquivos no diretório de dados do Windows e podem ser copiadas ou removidas de forma independente.

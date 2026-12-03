@@ -9,7 +9,7 @@
 | Toque | Toque, toque duplo, pressão prolongada, arrastar e soltar, deslize rápido, deslocamento, gesto de borda e exercícios de dois ou três dedos. | Toques, traços, deslizes rápidos e combinações de pinça, expansão, rotação e deslocamento com dois dedos. Sequências personalizadas aceitam contatos adicionais dentro dos limites do backend. |
 | Misto | Seleção em lista suspensa e exercícios de focar e digitar. | As sequências combinam mouse, teclado e toque na ordem fornecida pelo chamador. O chamador informa a geometria dos alvos e as esperas. |
 
-O ajuste integrado cobre entradas de mouse. As capturas de teclado e toque podem ser analisadas e exportadas, e as receitas geradas usam comportamentos de referência com semente para esses dispositivos. A proposta de design descreve uma futura API genérica de descoberta ou seleção em listas suspensas.
+O ajuste de mouse aprende trajetórias e tempos. Perfis de teclado e toque aprendem tempos com rodadas capturadas. Receitas com semente continuam disponíveis antes do treino. A descoberta de listas suspensas consta na proposta de design.
 
 ## Fontes
 

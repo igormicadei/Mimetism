@@ -14,10 +14,13 @@
 | mimetism.exe play PLAN.json --window-title TITLE [--round N] [--report REPORT.json] | Reproduz uma rodada com entradas nativas do Windows e gera um relatório de envio. |
 | mimetism.exe mcp [--data-dir DIRECTORY] | Executa o servidor MCP stdio no Windows quando compilado com o recurso mcp. |
 | mimetism.exe --help | Mostra a sintaxe dos comandos. |
+| mimetism.exe profile REQUEST.json [OUTPUT.json] | Executa um comando JSON de perfil como treino, importação, exportação ou planejamento. |
 
 Ao usar o executável de subsistema gráfico em scripts PowerShell, encaminhe a saída para Out-Host para aguardar a conclusão antes do próximo comando. Use um arquivo de relatório para saída estruturada. O comando play retorna um código de falha quando o relatório indica que a execução não foi concluída.
 
 [Configuração e referência de ferramentas MCP](mcp.md)
+
+[Exemplos de comandos de perfil](profiles.md)
 
 ## Estrutura de sequência e eventos
 

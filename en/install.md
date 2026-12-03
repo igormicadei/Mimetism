@@ -19,13 +19,13 @@ python scripts/build_packages.py
 
 ## Install the SDK artifacts
 
-Run the appropriate command in your consuming project with the path to the artifact you built. The commands below show paths from the Mimetism repository root at SDK version 0.2.0. Both SDKs resolve the bundled executable by default. Supply an executable override when developing against a compatible local build.
+Run the appropriate command in your consuming project with the path to the artifact you built. The commands below show paths from the Mimetism repository root at SDK version 0.3.0. Both SDKs resolve the bundled executable by default. Supply an executable override when developing against a compatible local build.
 
 Install in the selected Python environment or Node.js project
 
 ```powershell
-python -m pip install .\dist\mimetism-0.2.0-py3-none-win_amd64.whl
-npm install .\dist\mimetism-0.2.0.tgz
+python -m pip install .\dist\mimetism-0.3.0-py3-none-win_amd64.whl
+npm install .\dist\mimetism-0.3.0.tgz
 ```
 
 Remove the Python SDK with python -m pip uninstall mimetism or the Node.js SDK with npm uninstall mimetism. Collections are files in the Windows data root and can be backed up or removed independently.

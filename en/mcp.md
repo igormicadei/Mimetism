@@ -116,10 +116,13 @@ MCP clients using JavaScript number values can represent seeds exactly up to 900
 | train_mouse, mouse_model | Fit a mouse profile from a collection or inspect fitted conditions and holdout statistics. Training can replace mouse-model.json. |
 | plan_mouse, validate_mouse, saved_inference_plans | Plan a fitted mouse task, score simulated rounds, or load a saved inference bundle. Model references accept a collection ID or a standalone model file as indicated by each tool. |
 | play | Send real mouse, keyboard, or touch input to the named foreground Windows window. Returns a dispatch report. |
+| profile | Train fresh or refine a mouse, keyboard, or touch profile. Import, export, inspect, or plan from a compatible file or collection. |
 
 Paths refer to files on the Windows computer running the MCP server. Relative paths use the server process’s working directory. The host receives the runtime’s structured result or an isError tool result with a message. The application’s data directory write lock applies to collection creation and model fitting.
 
 [Shared data shapes for collections, models, and plans](api.md)
+
+[Profile training and exchange](profiles.md)
 
 ## Run a plan in a test window
 

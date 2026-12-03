@@ -2,7 +2,7 @@
 
 ## Train model
 
-1. Select a saved collection and open Train model. Choose Train mouse model after recording successful mouse exercises.
+1. Select a saved collection and open Train model. Choose Train fresh after recording successful mouse exercises.
 2. Review recorded and fitted samples, the mouse path, and timing on held-out data when available. Save more samples for conditions that lack coverage.
 
 ![Train model dashboard with sample counts, trajectory and holdout timing](../assets/train.png)
@@ -12,6 +12,8 @@ Train model shows the number of fitted samples and the holdout timing errors in 
 The CPU trainer audits trial streams and fits recognized mouse rounds. The profile estimates approach timing from movement distance and target size, adapts recorded paths and samples timings for press, release, scroll, and post-click motion where captured. It saves mouse-model.json in the collection. It uses statistical fits and templates without CUDA.
 
 When a session split is available the trainer evaluates timing on the latest session using earlier data, then refits with the usable successful rounds. Cue-to-action, movement, and button-hold values are mean absolute errors in milliseconds. Review the number of scored approaches alongside the errors. Layout and exercise coverage determine where the fit can be used.
+
+[Train fresh, import, export, or fine-tune a profile](profiles.md)
 
 ## Inference tests
 

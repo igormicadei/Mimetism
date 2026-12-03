@@ -2,7 +2,7 @@
 
 Version: 0.2.0
 Source revision: 8ce9c92ba1be14360a75b4eb746a43077f24b50f
-Source fingerprint: f8de7a053045c3a568498026aefc9d2525a0ea22e28afe35abb20ba22f81a9d9
+Source fingerprint: 347180b2e69da9be6dc5b0f52df0280df90c52ba07285df6e6db445166594b63
 
 # Mimetism
 
@@ -17,6 +17,8 @@ Uma coleção salva no ambiente do Windows. As capturas de tela destes guias usa
 [Gere seu primeiro plano](quickstart.md)
 
 [Capture suas amostras](walkthroughs.md)
+
+[Baixe e treine um perfil pessoal](profiles.md)
 
 ## Escolha um ponto de entrada
 
@@ -61,13 +63,13 @@ python scripts/build_packages.py
 
 ## Instale os artefatos dos SDKs
 
-Execute o comando correspondente no projeto consumidor com o caminho para o artefato compilado. Os comandos abaixo usam caminhos relativos à raiz do repositório Mimetism na versão 0.2.0 dos SDKs. Ambos localizam o executável incluído por padrão. Informe um executável alternativo para desenvolver com uma compilação local compatível.
+Execute o comando correspondente no projeto consumidor com o caminho para o artefato compilado. Os comandos abaixo usam caminhos relativos à raiz do repositório Mimetism na versão 0.3.0 dos SDKs. Ambos localizam o executável incluído por padrão. Informe um executável alternativo para desenvolver com uma compilação local compatível.
 
 Instale no ambiente Python ou projeto Node.js escolhido
 
 ```powershell
-python -m pip install .\dist\mimetism-0.2.0-py3-none-win_amd64.whl
-npm install .\dist\mimetism-0.2.0.tgz
+python -m pip install .\dist\mimetism-0.3.0-py3-none-win_amd64.whl
+npm install .\dist\mimetism-0.3.0.tgz
 ```
 
 Remova o SDK Python com python -m pip uninstall mimetism ou o SDK Node.js com npm uninstall mimetism. As coleções ficam em arquivos no diretório de dados do Windows e podem ser copiadas ou removidas de forma independente.
@@ -160,7 +162,7 @@ await client.savePlan(plan, "typing-plan.json");
 | Toque | Toque, toque duplo, pressão prolongada, arrastar e soltar, deslize rápido, deslocamento, gesto de borda e exercícios de dois ou três dedos. | Toques, traços, deslizes rápidos e combinações de pinça, expansão, rotação e deslocamento com dois dedos. Sequências personalizadas aceitam contatos adicionais dentro dos limites do backend. |
 | Misto | Seleção em lista suspensa e exercícios de focar e digitar. | As sequências combinam mouse, teclado e toque na ordem fornecida pelo chamador. O chamador informa a geometria dos alvos e as esperas. |
 
-O ajuste integrado cobre entradas de mouse. As capturas de teclado e toque podem ser analisadas e exportadas, e as receitas geradas usam comportamentos de referência com semente para esses dispositivos. A proposta de design descreve uma futura API genérica de descoberta ou seleção em listas suspensas.
+O ajuste de mouse aprende trajetórias e tempos. Perfis de teclado e toque aprendem tempos com rodadas capturadas. Receitas com semente continuam disponíveis antes do treino. A descoberta de listas suspensas consta na proposta de design.
 
 ## Fontes
 
@@ -225,7 +227,7 @@ O manifesto armazena os exercícios e a configuração escolhidos. Arquivos de s
 
 ## Train model
 
-1. Selecione uma coleção salva e abra Train model. Escolha Train mouse model depois de registrar exercícios de mouse bem-sucedidos.
+1. Selecione uma coleção salva e abra Train model. Escolha Train fresh depois de registrar exercícios de mouse bem-sucedidos.
 2. Confira as amostras gravadas e ajustadas, a trajetória do mouse e os tempos em dados reservados quando disponíveis. Grave mais amostras para condições com baixa cobertura.
 
 ![Painel Train model com contagens, trajetória e tempos de validação](../assets/train.png)
@@ -235,6 +237,8 @@ Train model mostra quantas amostras foram usadas no ajuste e os erros de tempo e
 O treino em CPU audita os fluxos de eventos e ajusta rodadas de mouse reconhecidas. O perfil estima o tempo de aproximação pela distância e pelo tamanho do alvo, adapta trajetórias capturadas e sorteia tempos de pressionamento, soltura, rolagem e movimento após o clique quando houver registro. O arquivo mouse-model.json fica na coleção. O ajuste usa estatística e modelos de trajetórias, sem CUDA.
 
 Quando é possível separar as sessões, o treinador avalia os tempos da sessão mais recente usando dados anteriores e depois refaz o ajuste com as rodadas bem-sucedidas aproveitáveis. Os tempos entre sinal e ação, de movimento e de pressão do botão são erros absolutos médios em milissegundos. Leia os erros junto com o número de aproximações pontuadas. A cobertura por arranjo e exercício determina onde o ajuste pode ser usado.
+
+[Treine do zero, importe, exporte ou refine um perfil](profiles.md)
 
 ## Inference tests
 
@@ -284,6 +288,128 @@ client.save_plan(plan, "mouse-plan.json")
 - src/platform/trainer.rs
 - src/platform/replay.rs
 - src/sdk.rs
+
+
+---
+
+# Treine e compartilhe perfis pessoais
+
+## Obtenha o aplicativo de treino para Windows
+
+1. Baixe o ZIP para Windows x64 no GitHub Releases e extraia. Abra mimetism.exe para coletar dados e treinar nesse desktop Windows.
+2. Para compilar localmente, clone o repositório e use Rust com as ferramentas Windows MSVC. Escolha o comando abaixo para abrir o aplicativo ou gerar o mesmo arquivo portátil.
+
+[Baixe a versão mais recente para Windows](https://github.com/igormicadei/Mimetism/releases/latest)
+
+Compile e abra o aplicativo
+
+```powershell
+cargo build --release --locked
+.\target\release\mimetism.exe
+```
+
+Gere o arquivo portátil para Windows e o checksum SHA-256
+
+```powershell
+python scripts/build_windows_release.py
+```
+
+## Comece com uma nova coleção de dados
+
+1. Em Collect data, escolha New collection e selecione os exercícios de mouse, digitação ou toque relevantes. Inicie um nível para salvar a coleção e gravar rodadas ou retome-a depois.
+2. Abra Train model e escolha Mouse, Keyboard ou Touch em Profile. Selecione Train fresh após pelo menos três rodadas bem-sucedidas com tempos aproveitáveis para o dispositivo.
+3. Confira a contagem de rodadas ajustadas e os tempos. Escolha Export profile para salvar o modelo como JSON portátil.
+
+![Painel de perfil de teclado com tempos ajustados e os controles Train fresh, Fine-tune, Import profile e Export profile](../assets/profiles.png)
+
+O seletor e as ações de treino ficam na mesma página para todos os dispositivos.
+
+## Importe e refine um perfil existente
+
+1. Selecione a coleção de destino e o dispositivo. Escolha Import profile e abra um JSON compatível. O perfil fica disponível imediatamente na coleção.
+2. Grave novas rodadas para o mesmo dispositivo nessa coleção. Volte a Train model e escolha Fine-tune para adicionar as novas rodadas bem-sucedidas ao perfil ativo.
+3. Exporte o perfil atualizado para compartilhar ou transferir. Train fresh ajusta apenas a coleção selecionada e substitui o perfil ativo desse dispositivo.
+
+Perfis atuais registram identificadores de rodadas ajustadas e ignoram repetições no refinamento. Perfis de mouse antigos não têm esses identificadores. Refine um perfil de mouse antigo usando uma nova coleção separada ou use Train fresh para reajustar sua coleção original.
+
+## O que cada perfil carrega
+
+| Dispositivo | Arquivo e comportamento ajustado |
+| --- | --- |
+| Mouse | mouse-model.json. Reaproveita o modelo de trajetórias existente, incluindo reação, percurso, botões, roda e movimento após clicar. Arranjos e exercícios diferentes mantêm condições de ajuste separadas. |
+| Teclado | keyboard-profile.json. Aprende o tempo do sinal à primeira tecla, duração da pressão, intervalos entre teclas e pausas após espaços. A receita continua controlando a permissão de erros de digitação. |
+| Toque | touch-profile.json. Aprende tempo de reação, duração do contato, espaçamento entre toques duplos e intervalos entre quadros com exercícios bem-sucedidos. A receita informa a geometria e os tempos explícitos dos gestos. |
+
+Arquivos de perfil contêm parâmetros derivados do modelo e identificadores de rodadas. Use a exportação separada da coleção para transferir amostras brutas. Os testes animados em Inference tests são para modelos de mouse. Use um plano com perfil de teclado ou toque e dry_run para inspecionar os tempos.
+
+## Use perfis portáteis no motor
+
+A operação profile aceita as ações train, import, export, inspect e plan. Selecione mouse, keyboard ou touch em device. Para train e import, informe collection_id. Para inspect, export e plan, forneça model como referência a um arquivo ou ID de coleção. Export e import também recebem path. Omita base para treinar do zero ou informe uma referência a arquivo ou coleção para refinar. data_dir permite usar outra pasta de coleções.
+
+Exemplo para refinar um perfil de teclado
+
+```json
+{
+  "action": "train",
+  "device": "keyboard",
+  "collection_id": "<collection UUID>",
+  "base": {
+    "kind": "file",
+    "path": "keyboard-profile.json"
+  }
+}
+```
+
+Envie uma solicitação salva de perfil e grave o resultado
+
+```powershell
+.\mimetism.exe profile request.json result.json | Out-Host
+```
+
+Gere um plano temporizado de teclado a partir de um arquivo portátil
+
+```json
+{
+  "action": "plan",
+  "device": "keyboard",
+  "model": {
+    "kind": "file",
+    "path": "keyboard-profile.json"
+  },
+  "recipe": {
+    "seed": 21,
+    "actions": [
+      {
+        "action": "type_text",
+        "text": "Hello",
+        "mistakes": false
+      }
+    ]
+  }
+}
+```
+
+A mesma solicitação pode ser enviada a Mimetism.profile no Python e Node.js ou à ferramenta profile do MCP no argumento request. As chamadas retornam metadados ou uma Timeline para plan. Para inferência de mouse, use a operação plan_mouse com uma coleção importada ou um mouse-model.json exportado.
+
+[Referência dos métodos em Python e Node.js](api.md)
+
+[Configuração do cliente MCP](mcp.md)
+
+## Fontes
+
+- README.md
+- src/profile_store.rs
+- src/profiles.rs
+- src/training.rs
+- src/planner.rs
+- src/platform/trainer.rs
+- src/platform/paint/dashboard.rs
+- src/commands.rs
+- src/sdk.rs
+- src/mcp.rs
+- scripts/build_windows_release.py
+- tests/test_profiles.py
+- tests/test_profile_app.py
 
 
 ---
@@ -403,6 +529,12 @@ Os IDs vêm da criação ou listagem de coleções. Um ModelSource aceita {"kind
 
 Os três últimos métodos aceitam um objeto Plan ou um caminho para um arquivo JSON. A seleção da rodada começa em um. Os relatórios de simulação e reprodução distinguem completed, cancelled e failed. Uma solicitação inválida ou uma precondição pode gerar um erro do SDK antes de criar um relatório.
 
+## Perfis pessoais
+
+Chame profile(request) em qualquer SDK para treinar, importar, exportar, consultar ou planejar com um perfil pessoal. Comandos de transferência retornam ProfileInfo com dispositivo, ID da coleção, instante do ajuste e quantidade de rodadas. Uma solicitação plan retorna uma Timeline.
+
+[Veja os campos da solicitação de perfil](profiles.md)
+
 ## Módulos, classes, métodos e funções
 
 ### packages/python/src/mimetism/__init__.py:1 — <module>
@@ -425,7 +557,7 @@ packages/python/src/mimetism/client.py
 
 Cliente Python para o executável Mimetism e seu protocolo de solicitações.
 
-### packages/python/src/mimetism/client.py:37 — MimetismError
+### packages/python/src/mimetism/client.py:39 — MimetismError
 
 Assinatura e localização
 
@@ -435,7 +567,7 @@ class MimetismError(RuntimeError)
 
 O runtime Windows falhou ao iniciar, recusou uma solicitação ou retornou uma resposta inválida.
 
-### packages/python/src/mimetism/client.py:44 — Mimetism
+### packages/python/src/mimetism/client.py:46 — Mimetism
 
 Assinatura e localização
 
@@ -445,7 +577,7 @@ class Mimetism
 
 Use o runtime Windows com caminhos resolvidos a partir do diretório atual do chamador.
 
-### packages/python/src/mimetism/client.py:50 — Mimetism.__init__
+### packages/python/src/mimetism/client.py:52 — Mimetism.__init__
 
 Assinatura e localização
 
@@ -455,7 +587,7 @@ __init__(self, *, data_dir: PathInput | None=None, executable: PathInput | None=
 
 Configure um diretório opcional de coleções e um executável alternativo. O padrão é o runtime Windows incluído no pacote.
 
-### packages/python/src/mimetism/client.py:63 — Mimetism._command
+### packages/python/src/mimetism/client.py:65 — Mimetism._command
 
 Assinatura e localização
 
@@ -465,7 +597,7 @@ _command(self, *args: str) -> list[str]
 
 Verifique se o executável existe no Windows antes de preparar a chamada do subprocesso.
 
-### packages/python/src/mimetism/client.py:74 — Mimetism.launch_app
+### packages/python/src/mimetism/client.py:76 — Mimetism.launch_app
 
 Assinatura e localização
 
@@ -475,7 +607,7 @@ launch_app(self) -> subprocess.Popen[bytes]
 
 Abra o ambiente de captura, treino de mouse e inferência. Retorne um identificador do processo sem aguardar o encerramento.
 
-### packages/python/src/mimetism/client.py:90 — Mimetism._request
+### packages/python/src/mimetism/client.py:92 — Mimetism._request
 
 Assinatura e localização
 
@@ -485,7 +617,7 @@ _request(self, op: str, *, cancel: Event | None=None, **params: object) -> Any
 
 Envie uma solicitação de protocolo a um processo filho e decodifique o resultado. Mantenha a entrada da reprodução aberta para cancelamento.
 
-### packages/python/src/mimetism/client.py:143 — Mimetism._play_request
+### packages/python/src/mimetism/client.py:145 — Mimetism._play_request
 
 Assinatura e localização
 
@@ -495,7 +627,7 @@ _play_request(child: subprocess.Popen, payload: bytes, cancel: Event | None) -> 
 
 Aguarde a resposta da reprodução e feche a entrada quando houver sinal de cancelamento.
 
-### packages/python/src/mimetism/client.py:171 — Mimetism.list_collections
+### packages/python/src/mimetism/client.py:173 — Mimetism.list_collections
 
 Assinatura e localização
 
@@ -505,7 +637,7 @@ list_collections(self) -> list[CollectionManifest]
 
 Liste os manifestos no diretório de dados configurado ou padrão do Windows.
 
-### packages/python/src/mimetism/client.py:178 — Mimetism.create_collection
+### packages/python/src/mimetism/client.py:180 — Mimetism.create_collection
 
 Assinatura e localização
 
@@ -515,7 +647,7 @@ create_collection(self, name: str, options: CollectionOptions) -> CollectionMani
 
 Crie uma coleção com o nome, exercícios e arranjo de telas informados. Retorne seu manifesto.
 
-### packages/python/src/mimetism/client.py:189 — Mimetism.collection
+### packages/python/src/mimetism/client.py:191 — Mimetism.collection
 
 Assinatura e localização
 
@@ -525,7 +657,7 @@ collection(self, collection_id: str) -> CollectionInfo
 
 Leia uma coleção por ID e retorne manifesto, sessões, contagens e auditoria.
 
-### packages/python/src/mimetism/client.py:198 — Mimetism.export_collection
+### packages/python/src/mimetism/client.py:200 — Mimetism.export_collection
 
 Assinatura e localização
 
@@ -535,7 +667,17 @@ export_collection(self, collection_id: str, path: PathInput) -> None
 
 Grave a coleção selecionada em um arquivo JSON Lines no caminho informado.
 
-### packages/python/src/mimetism/client.py:210 — Mimetism.train_mouse
+### packages/python/src/mimetism/client.py:212 — Mimetism.profile
+
+Assinatura e localização
+
+```python
+profile(self, request: ProfileRequest) -> ProfileInfo | Timeline
+```
+
+Treine, importe, exporte, consulte ou use um perfil pessoal de entrada.
+
+### packages/python/src/mimetism/client.py:219 — Mimetism.train_mouse
 
 Assinatura e localização
 
@@ -545,7 +687,7 @@ train_mouse(self, collection_id: str) -> ModelInfo
 
 Ajuste um perfil de mouse a partir da coleção, salve-o e retorne os metadados.
 
-### packages/python/src/mimetism/client.py:219 — Mimetism.mouse_model
+### packages/python/src/mimetism/client.py:228 — Mimetism.mouse_model
 
 Assinatura e localização
 
@@ -555,7 +697,7 @@ mouse_model(self, model: ModelSource, *, layout: Layout | None=None) -> ModelInf
 
 Leia os metadados do perfil. Ao informar um arranjo, retorne também as condições ajustadas disponíveis para ele.
 
-### packages/python/src/mimetism/client.py:230 — Mimetism.plan_mouse
+### packages/python/src/mimetism/client.py:239 — Mimetism.plan_mouse
 
 Assinatura e localização
 
@@ -565,7 +707,7 @@ plan_mouse(self, model: ModelSource, target: MouseTarget) -> Timeline
 
 Gere uma sequência de mouse ajustada a partir de um modelo e de um alvo em pixels físicos.
 
-### packages/python/src/mimetism/client.py:239 — Mimetism.validate_mouse
+### packages/python/src/mimetism/client.py:248 — Mimetism.validate_mouse
 
 Assinatura e localização
 
@@ -575,7 +717,7 @@ validate_mouse(self, model: ModelSource, *, layout: Layout | None=None, rounds: 
 
 Avalie de 1 a 50 rodadas com semente pelas regras do jogo e retorne resultados e planos.
 
-### packages/python/src/mimetism/client.py:260 — Mimetism.saved_inference_plans
+### packages/python/src/mimetism/client.py:269 — Mimetism.saved_inference_plans
 
 Assinatura e localização
 
@@ -585,7 +727,7 @@ saved_inference_plans(self, collection_id: str, *, layout: Layout | None=None) -
 
 Leia as sequências de validação salvas. Informe um arranjo compatível para recuperar um relatório antigo.
 
-### packages/python/src/mimetism/client.py:274 — Mimetism.layout
+### packages/python/src/mimetism/client.py:283 — Mimetism.layout
 
 Assinatura e localização
 
@@ -595,7 +737,7 @@ layout(self) -> Layout
 
 Leia a geometria, a escala e os recursos de toque das telas atuais do Windows.
 
-### packages/python/src/mimetism/client.py:281 — Mimetism.cursor_position
+### packages/python/src/mimetism/client.py:290 — Mimetism.cursor_position
 
 Assinatura e localização
 
@@ -605,7 +747,7 @@ cursor_position(self) -> Point
 
 Leia a posição do cursor em pixels físicos com sinal.
 
-### packages/python/src/mimetism/client.py:288 — Mimetism.example_recipe
+### packages/python/src/mimetism/client.py:297 — Mimetism.example_recipe
 
 Assinatura e localização
 
@@ -615,7 +757,7 @@ example_recipe(self) -> Recipe
 
 Crie uma receita de referência editável para a tela principal atual.
 
-### packages/python/src/mimetism/client.py:295 — Mimetism.plan
+### packages/python/src/mimetism/client.py:304 — Mimetism.plan
 
 Assinatura e localização
 
@@ -625,7 +767,7 @@ plan(self, recipe: Recipe) -> Timeline
 
 Gere uma sequência validada a partir de uma receita ordenada com semente.
 
-### packages/python/src/mimetism/client.py:302 — Mimetism.load_plan
+### packages/python/src/mimetism/client.py:311 — Mimetism.load_plan
 
 Assinatura e localização
 
@@ -635,7 +777,7 @@ load_plan(self, path: PathInput) -> Plan
 
 Leia e valide uma sequência ou um pacote de um arquivo JSON.
 
-### packages/python/src/mimetism/client.py:309 — Mimetism.save_plan
+### packages/python/src/mimetism/client.py:318 — Mimetism.save_plan
 
 Assinatura e localização
 
@@ -645,7 +787,7 @@ save_plan(self, plan: Plan, path: PathInput) -> None
 
 Valide e grave uma sequência de eventos ou um pacote em arquivo JSON.
 
-### packages/python/src/mimetism/client.py:316 — Mimetism.inspect
+### packages/python/src/mimetism/client.py:325 — Mimetism.inspect
 
 Assinatura e localização
 
@@ -655,7 +797,7 @@ inspect(self, plan: Plan | PathInput, *, round: int | None=None) -> list[PlanSum
 
 Resuma todos os planos da entrada ou selecione um pelo número de rodada a partir de um.
 
-### packages/python/src/mimetism/client.py:325 — Mimetism.dry_run
+### packages/python/src/mimetism/client.py:334 — Mimetism.dry_run
 
 Assinatura e localização
 
@@ -665,7 +807,7 @@ dry_run(self, plan: Plan | PathInput, *, round: int | None=None) -> PlaybackRepo
 
 Execute uma sequência com relógio virtual e retorne o relatório sem enviar entradas ao desktop.
 
-### packages/python/src/mimetism/client.py:334 — Mimetism.play
+### packages/python/src/mimetism/client.py:343 — Mimetism.play
 
 Assinatura e localização
 
@@ -675,7 +817,7 @@ play(self, plan: Plan | PathInput, *, window_title: str, round: int | None=None,
 
 Envie uma sequência à janela Windows identificada em primeiro plano. Sinalize cancelamento para parar e tentar soltar entradas ativas.
 
-### packages/python/src/mimetism/client.py:355 — _plan_source
+### packages/python/src/mimetism/client.py:364 — _plan_source
 
 Assinatura e localização
 
@@ -695,7 +837,7 @@ packages/python/src/mimetism/types.py
 
 Contratos públicos de receitas, arranjos, eventos, coleções e modelos compartilhados com o runtime.
 
-### packages/python/src/mimetism/types.py:39 — Point
+### packages/python/src/mimetism/types.py:40 — Point
 
 Assinatura e localização
 
@@ -705,7 +847,7 @@ class Point(TypedDict)
 
 Uma posição no desktop em pixels físicos com sinal.
 
-### packages/python/src/mimetism/types.py:48 — Rect
+### packages/python/src/mimetism/types.py:49 — Rect
 
 Assinatura e localização
 
@@ -715,7 +857,7 @@ class Rect(TypedDict)
 
 Limites em pixels físicos com bordas direita e inferior exclusivas.
 
-### packages/python/src/mimetism/types.py:59 — Digitizer
+### packages/python/src/mimetism/types.py:60 — Digitizer
 
 Assinatura e localização
 
@@ -725,7 +867,7 @@ class Digitizer(TypedDict)
 
 Mapeamento do digitalizador em HIMETRIC e coordenadas do desktop com sua capacidade de contatos simultâneos.
 
-### packages/python/src/mimetism/types.py:70 — Display
+### packages/python/src/mimetism/types.py:71 — Display
 
 Assinatura e localização
 
@@ -735,7 +877,7 @@ class Display(TypedDict)
 
 Geometria, DPI, rotação, frequência e digitalizadores de uma tela do Windows.
 
-### packages/python/src/mimetism/types.py:85 — Layout
+### packages/python/src/mimetism/types.py:86 — Layout
 
 Assinatura e localização
 
@@ -745,7 +887,7 @@ class Layout(TypedDict)
 
 Retrato do arranjo com a contagem de saídas do Windows e a geometria de cada tela.
 
-### packages/python/src/mimetism/types.py:94 — ScanKey
+### packages/python/src/mimetism/types.py:95 — ScanKey
 
 Assinatura e localização
 
@@ -755,7 +897,7 @@ class ScanKey(TypedDict)
 
 Um código de varredura físico do Windows com indicador opcional de tecla estendida.
 
-### packages/python/src/mimetism/types.py:104 — UnicodeKey
+### packages/python/src/mimetism/types.py:105 — UnicodeKey
 
 Assinatura e localização
 
@@ -765,7 +907,7 @@ class UnicodeKey(TypedDict)
 
 Uma unidade UTF-16 enviada como evento de tecla Unicode no Windows.
 
-### packages/python/src/mimetism/types.py:116 — Correction
+### packages/python/src/mimetism/types.py:117 — Correction
 
 Assinatura e localização
 
@@ -775,7 +917,7 @@ class Correction(TypedDict)
 
 Uma inserção e correção programadas após um deslocamento em pontos de código Unicode.
 
-### packages/python/src/mimetism/types.py:126 — Park
+### packages/python/src/mimetism/types.py:127 — Park
 
 Assinatura e localização
 
@@ -785,7 +927,7 @@ class Park(TypedDict)
 
 Afaste o cursor do alvo clicado em direção a outro retângulo.
 
-### packages/python/src/mimetism/types.py:135 — Settle
+### packages/python/src/mimetism/types.py:136 — Settle
 
 Assinatura e localização
 
@@ -795,7 +937,7 @@ class Settle(TypedDict)
 
 Selecione um pequeno deslocamento após o clique ou desative o movimento posterior.
 
-### packages/python/src/mimetism/types.py:143 — Click
+### packages/python/src/mimetism/types.py:144 — Click
 
 Assinatura e localização
 
@@ -805,7 +947,7 @@ class Click(TypedDict)
 
 Aproxime-se de um retângulo e clique, dê clique duplo ou segure o botão selecionado.
 
-### packages/python/src/mimetism/types.py:156 — Wait
+### packages/python/src/mimetism/types.py:157 — Wait
 
 Assinatura e localização
 
@@ -815,7 +957,7 @@ class Wait(TypedDict)
 
 Pause os eventos seguintes da receita por uma duração em milissegundos.
 
-### packages/python/src/mimetism/types.py:165 — MouseMove
+### packages/python/src/mimetism/types.py:166 — MouseMove
 
 Assinatura e localização
 
@@ -825,7 +967,7 @@ class MouseMove(TypedDict)
 
 Aproxime-se de um retângulo a partir da posição planejada do cursor.
 
-### packages/python/src/mimetism/types.py:185 — MousePress
+### packages/python/src/mimetism/types.py:186 — MousePress
 
 Assinatura e localização
 
@@ -835,7 +977,7 @@ class MousePress(TypedDict)
 
 Agende um pressionamento ou uma soltura do botão de mouse indicado.
 
-### packages/python/src/mimetism/types.py:195 — Scroll
+### packages/python/src/mimetism/types.py:196 — Scroll
 
 Assinatura e localização
 
@@ -845,7 +987,7 @@ class Scroll(TypedDict)
 
 Emita incrementos de roda com sinal, opcionalmente após mover para um alvo.
 
-### packages/python/src/mimetism/types.py:207 — KeyTap
+### packages/python/src/mimetism/types.py:208 — KeyTap
 
 Assinatura e localização
 
@@ -855,7 +997,7 @@ class KeyTap(TypedDict)
 
 Pressione e solte um código de varredura ou unidade Unicode com duração opcional.
 
-### packages/python/src/mimetism/types.py:217 — KeyPress
+### packages/python/src/mimetism/types.py:218 — KeyPress
 
 Assinatura e localização
 
@@ -865,7 +1007,7 @@ class KeyPress(TypedDict)
 
 Agende um evento de pressão ou soltura para a tecla indicada.
 
-### packages/python/src/mimetism/types.py:227 — Chord
+### packages/python/src/mimetism/types.py:228 — Chord
 
 Assinatura e localização
 
@@ -875,7 +1017,7 @@ class Chord(TypedDict)
 
 Pressione teclas físicas em ordem e solte-as na ordem inversa.
 
-### packages/python/src/mimetism/types.py:237 — TypeText
+### packages/python/src/mimetism/types.py:238 — TypeText
 
 Assinatura e localização
 
@@ -885,7 +1027,7 @@ class TypeText(TypedDict)
 
 Envie texto Unicode temporizado com erros e correções opcionais com semente ou roteiro.
 
-### packages/python/src/mimetism/types.py:251 — TouchTap
+### packages/python/src/mimetism/types.py:252 — TouchTap
 
 Assinatura e localização
 
@@ -895,7 +1037,7 @@ class TouchTap(TypedDict)
 
 Planeje um ou dois toques em um ponto físico da tela.
 
-### packages/python/src/mimetism/types.py:274 — TwoFinger
+### packages/python/src/mimetism/types.py:275 — TwoFinger
 
 Assinatura e localização
 
@@ -905,7 +1047,7 @@ class TwoFinger(TypedDict)
 
 Desloque, redimensione ou gire um par de contatos durante o período informado.
 
-### packages/python/src/mimetism/types.py:305 — Recipe
+### packages/python/src/mimetism/types.py:306 — Recipe
 
 Assinatura e localização
 
@@ -915,7 +1057,7 @@ class Recipe(TypedDict)
 
 Lista de ações com semente e campos opcionais de arranjo de telas e posição inicial do cursor.
 
-### packages/python/src/mimetism/types.py:316 — Contact
+### packages/python/src/mimetism/types.py:317 — Contact
 
 Assinatura e localização
 
@@ -925,7 +1067,7 @@ class Contact(TypedDict)
 
 ID e fase de um contato com posição, área opcional, pressão e orientação.
 
-### packages/python/src/mimetism/types.py:329 — EventKind
+### packages/python/src/mimetism/types.py:330 — EventKind
 
 Assinatura e localização
 
@@ -935,7 +1077,7 @@ class EventKind(TypedDict)
 
 Dados do evento de mouse, teclado ou quadro completo de toque.
 
-### packages/python/src/mimetism/types.py:344 — Event
+### packages/python/src/mimetism/types.py:345 — Event
 
 Assinatura e localização
 
@@ -945,7 +1087,7 @@ class Event(EventKind)
 
 Um evento com tempo em microssegundos e índice de sequência a partir de zero.
 
-### packages/python/src/mimetism/types.py:358 — Generator
+### packages/python/src/mimetism/types.py:359 — Generator
 
 Assinatura e localização
 
@@ -953,9 +1095,9 @@ Assinatura e localização
 class Generator(TypedDict)
 ```
 
-Origem de uma sequência de referência ou ajustada de mouse.
+Origem de uma sequência de referência ou de um perfil ajustado.
 
-### packages/python/src/mimetism/types.py:370 — Timeline
+### packages/python/src/mimetism/types.py:372 — Timeline
 
 Assinatura e localização
 
@@ -965,7 +1107,7 @@ class Timeline(TypedDict)
 
 Sequência versionada de eventos com semente, origem e retrato opcional das telas.
 
-### packages/python/src/mimetism/types.py:382 — PlanBundle
+### packages/python/src/mimetism/types.py:384 — PlanBundle
 
 Assinatura e localização
 
@@ -975,7 +1117,7 @@ class PlanBundle(TypedDict)
 
 Contêiner versionado de uma ou mais sequências independentes.
 
-### packages/python/src/mimetism/types.py:394 — PlanSummary
+### packages/python/src/mimetism/types.py:396 — PlanSummary
 
 Assinatura e localização
 
@@ -985,7 +1127,7 @@ class PlanSummary(TypedDict)
 
 Totais de eventos, duração, semente e origem de uma sequência.
 
-### packages/python/src/mimetism/types.py:409 — Dispatch
+### packages/python/src/mimetism/types.py:411 — Dispatch
 
 Assinatura e localização
 
@@ -995,7 +1137,7 @@ class Dispatch(TypedDict)
 
 Resultado de envio com tempos planejado, tentado e finalizado em microssegundos.
 
-### packages/python/src/mimetism/types.py:421 — Cleanup
+### packages/python/src/mimetism/types.py:423 — Cleanup
 
 Assinatura e localização
 
@@ -1005,7 +1147,7 @@ class Cleanup(TypedDict)
 
 Soltura tentada ao encerrar uma execução, com aceitação e erro opcional.
 
-### packages/python/src/mimetism/types.py:431 — PlaybackReport
+### packages/python/src/mimetism/types.py:433 — PlaybackReport
 
 Assinatura e localização
 
@@ -1015,7 +1157,7 @@ class PlaybackReport(TypedDict)
 
 Estado da execução, tempo decorrido, tempos de envio e resultados de limpeza.
 
-### packages/python/src/mimetism/types.py:443 — CollectionOptions
+### packages/python/src/mimetism/types.py:445 — CollectionOptions
 
 Assinatura e localização
 
@@ -1025,7 +1167,7 @@ class CollectionOptions(TypedDict)
 
 Arranjo alvo, nomes dos exercícios e seleção opcional de telas por arranjo.
 
-### packages/python/src/mimetism/types.py:453 — CollectionManifest
+### packages/python/src/mimetism/types.py:455 — CollectionManifest
 
 Assinatura e localização
 
@@ -1035,7 +1177,7 @@ class CollectionManifest(TypedDict)
 
 ID da coleção, instante de criação, opções de captura e versões de armazenamento.
 
-### packages/python/src/mimetism/types.py:466 — CaptureSession
+### packages/python/src/mimetism/types.py:468 — CaptureSession
 
 Assinatura e localização
 
@@ -1045,7 +1187,7 @@ class CaptureSession(TypedDict)
 
 Metadados da sessão com a origem do contador de desempenho do Windows e o retrato das telas.
 
-### packages/python/src/mimetism/types.py:483 — Audit
+### packages/python/src/mimetism/types.py:485 — Audit
 
 Assinatura e localização
 
@@ -1055,7 +1197,7 @@ class Audit(TypedDict)
 
 Contagens para auditar candidatas ao ajuste, amostras bem-sucedidas, erros, exclusões e movimentos após cliques.
 
-### packages/python/src/mimetism/types.py:500 — CollectionInfo
+### packages/python/src/mimetism/types.py:502 — CollectionInfo
 
 Assinatura e localização
 
@@ -1065,7 +1207,7 @@ class CollectionInfo(TypedDict)
 
 Manifesto, sessões de captura, totais aproveitáveis e reconhecidos e avisos de recuperação.
 
-### packages/python/src/mimetism/types.py:514 — CollectionModel
+### packages/python/src/mimetism/types.py:516 — CollectionModel
 
 Assinatura e localização
 
@@ -1075,7 +1217,7 @@ class CollectionModel(TypedDict)
 
 Selecione um modelo ajustado pelo ID da coleção.
 
-### packages/python/src/mimetism/types.py:523 — ModelFile
+### packages/python/src/mimetism/types.py:525 — ModelFile
 
 Assinatura e localização
 
@@ -1085,7 +1227,7 @@ class ModelFile(TypedDict)
 
 Selecione um arquivo JSON independente de modelo ajustado.
 
-### packages/python/src/mimetism/types.py:535 — Holdout
+### packages/python/src/mimetism/types.py:537 — Holdout
 
 Assinatura e localização
 
@@ -1095,7 +1237,7 @@ class Holdout(TypedDict)
 
 Contagem de aproximações avaliadas, erros absolutos médios em milissegundos e trajetórias comparadas.
 
-### packages/python/src/mimetism/types.py:551 — ModelInfo
+### packages/python/src/mimetism/types.py:553 — ModelInfo
 
 Assinatura e localização
 
@@ -1105,7 +1247,7 @@ class ModelInfo(TypedDict)
 
 Origem do perfil ajustado, auditoria, métricas de validação e dados do arranjo salvo.
 
-### packages/python/src/mimetism/types.py:566 — ScrollList
+### packages/python/src/mimetism/types.py:568 — ScrollList
 
 Assinatura e localização
 
@@ -1115,7 +1257,7 @@ class ScrollList(TypedDict)
 
 Índice do item de rolagem, altura da linha e deslocamento máximo em pixels físicos.
 
-### packages/python/src/mimetism/types.py:576 — MouseTarget
+### packages/python/src/mimetism/types.py:578 — MouseTarget
 
 Assinatura e localização
 
@@ -1125,7 +1267,7 @@ class MouseTarget(TypedDict)
 
 Exercício de mouse ajustado, semente, início, alvo e geometria ou tempo do exercício.
 
-### packages/python/src/mimetism/types.py:594 — ValidationRound
+### packages/python/src/mimetism/types.py:596 — ValidationRound
 
 Assinatura e localização
 
@@ -1135,7 +1277,7 @@ class ValidationRound(TypedDict)
 
 Resultado das regras do jogo e contagens de eventos de uma rodada simulada.
 
-### packages/python/src/mimetism/types.py:606 — MouseValidation
+### packages/python/src/mimetism/types.py:608 — MouseValidation
 
 Assinatura e localização
 
@@ -1144,6 +1286,76 @@ class MouseValidation(TypedDict)
 ```
 
 Arranjo, instante do modelo, resultados por rodada e pacote de planos gerado.
+
+### packages/python/src/mimetism/types.py:619 — _ProfileOptions
+
+Assinatura e localização
+
+```python
+class _ProfileOptions(TypedDict)
+```
+
+Dispositivo do perfil e diretório opcional de coleções.
+
+### packages/python/src/mimetism/types.py:628 — TrainProfile
+
+Assinatura e localização
+
+```python
+class TrainProfile(_ProfileOptions)
+```
+
+Treine com uma coleção e um perfil base opcional.
+
+### packages/python/src/mimetism/types.py:638 — ImportProfile
+
+Assinatura e localização
+
+```python
+class ImportProfile(_ProfileOptions)
+```
+
+Instale um perfil salvo em uma coleção.
+
+### packages/python/src/mimetism/types.py:648 — ExportProfile
+
+Assinatura e localização
+
+```python
+class ExportProfile(_ProfileOptions)
+```
+
+Grave o perfil escolhido em um arquivo portátil.
+
+### packages/python/src/mimetism/types.py:658 — InspectProfile
+
+Assinatura e localização
+
+```python
+class InspectProfile(_ProfileOptions)
+```
+
+Consulte os metadados do perfil escolhido.
+
+### packages/python/src/mimetism/types.py:667 — PlanProfile
+
+Assinatura e localização
+
+```python
+class PlanProfile(_ProfileOptions)
+```
+
+Planeje com um perfil de teclado ou toque.
+
+### packages/python/src/mimetism/types.py:680 — ProfileInfo
+
+Assinatura e localização
+
+```python
+class ProfileInfo(TypedDict)
+```
+
+Dispositivo, origem, tempo de ajuste e quantidade de rodadas do perfil.
 
 ### packages/typescript/src/index.ts:1 — <module>
 
@@ -1407,7 +1619,17 @@ exportCollection(collectionId: string, path: string): Promise<void>
 
 Grave a coleção selecionada em um arquivo JSON Lines no caminho informado.
 
-### packages/typescript/src/index.ts:273 — Mimetism.trainMouse
+### packages/typescript/src/index.ts:273 — Mimetism.profile
+
+Assinatura e localização
+
+```text
+profile(request: ProfileRequest): Promise<ProfileInfo | Timeline>
+```
+
+Treine, importe, exporte, consulte ou use um perfil pessoal de entrada.
+
+### packages/typescript/src/index.ts:281 — Mimetism.trainMouse
 
 Assinatura e localização
 
@@ -1417,7 +1639,7 @@ trainMouse(collectionId: string): Promise<ModelInfo>
 
 Ajuste um perfil de mouse a partir da coleção, salve-o e retorne os metadados.
 
-### packages/typescript/src/index.ts:281 — Mimetism.mouseModel
+### packages/typescript/src/index.ts:289 — Mimetism.mouseModel
 
 Assinatura e localização
 
@@ -1427,7 +1649,7 @@ mouseModel(model: ModelSource, options: { layout?: Layout } = {}): Promise<Model
 
 Leia os metadados do perfil. Ao informar um arranjo, retorne também as condições ajustadas disponíveis para ele.
 
-### packages/typescript/src/index.ts:289 — Mimetism.planMouse
+### packages/typescript/src/index.ts:297 — Mimetism.planMouse
 
 Assinatura e localização
 
@@ -1437,7 +1659,7 @@ planMouse(model: ModelSource, target: MouseTarget): Promise<Timeline>
 
 Gere uma sequência de mouse ajustada a partir de um modelo e de um alvo em pixels físicos.
 
-### packages/typescript/src/index.ts:297 — Mimetism.validateMouse
+### packages/typescript/src/index.ts:305 — Mimetism.validateMouse
 
 Assinatura e localização
 
@@ -1447,7 +1669,7 @@ validateMouse(model: ModelSource, options: ValidationOptions = {}): Promise<Mous
 
 Avalie de 1 a 50 rodadas com semente pelas regras do jogo e retorne resultados e planos.
 
-### packages/typescript/src/index.ts:305 — Mimetism.savedInferencePlans
+### packages/typescript/src/index.ts:313 — Mimetism.savedInferencePlans
 
 Assinatura e localização
 
@@ -1457,7 +1679,7 @@ savedInferencePlans(collectionId: string, options: { layout?: Layout } = {}): Pr
 
 Leia as sequências de validação salvas. Informe um arranjo compatível para recuperar um relatório antigo.
 
-### packages/typescript/src/index.ts:315 — Mimetism.layout
+### packages/typescript/src/index.ts:323 — Mimetism.layout
 
 Assinatura e localização
 
@@ -1467,7 +1689,7 @@ layout(): Promise<Layout>
 
 Leia a geometria, a escala e os recursos de toque das telas atuais do Windows.
 
-### packages/typescript/src/index.ts:320 — Mimetism.cursorPosition
+### packages/typescript/src/index.ts:328 — Mimetism.cursorPosition
 
 Assinatura e localização
 
@@ -1477,7 +1699,7 @@ cursorPosition(): Promise<Point>
 
 Leia a posição do cursor em pixels físicos com sinal.
 
-### packages/typescript/src/index.ts:325 — Mimetism.exampleRecipe
+### packages/typescript/src/index.ts:333 — Mimetism.exampleRecipe
 
 Assinatura e localização
 
@@ -1487,7 +1709,7 @@ exampleRecipe(): Promise<Recipe>
 
 Crie uma receita de referência editável para a tela principal atual.
 
-### packages/typescript/src/index.ts:330 — Mimetism.plan
+### packages/typescript/src/index.ts:338 — Mimetism.plan
 
 Assinatura e localização
 
@@ -1497,7 +1719,7 @@ plan(recipe: Recipe): Promise<Timeline>
 
 Gere uma sequência validada a partir de uma receita ordenada com semente.
 
-### packages/typescript/src/index.ts:335 — Mimetism.loadPlan
+### packages/typescript/src/index.ts:343 — Mimetism.loadPlan
 
 Assinatura e localização
 
@@ -1507,7 +1729,7 @@ loadPlan(path: string): Promise<Plan>
 
 Leia e valide uma sequência ou um pacote de um arquivo JSON.
 
-### packages/typescript/src/index.ts:340 — Mimetism.savePlan
+### packages/typescript/src/index.ts:348 — Mimetism.savePlan
 
 Assinatura e localização
 
@@ -1517,7 +1739,7 @@ savePlan(plan: Plan, path: string): Promise<void>
 
 Valide e grave uma sequência de eventos ou um pacote em arquivo JSON.
 
-### packages/typescript/src/index.ts:346 — Mimetism.inspect
+### packages/typescript/src/index.ts:354 — Mimetism.inspect
 
 Assinatura e localização
 
@@ -1527,7 +1749,7 @@ inspect(plan: PlanSource, options: RoundOptions = {}): Promise<PlanSummary[]>
 
 Resuma todos os planos da entrada ou selecione um pelo número de rodada a partir de um.
 
-### packages/typescript/src/index.ts:354 — Mimetism.dryRun
+### packages/typescript/src/index.ts:362 — Mimetism.dryRun
 
 Assinatura e localização
 
@@ -1537,7 +1759,7 @@ dryRun(plan: PlanSource, options: RoundOptions = {}): Promise<PlaybackReport>
 
 Execute uma sequência com relógio virtual e retorne o relatório sem enviar entradas ao desktop.
 
-### packages/typescript/src/index.ts:362 — Mimetism.play
+### packages/typescript/src/index.ts:370 — Mimetism.play
 
 Assinatura e localização
 
@@ -1784,15 +2006,16 @@ Assinatura e localização
 ```text
 export type Generator =
   | { kind: "baseline"; version: number }
+  | { kind: "timing_profile"; version: number; device: InputDevice; trained_unix_ms: number }
   | {
       kind: "mouse_model"; version: number; trained_unix_ms: number;
       fitted_layout_key: string; condition: MouseCondition;
     }
 ```
 
-Origem de uma sequência de referência ou ajustada de mouse.
+Origem de uma sequência de referência ou de um perfil ajustado.
 
-### packages/typescript/src/types.ts:167 — Timeline
+### packages/typescript/src/types.ts:168 — Timeline
 
 Assinatura e localização
 
@@ -1802,7 +2025,7 @@ export interface Timeline
 
 Sequência versionada de eventos com semente, origem e retrato opcional das telas.
 
-### packages/typescript/src/types.ts:172 — PlanBundle
+### packages/typescript/src/types.ts:173 — PlanBundle
 
 Assinatura e localização
 
@@ -1812,7 +2035,7 @@ export interface PlanBundle
 
 Contêiner versionado de uma ou mais sequências independentes.
 
-### packages/typescript/src/types.ts:177 — Plan
+### packages/typescript/src/types.ts:178 — Plan
 
 Assinatura e localização
 
@@ -1822,7 +2045,7 @@ export type Plan = Timeline | PlanBundle
 
 Uma sequência validada ou um pacote de sequências.
 
-### packages/typescript/src/types.ts:182 — PlanSource
+### packages/typescript/src/types.ts:183 — PlanSource
 
 Assinatura e localização
 
@@ -1832,7 +2055,7 @@ export type PlanSource = Plan | string
 
 Um plano em memória ou o caminho de um arquivo de plano JSON.
 
-### packages/typescript/src/types.ts:187 — PlanSummary
+### packages/typescript/src/types.ts:188 — PlanSummary
 
 Assinatura e localização
 
@@ -1842,7 +2065,7 @@ export interface PlanSummary
 
 Totais de eventos, duração, semente e origem de uma sequência.
 
-### packages/typescript/src/types.ts:202 — Dispatch
+### packages/typescript/src/types.ts:203 — Dispatch
 
 Assinatura e localização
 
@@ -1852,7 +2075,7 @@ export interface Dispatch
 
 Resultado de envio com tempos planejado, tentado e finalizado em microssegundos.
 
-### packages/typescript/src/types.ts:213 — Cleanup
+### packages/typescript/src/types.ts:214 — Cleanup
 
 Assinatura e localização
 
@@ -1862,7 +2085,7 @@ export interface Cleanup
 
 Soltura tentada ao encerrar uma execução, com aceitação e erro opcional.
 
-### packages/typescript/src/types.ts:218 — PlaybackReport
+### packages/typescript/src/types.ts:219 — PlaybackReport
 
 Assinatura e localização
 
@@ -1872,7 +2095,7 @@ export interface PlaybackReport
 
 Estado da execução, tempo decorrido, tempos de envio e resultados de limpeza.
 
-### packages/typescript/src/types.ts:230 — CollectionOptions
+### packages/typescript/src/types.ts:231 — CollectionOptions
 
 Assinatura e localização
 
@@ -1882,7 +2105,7 @@ export interface CollectionOptions
 
 Arranjo alvo, nomes dos exercícios e seleção opcional de telas por arranjo.
 
-### packages/typescript/src/types.ts:239 — CollectionManifest
+### packages/typescript/src/types.ts:240 — CollectionManifest
 
 Assinatura e localização
 
@@ -1892,7 +2115,7 @@ export interface CollectionManifest
 
 ID da coleção, instante de criação, opções de captura e versões de armazenamento.
 
-### packages/typescript/src/types.ts:251 — CaptureSession
+### packages/typescript/src/types.ts:252 — CaptureSession
 
 Assinatura e localização
 
@@ -1902,7 +2125,7 @@ export interface CaptureSession
 
 Metadados da sessão com a origem do contador de desempenho do Windows e o retrato das telas.
 
-### packages/typescript/src/types.ts:267 — Audit
+### packages/typescript/src/types.ts:268 — Audit
 
 Assinatura e localização
 
@@ -1912,7 +2135,7 @@ export interface Audit
 
 Contagens para auditar candidatas ao ajuste, amostras bem-sucedidas, erros, exclusões e movimentos após cliques.
 
-### packages/typescript/src/types.ts:283 — CollectionInfo
+### packages/typescript/src/types.ts:284 — CollectionInfo
 
 Assinatura e localização
 
@@ -1922,7 +2145,7 @@ export interface CollectionInfo
 
 Manifesto, sessões de captura, totais aproveitáveis e reconhecidos e avisos de recuperação.
 
-### packages/typescript/src/types.ts:296 — ModelSource
+### packages/typescript/src/types.ts:297 — ModelSource
 
 Assinatura e localização
 
@@ -1932,7 +2155,7 @@ export type ModelSource = { kind: "collection"; collection_id: string } | { kind
 
 Um modelo indicado pelo ID da coleção ou pelo caminho de um JSON independente.
 
-### packages/typescript/src/types.ts:301 — Holdout
+### packages/typescript/src/types.ts:302 — Holdout
 
 Assinatura e localização
 
@@ -1942,7 +2165,7 @@ export interface Holdout
 
 Contagem de aproximações avaliadas, erros absolutos médios em milissegundos e trajetórias comparadas.
 
-### packages/typescript/src/types.ts:316 — ModelInfo
+### packages/typescript/src/types.ts:317 — ModelInfo
 
 Assinatura e localização
 
@@ -1952,7 +2175,7 @@ export interface ModelInfo
 
 Origem do perfil ajustado, auditoria, métricas de validação e dados do arranjo salvo.
 
-### packages/typescript/src/types.ts:330 — ScrollList
+### packages/typescript/src/types.ts:331 — ScrollList
 
 Assinatura e localização
 
@@ -1962,7 +2185,7 @@ export interface ScrollList
 
 Índice do item de rolagem, altura da linha e deslocamento máximo em pixels físicos.
 
-### packages/typescript/src/types.ts:335 — MouseTarget
+### packages/typescript/src/types.ts:336 — MouseTarget
 
 Assinatura e localização
 
@@ -1972,7 +2195,7 @@ export interface MouseTarget
 
 Exercício de mouse ajustado, semente, início, alvo e geometria ou tempo do exercício.
 
-### packages/typescript/src/types.ts:352 — ValidationRound
+### packages/typescript/src/types.ts:353 — ValidationRound
 
 Assinatura e localização
 
@@ -1982,7 +2205,7 @@ export interface ValidationRound
 
 Resultado das regras do jogo e contagens de eventos de uma rodada simulada.
 
-### packages/typescript/src/types.ts:363 — MouseValidation
+### packages/typescript/src/types.ts:364 — MouseValidation
 
 Assinatura e localização
 
@@ -1991,6 +2214,42 @@ export interface MouseValidation
 ```
 
 Arranjo, instante do modelo, resultados por rodada e pacote de planos gerado.
+
+### packages/typescript/src/types.ts:376 — InputDevice
+
+Assinatura e localização
+
+```text
+export type InputDevice = "mouse" | "keyboard" | "touch"
+```
+
+Dispositivo representado pelo perfil pessoal.
+
+### packages/typescript/src/types.ts:382 — ProfileRequest
+
+Assinatura e localização
+
+```text
+export type ProfileRequest = { device: InputDevice; data_dir?: string } & (
+  | { action: "train"; collection_id: string; base?: ModelSource }
+  | { action: "import"; collection_id: string; path: string }
+  | { action: "export"; model: ModelSource; path: string }
+  | { action: "inspect"; model: ModelSource }
+  | { action: "plan"; model: ModelSource; recipe: Recipe }
+)
+```
+
+Operação de perfil para treinar, importar, exportar, consultar ou planejar.
+
+### packages/typescript/src/types.ts:394 — ProfileInfo
+
+Assinatura e localização
+
+```text
+export interface ProfileInfo
+```
+
+Metadados e quantidade de rodadas do perfil ajustado.
 
 ## Fontes
 
@@ -2095,10 +2354,13 @@ O arranjo de captura registra posições, resolução, escala e contatos suporta
 | mimetism.exe play PLAN.json --window-title TITLE [--round N] [--report REPORT.json] | Reproduz uma rodada com entradas nativas do Windows e gera um relatório de envio. |
 | mimetism.exe mcp [--data-dir DIRECTORY] | Executa o servidor MCP stdio no Windows quando compilado com o recurso mcp. |
 | mimetism.exe --help | Mostra a sintaxe dos comandos. |
+| mimetism.exe profile REQUEST.json [OUTPUT.json] | Executa um comando JSON de perfil como treino, importação, exportação ou planejamento. |
 
 Ao usar o executável de subsistema gráfico em scripts PowerShell, encaminhe a saída para Out-Host para aguardar a conclusão antes do próximo comando. Use um arquivo de relatório para saída estruturada. O comando play retorna um código de falha quando o relatório indica que a execução não foi concluída.
 
 [Configuração e referência de ferramentas MCP](mcp.md)
+
+[Exemplos de comandos de perfil](profiles.md)
 
 ## Estrutura de sequência e eventos
 
@@ -2275,10 +2537,13 @@ Clientes MCP que usam valores number do JavaScript representam sementes com prec
 | train_mouse, mouse_model | Ajuste um perfil de mouse de uma coleção ou inspecione condições ajustadas e estatísticas de validação. O treino pode substituir mouse-model.json. |
 | plan_mouse, validate_mouse, saved_inference_plans | Planeje uma tarefa de mouse ajustada, pontue rodadas simuladas ou carregue um pacote de inferência salvo. As referências de modelo aceitam um ID de coleção ou um arquivo independente conforme a ferramenta. |
 | play | Envie entradas reais de mouse, teclado ou toque à janela Windows indicada em primeiro plano. Retorna um relatório de envio. |
+| profile | Treine do zero ou refine um perfil de mouse, teclado ou toque. Importe, exporte, consulte ou planeje a partir de um arquivo ou coleção compatível. |
 
 Os caminhos se referem a arquivos no computador Windows que executa o servidor MCP. Caminhos relativos usam o diretório de trabalho do processo servidor. O hospedeiro recebe o resultado estruturado do runtime ou um resultado de ferramenta com isError e uma mensagem. A trava de escrita do diretório de dados do aplicativo se aplica à criação de coleções e ao ajuste de modelos.
 
 [Estruturas compartilhadas de coleções, modelos e planos](api.md)
+
+[Treino e troca de perfis](profiles.md)
 
 ## Execute um plano em uma janela de teste
 
@@ -2429,7 +2694,7 @@ PT-BR: Cliente Python para o executável Mimetism e seu protocolo de solicitaç�
 
 EN: Python client for the Mimetism executable and its request protocol.
 
-### packages/python/src/mimetism/client.py:37 — MimetismError
+### packages/python/src/mimetism/client.py:39 — MimetismError
 
 class MimetismError(RuntimeError)
 
@@ -2437,7 +2702,7 @@ PT-BR: O runtime Windows falhou ao iniciar, recusou uma solicitação ou retorno
 
 EN: The Windows runtime failed to start, rejected a request, or returned an invalid response.
 
-### packages/python/src/mimetism/client.py:44 — Mimetism
+### packages/python/src/mimetism/client.py:46 — Mimetism
 
 class Mimetism
 
@@ -2445,7 +2710,7 @@ PT-BR: Use o runtime Windows com caminhos resolvidos a partir do diretório atua
 
 EN: Invoke the Windows runtime using paths resolved from the caller's working directory.
 
-### packages/python/src/mimetism/client.py:50 — Mimetism.__init__
+### packages/python/src/mimetism/client.py:52 — Mimetism.__init__
 
 __init__(self, *, data_dir: PathInput | None=None, executable: PathInput | None=None)
 
@@ -2453,7 +2718,7 @@ PT-BR: Configure um diretório opcional de coleções e um executável alternati
 
 EN: Configure an optional collection directory and executable override. The Windows runtime bundled with the package is the default.
 
-### packages/python/src/mimetism/client.py:63 — Mimetism._command
+### packages/python/src/mimetism/client.py:65 — Mimetism._command
 
 _command(self, *args: str) -> list[str]
 
@@ -2461,7 +2726,7 @@ PT-BR: Verifique se o executável existe no Windows antes de preparar a chamada 
 
 EN: Check that the executable exists on Windows before preparing the subprocess invocation.
 
-### packages/python/src/mimetism/client.py:74 — Mimetism.launch_app
+### packages/python/src/mimetism/client.py:76 — Mimetism.launch_app
 
 launch_app(self) -> subprocess.Popen[bytes]
 
@@ -2469,7 +2734,7 @@ PT-BR: Abra o ambiente de captura, treino de mouse e inferência. Retorne um ide
 
 EN: Open the desktop workspace for capture, mouse training, and inference. Return a process handle without waiting for exit.
 
-### packages/python/src/mimetism/client.py:90 — Mimetism._request
+### packages/python/src/mimetism/client.py:92 — Mimetism._request
 
 _request(self, op: str, *, cancel: Event | None=None, **params: object) -> Any
 
@@ -2477,7 +2742,7 @@ PT-BR: Envie uma solicitação de protocolo a um processo filho e decodifique o 
 
 EN: Send one protocol request to a child process and decode its result. Keep playback input open for cancellation.
 
-### packages/python/src/mimetism/client.py:143 — Mimetism._play_request
+### packages/python/src/mimetism/client.py:145 — Mimetism._play_request
 
 _play_request(child: subprocess.Popen, payload: bytes, cancel: Event | None) -> bytes
 
@@ -2485,7 +2750,7 @@ PT-BR: Aguarde a resposta da reprodução e feche a entrada quando houver sinal 
 
 EN: Wait for the playback reply and close the input pipe when cancellation is signaled.
 
-### packages/python/src/mimetism/client.py:171 — Mimetism.list_collections
+### packages/python/src/mimetism/client.py:173 — Mimetism.list_collections
 
 list_collections(self) -> list[CollectionManifest]
 
@@ -2493,7 +2758,7 @@ PT-BR: Liste os manifestos no diretório de dados configurado ou padrão do Wind
 
 EN: List collection manifests in the configured or default Windows data root.
 
-### packages/python/src/mimetism/client.py:178 — Mimetism.create_collection
+### packages/python/src/mimetism/client.py:180 — Mimetism.create_collection
 
 create_collection(self, name: str, options: CollectionOptions) -> CollectionManifest
 
@@ -2501,7 +2766,7 @@ PT-BR: Crie uma coleção com o nome, exercícios e arranjo de telas informados.
 
 EN: Create a named collection with the specified tasks and display setup. Return its manifest.
 
-### packages/python/src/mimetism/client.py:189 — Mimetism.collection
+### packages/python/src/mimetism/client.py:191 — Mimetism.collection
 
 collection(self, collection_id: str) -> CollectionInfo
 
@@ -2509,7 +2774,7 @@ PT-BR: Leia uma coleção por ID e retorne manifesto, sessões, contagens e audi
 
 EN: Read a collection by ID and return its manifest, sessions, counts, and audit.
 
-### packages/python/src/mimetism/client.py:198 — Mimetism.export_collection
+### packages/python/src/mimetism/client.py:200 — Mimetism.export_collection
 
 export_collection(self, collection_id: str, path: PathInput) -> None
 
@@ -2517,7 +2782,15 @@ PT-BR: Grave a coleção selecionada em um arquivo JSON Lines no caminho informa
 
 EN: Write the selected collection to a JSON Lines file at the given path.
 
-### packages/python/src/mimetism/client.py:210 — Mimetism.train_mouse
+### packages/python/src/mimetism/client.py:212 — Mimetism.profile
+
+profile(self, request: ProfileRequest) -> ProfileInfo | Timeline
+
+PT-BR: Treine, importe, exporte, consulte ou use um perfil pessoal de entrada.
+
+EN: Train, import, export, inspect, or use a personal input profile.
+
+### packages/python/src/mimetism/client.py:219 — Mimetism.train_mouse
 
 train_mouse(self, collection_id: str) -> ModelInfo
 
@@ -2525,7 +2798,7 @@ PT-BR: Ajuste um perfil de mouse a partir da coleção, salve-o e retorne os met
 
 EN: Fit a mouse profile from the collection, save it, and return its metadata.
 
-### packages/python/src/mimetism/client.py:219 — Mimetism.mouse_model
+### packages/python/src/mimetism/client.py:228 — Mimetism.mouse_model
 
 mouse_model(self, model: ModelSource, *, layout: Layout | None=None) -> ModelInfo
 
@@ -2533,7 +2806,7 @@ PT-BR: Leia os metadados do perfil. Ao informar um arranjo, retorne também as c
 
 EN: Read profile metadata. A supplied layout also returns the available fitted conditions for it.
 
-### packages/python/src/mimetism/client.py:230 — Mimetism.plan_mouse
+### packages/python/src/mimetism/client.py:239 — Mimetism.plan_mouse
 
 plan_mouse(self, model: ModelSource, target: MouseTarget) -> Timeline
 
@@ -2541,7 +2814,7 @@ PT-BR: Gere uma sequência de mouse ajustada a partir de um modelo e de um alvo 
 
 EN: Generate a fitted mouse timeline from a model and a target in physical desktop pixels.
 
-### packages/python/src/mimetism/client.py:239 — Mimetism.validate_mouse
+### packages/python/src/mimetism/client.py:248 — Mimetism.validate_mouse
 
 validate_mouse(self, model: ModelSource, *, layout: Layout | None=None, rounds: int | None=None, seed: int | None=None) -> MouseValidation
 
@@ -2549,7 +2822,7 @@ PT-BR: Avalie de 1 a 50 rodadas com semente pelas regras do jogo e retorne resul
 
 EN: Score a seeded batch of 1 to 50 modeled rounds against the game rules and return outcomes and plans.
 
-### packages/python/src/mimetism/client.py:260 — Mimetism.saved_inference_plans
+### packages/python/src/mimetism/client.py:269 — Mimetism.saved_inference_plans
 
 saved_inference_plans(self, collection_id: str, *, layout: Layout | None=None) -> PlanBundle
 
@@ -2557,7 +2830,7 @@ PT-BR: Leia as sequências de validação salvas. Informe um arranjo compatível
 
 EN: Read a collection's saved validation timelines. Supply a matching layout when recovering a legacy report.
 
-### packages/python/src/mimetism/client.py:274 — Mimetism.layout
+### packages/python/src/mimetism/client.py:283 — Mimetism.layout
 
 layout(self) -> Layout
 
@@ -2565,7 +2838,7 @@ PT-BR: Leia a geometria, a escala e os recursos de toque das telas atuais do Win
 
 EN: Read the current Windows display geometry, scaling, and touch capabilities.
 
-### packages/python/src/mimetism/client.py:281 — Mimetism.cursor_position
+### packages/python/src/mimetism/client.py:290 — Mimetism.cursor_position
 
 cursor_position(self) -> Point
 
@@ -2573,7 +2846,7 @@ PT-BR: Leia a posição do cursor em pixels físicos com sinal.
 
 EN: Read the cursor in signed physical desktop pixels.
 
-### packages/python/src/mimetism/client.py:288 — Mimetism.example_recipe
+### packages/python/src/mimetism/client.py:297 — Mimetism.example_recipe
 
 example_recipe(self) -> Recipe
 
@@ -2581,7 +2854,7 @@ PT-BR: Crie uma receita de referência editável para a tela principal atual.
 
 EN: Create an editable baseline recipe for the current primary display.
 
-### packages/python/src/mimetism/client.py:295 — Mimetism.plan
+### packages/python/src/mimetism/client.py:304 — Mimetism.plan
 
 plan(self, recipe: Recipe) -> Timeline
 
@@ -2589,7 +2862,7 @@ PT-BR: Gere uma sequência validada a partir de uma receita ordenada com semente
 
 EN: Generate a validated timeline from an ordered, seeded recipe.
 
-### packages/python/src/mimetism/client.py:302 — Mimetism.load_plan
+### packages/python/src/mimetism/client.py:311 — Mimetism.load_plan
 
 load_plan(self, path: PathInput) -> Plan
 
@@ -2597,7 +2870,7 @@ PT-BR: Leia e valide uma sequência ou um pacote de um arquivo JSON.
 
 EN: Read and validate a single timeline or bundle from a JSON file.
 
-### packages/python/src/mimetism/client.py:309 — Mimetism.save_plan
+### packages/python/src/mimetism/client.py:318 — Mimetism.save_plan
 
 save_plan(self, plan: Plan, path: PathInput) -> None
 
@@ -2605,7 +2878,7 @@ PT-BR: Valide e grave uma sequência de eventos ou um pacote em arquivo JSON.
 
 EN: Validate and write an event timeline or bundle to a JSON file.
 
-### packages/python/src/mimetism/client.py:316 — Mimetism.inspect
+### packages/python/src/mimetism/client.py:325 — Mimetism.inspect
 
 inspect(self, plan: Plan | PathInput, *, round: int | None=None) -> list[PlanSummary]
 
@@ -2613,7 +2886,7 @@ PT-BR: Resuma todos os planos da entrada ou selecione um pelo número de rodada 
 
 EN: Summarize every plan in the input or select one by its one-based round number.
 
-### packages/python/src/mimetism/client.py:325 — Mimetism.dry_run
+### packages/python/src/mimetism/client.py:334 — Mimetism.dry_run
 
 dry_run(self, plan: Plan | PathInput, *, round: int | None=None) -> PlaybackReport
 
@@ -2621,7 +2894,7 @@ PT-BR: Execute uma sequência com relógio virtual e retorne o relatório sem en
 
 EN: Run a timeline against a virtual clock and return its dispatch report without sending desktop input.
 
-### packages/python/src/mimetism/client.py:334 — Mimetism.play
+### packages/python/src/mimetism/client.py:343 — Mimetism.play
 
 play(self, plan: Plan | PathInput, *, window_title: str, round: int | None=None, cancel: Event | None=None) -> PlaybackReport
 
@@ -2629,7 +2902,7 @@ PT-BR: Envie uma sequência à janela Windows identificada em primeiro plano. Si
 
 EN: Send a timeline to the named foreground Windows window. Signal cancellation to stop and attempt releases.
 
-### packages/python/src/mimetism/client.py:355 — _plan_source
+### packages/python/src/mimetism/client.py:364 — _plan_source
 
 _plan_source(plan: Plan | PathInput) -> Plan | str
 
@@ -2645,7 +2918,7 @@ PT-BR: Contratos públicos de receitas, arranjos, eventos, coleções e modelos 
 
 EN: Public recipe, layout, event, collection, and model contracts shared with the runtime.
 
-### packages/python/src/mimetism/types.py:39 — Point
+### packages/python/src/mimetism/types.py:40 — Point
 
 class Point(TypedDict)
 
@@ -2653,7 +2926,7 @@ PT-BR: Uma posição no desktop em pixels físicos com sinal.
 
 EN: A signed physical desktop position in pixels.
 
-### packages/python/src/mimetism/types.py:48 — Rect
+### packages/python/src/mimetism/types.py:49 — Rect
 
 class Rect(TypedDict)
 
@@ -2661,7 +2934,7 @@ PT-BR: Limites em pixels físicos com bordas direita e inferior exclusivas.
 
 EN: Physical pixel bounds with exclusive right and bottom edges.
 
-### packages/python/src/mimetism/types.py:59 — Digitizer
+### packages/python/src/mimetism/types.py:60 — Digitizer
 
 class Digitizer(TypedDict)
 
@@ -2669,7 +2942,7 @@ PT-BR: Mapeamento do digitalizador em HIMETRIC e coordenadas do desktop com sua 
 
 EN: Digitizer mapping in HIMETRIC and desktop coordinates with its simultaneous contact capacity.
 
-### packages/python/src/mimetism/types.py:70 — Display
+### packages/python/src/mimetism/types.py:71 — Display
 
 class Display(TypedDict)
 
@@ -2677,7 +2950,7 @@ PT-BR: Geometria, DPI, rotação, frequência e digitalizadores de uma tela do W
 
 EN: Windows output geometry, DPI, rotation, refresh rate, and attached digitizers.
 
-### packages/python/src/mimetism/types.py:85 — Layout
+### packages/python/src/mimetism/types.py:86 — Layout
 
 class Layout(TypedDict)
 
@@ -2685,7 +2958,7 @@ PT-BR: Retrato do arranjo com a contagem de saídas do Windows e a geometria de 
 
 EN: A display snapshot with the Windows output count and per-display geometry.
 
-### packages/python/src/mimetism/types.py:94 — ScanKey
+### packages/python/src/mimetism/types.py:95 — ScanKey
 
 class ScanKey(TypedDict)
 
@@ -2693,7 +2966,7 @@ PT-BR: Um código de varredura físico do Windows com indicador opcional de tecl
 
 EN: A Windows physical scan code with an optional extended-key flag.
 
-### packages/python/src/mimetism/types.py:104 — UnicodeKey
+### packages/python/src/mimetism/types.py:105 — UnicodeKey
 
 class UnicodeKey(TypedDict)
 
@@ -2701,7 +2974,7 @@ PT-BR: Uma unidade UTF-16 enviada como evento de tecla Unicode no Windows.
 
 EN: One UTF-16 unit emitted as a Windows Unicode key event.
 
-### packages/python/src/mimetism/types.py:116 — Correction
+### packages/python/src/mimetism/types.py:117 — Correction
 
 class Correction(TypedDict)
 
@@ -2709,7 +2982,7 @@ PT-BR: Uma inserção e correção programadas após um deslocamento em pontos d
 
 EN: A scripted insertion and repair after a Unicode code-point offset.
 
-### packages/python/src/mimetism/types.py:126 — Park
+### packages/python/src/mimetism/types.py:127 — Park
 
 class Park(TypedDict)
 
@@ -2717,7 +2990,7 @@ PT-BR: Afaste o cursor do alvo clicado em direção a outro retângulo.
 
 EN: Move the cursor away from the clicked target toward another rectangle.
 
-### packages/python/src/mimetism/types.py:135 — Settle
+### packages/python/src/mimetism/types.py:136 — Settle
 
 class Settle(TypedDict)
 
@@ -2725,7 +2998,7 @@ PT-BR: Selecione um pequeno deslocamento após o clique ou desative o movimento 
 
 EN: Select a small post-click drift or disable follow-through.
 
-### packages/python/src/mimetism/types.py:143 — Click
+### packages/python/src/mimetism/types.py:144 — Click
 
 class Click(TypedDict)
 
@@ -2733,7 +3006,7 @@ PT-BR: Aproxime-se de um retângulo e clique, dê clique duplo ou segure o botã
 
 EN: Approach a rectangle and click, double-click, or hold the selected mouse button.
 
-### packages/python/src/mimetism/types.py:156 — Wait
+### packages/python/src/mimetism/types.py:157 — Wait
 
 class Wait(TypedDict)
 
@@ -2741,7 +3014,7 @@ PT-BR: Pause os eventos seguintes da receita por uma duração em milissegundos.
 
 EN: Pause further recipe events for a duration in milliseconds.
 
-### packages/python/src/mimetism/types.py:165 — MouseMove
+### packages/python/src/mimetism/types.py:166 — MouseMove
 
 class MouseMove(TypedDict)
 
@@ -2749,7 +3022,7 @@ PT-BR: Aproxime-se de um retângulo a partir da posição planejada do cursor.
 
 EN: Approach a target rectangle from the planned cursor position.
 
-### packages/python/src/mimetism/types.py:185 — MousePress
+### packages/python/src/mimetism/types.py:186 — MousePress
 
 class MousePress(TypedDict)
 
@@ -2757,7 +3030,7 @@ PT-BR: Agende um pressionamento ou uma soltura do botão de mouse indicado.
 
 EN: Schedule one press or release of the specified mouse button.
 
-### packages/python/src/mimetism/types.py:195 — Scroll
+### packages/python/src/mimetism/types.py:196 — Scroll
 
 class Scroll(TypedDict)
 
@@ -2765,7 +3038,7 @@ PT-BR: Emita incrementos de roda com sinal, opcionalmente após mover para um al
 
 EN: Emit signed wheel increments, optionally after moving toward a target.
 
-### packages/python/src/mimetism/types.py:207 — KeyTap
+### packages/python/src/mimetism/types.py:208 — KeyTap
 
 class KeyTap(TypedDict)
 
@@ -2773,7 +3046,7 @@ PT-BR: Pressione e solte um código de varredura ou unidade Unicode com duraçã
 
 EN: Press and release a scan code or Unicode unit with an optional hold duration.
 
-### packages/python/src/mimetism/types.py:217 — KeyPress
+### packages/python/src/mimetism/types.py:218 — KeyPress
 
 class KeyPress(TypedDict)
 
@@ -2781,7 +3054,7 @@ PT-BR: Agende um evento de pressão ou soltura para a tecla indicada.
 
 EN: Send one down or up event for the specified key.
 
-### packages/python/src/mimetism/types.py:227 — Chord
+### packages/python/src/mimetism/types.py:228 — Chord
 
 class Chord(TypedDict)
 
@@ -2789,7 +3062,7 @@ PT-BR: Pressione teclas físicas em ordem e solte-as na ordem inversa.
 
 EN: Press physical scan keys in order and release them in reverse order.
 
-### packages/python/src/mimetism/types.py:237 — TypeText
+### packages/python/src/mimetism/types.py:238 — TypeText
 
 class TypeText(TypedDict)
 
@@ -2797,7 +3070,7 @@ PT-BR: Envie texto Unicode temporizado com erros e correções opcionais com sem
 
 EN: Send timed Unicode text with optional seeded or scripted mistakes and repairs.
 
-### packages/python/src/mimetism/types.py:251 — TouchTap
+### packages/python/src/mimetism/types.py:252 — TouchTap
 
 class TouchTap(TypedDict)
 
@@ -2805,7 +3078,7 @@ PT-BR: Planeje um ou dois toques em um ponto físico da tela.
 
 EN: Plan one or two touchscreen taps at a physical point.
 
-### packages/python/src/mimetism/types.py:274 — TwoFinger
+### packages/python/src/mimetism/types.py:275 — TwoFinger
 
 class TwoFinger(TypedDict)
 
@@ -2813,7 +3086,7 @@ PT-BR: Desloque, redimensione ou gire um par de contatos durante o período info
 
 EN: Translate, scale, or rotate a pair of contacts over the specified duration.
 
-### packages/python/src/mimetism/types.py:305 — Recipe
+### packages/python/src/mimetism/types.py:306 — Recipe
 
 class Recipe(TypedDict)
 
@@ -2821,7 +3094,7 @@ PT-BR: Lista de ações com semente e campos opcionais de arranjo de telas e pos
 
 EN: Seeded action list with optional layout and initial cursor position.
 
-### packages/python/src/mimetism/types.py:316 — Contact
+### packages/python/src/mimetism/types.py:317 — Contact
 
 class Contact(TypedDict)
 
@@ -2829,7 +3102,7 @@ PT-BR: ID e fase de um contato com posição, área opcional, pressão e orienta
 
 EN: One contact ID and phase with position and optional area, pressure, and orientation.
 
-### packages/python/src/mimetism/types.py:329 — EventKind
+### packages/python/src/mimetism/types.py:330 — EventKind
 
 class EventKind(TypedDict)
 
@@ -2837,7 +3110,7 @@ PT-BR: Dados do evento de mouse, teclado ou quadro completo de toque.
 
 EN: Event payload for mouse, keyboard, or a complete touch frame.
 
-### packages/python/src/mimetism/types.py:344 — Event
+### packages/python/src/mimetism/types.py:345 — Event
 
 class Event(EventKind)
 
@@ -2845,15 +3118,15 @@ PT-BR: Um evento com tempo em microssegundos e índice de sequência a partir de
 
 EN: One event with a microsecond timestamp and zero-based sequence index.
 
-### packages/python/src/mimetism/types.py:358 — Generator
+### packages/python/src/mimetism/types.py:359 — Generator
 
 class Generator(TypedDict)
 
-PT-BR: Origem de uma sequência de referência ou ajustada de mouse.
+PT-BR: Origem de uma sequência de referência ou de um perfil ajustado.
 
-EN: Provenance of a baseline or fitted mouse timeline.
+EN: Provenance of a baseline or fitted profile timeline.
 
-### packages/python/src/mimetism/types.py:370 — Timeline
+### packages/python/src/mimetism/types.py:372 — Timeline
 
 class Timeline(TypedDict)
 
@@ -2861,7 +3134,7 @@ PT-BR: Sequência versionada de eventos com semente, origem e retrato opcional d
 
 EN: Versioned sequence of events with a seed, provenance, and optional display snapshot.
 
-### packages/python/src/mimetism/types.py:382 — PlanBundle
+### packages/python/src/mimetism/types.py:384 — PlanBundle
 
 class PlanBundle(TypedDict)
 
@@ -2869,7 +3142,7 @@ PT-BR: Contêiner versionado de uma ou mais sequências independentes.
 
 EN: Versioned container for one or more independent timelines.
 
-### packages/python/src/mimetism/types.py:394 — PlanSummary
+### packages/python/src/mimetism/types.py:396 — PlanSummary
 
 class PlanSummary(TypedDict)
 
@@ -2877,7 +3150,7 @@ PT-BR: Totais de eventos, duração, semente e origem de uma sequência.
 
 EN: Event totals, duration, seed, and provenance for one timeline.
 
-### packages/python/src/mimetism/types.py:409 — Dispatch
+### packages/python/src/mimetism/types.py:411 — Dispatch
 
 class Dispatch(TypedDict)
 
@@ -2885,7 +3158,7 @@ PT-BR: Resultado de envio com tempos planejado, tentado e finalizado em microsse
 
 EN: Dispatch result with planned, attempted, and finished times in microseconds.
 
-### packages/python/src/mimetism/types.py:421 — Cleanup
+### packages/python/src/mimetism/types.py:423 — Cleanup
 
 class Cleanup(TypedDict)
 
@@ -2893,7 +3166,7 @@ PT-BR: Soltura tentada ao encerrar uma execução, com aceitação e erro opcion
 
 EN: Release attempted while stopping a run, with its acceptance and optional error.
 
-### packages/python/src/mimetism/types.py:431 — PlaybackReport
+### packages/python/src/mimetism/types.py:433 — PlaybackReport
 
 class PlaybackReport(TypedDict)
 
@@ -2901,7 +3174,7 @@ PT-BR: Estado da execução, tempo decorrido, tempos de envio e resultados de li
 
 EN: Run status, elapsed time, dispatch timings, and cleanup outcomes.
 
-### packages/python/src/mimetism/types.py:443 — CollectionOptions
+### packages/python/src/mimetism/types.py:445 — CollectionOptions
 
 class CollectionOptions(TypedDict)
 
@@ -2909,7 +3182,7 @@ PT-BR: Arranjo alvo, nomes dos exercícios e seleção opcional de telas por arr
 
 EN: Target display setup, exercise names, and optional per-layout display selection.
 
-### packages/python/src/mimetism/types.py:453 — CollectionManifest
+### packages/python/src/mimetism/types.py:455 — CollectionManifest
 
 class CollectionManifest(TypedDict)
 
@@ -2917,7 +3190,7 @@ PT-BR: ID da coleção, instante de criação, opções de captura e versões de
 
 EN: Collection ID, creation timestamp, capture options, and storage versions.
 
-### packages/python/src/mimetism/types.py:466 — CaptureSession
+### packages/python/src/mimetism/types.py:468 — CaptureSession
 
 class CaptureSession(TypedDict)
 
@@ -2925,7 +3198,7 @@ PT-BR: Metadados da sessão com a origem do contador de desempenho do Windows e 
 
 EN: Session metadata with the Windows performance counter origin and the display snapshot.
 
-### packages/python/src/mimetism/types.py:483 — Audit
+### packages/python/src/mimetism/types.py:485 — Audit
 
 class Audit(TypedDict)
 
@@ -2933,7 +3206,7 @@ PT-BR: Contagens para auditar candidatas ao ajuste, amostras bem-sucedidas, erro
 
 EN: Counts used to audit fit candidates, successful samples, misses, exclusions, and post-click tails.
 
-### packages/python/src/mimetism/types.py:500 — CollectionInfo
+### packages/python/src/mimetism/types.py:502 — CollectionInfo
 
 class CollectionInfo(TypedDict)
 
@@ -2941,7 +3214,7 @@ PT-BR: Manifesto, sessões de captura, totais aproveitáveis e reconhecidos e av
 
 EN: Collection manifest, capture sessions, usable and recognized totals, and recovery warnings.
 
-### packages/python/src/mimetism/types.py:514 — CollectionModel
+### packages/python/src/mimetism/types.py:516 — CollectionModel
 
 class CollectionModel(TypedDict)
 
@@ -2949,7 +3222,7 @@ PT-BR: Selecione um modelo ajustado pelo ID da coleção.
 
 EN: Select a fitted model using the collection ID.
 
-### packages/python/src/mimetism/types.py:523 — ModelFile
+### packages/python/src/mimetism/types.py:525 — ModelFile
 
 class ModelFile(TypedDict)
 
@@ -2957,7 +3230,7 @@ PT-BR: Selecione um arquivo JSON independente de modelo ajustado.
 
 EN: Select a standalone fitted model JSON file.
 
-### packages/python/src/mimetism/types.py:535 — Holdout
+### packages/python/src/mimetism/types.py:537 — Holdout
 
 class Holdout(TypedDict)
 
@@ -2965,7 +3238,7 @@ PT-BR: Contagem de aproximações avaliadas, erros absolutos médios em milisseg
 
 EN: Scored approach counts, mean absolute timing errors in milliseconds, and comparison paths.
 
-### packages/python/src/mimetism/types.py:551 — ModelInfo
+### packages/python/src/mimetism/types.py:553 — ModelInfo
 
 class ModelInfo(TypedDict)
 
@@ -2973,7 +3246,7 @@ PT-BR: Origem do perfil ajustado, auditoria, métricas de validação e dados do
 
 EN: Fitted profile provenance, audit, holdout metrics, and saved layout data.
 
-### packages/python/src/mimetism/types.py:566 — ScrollList
+### packages/python/src/mimetism/types.py:568 — ScrollList
 
 class ScrollList(TypedDict)
 
@@ -2981,7 +3254,7 @@ PT-BR: Índice do item de rolagem, altura da linha e deslocamento máximo em pix
 
 EN: Scroll item index, row size, and maximum offset in physical pixels.
 
-### packages/python/src/mimetism/types.py:576 — MouseTarget
+### packages/python/src/mimetism/types.py:578 — MouseTarget
 
 class MouseTarget(TypedDict)
 
@@ -2989,7 +3262,7 @@ PT-BR: Exercício de mouse ajustado, semente, início, alvo e geometria ou tempo
 
 EN: Fitted mouse task, seed, start, target, and task-specific geometry or timing.
 
-### packages/python/src/mimetism/types.py:594 — ValidationRound
+### packages/python/src/mimetism/types.py:596 — ValidationRound
 
 class ValidationRound(TypedDict)
 
@@ -2997,13 +3270,69 @@ PT-BR: Resultado das regras do jogo e contagens de eventos de uma rodada simulad
 
 EN: Game scoring result and event counts for one simulated round.
 
-### packages/python/src/mimetism/types.py:606 — MouseValidation
+### packages/python/src/mimetism/types.py:608 — MouseValidation
 
 class MouseValidation(TypedDict)
 
 PT-BR: Arranjo, instante do modelo, resultados por rodada e pacote de planos gerado.
 
 EN: Layout, model timestamp, per-round results, and the generated plan bundle.
+
+### packages/python/src/mimetism/types.py:619 — _ProfileOptions
+
+class _ProfileOptions(TypedDict)
+
+PT-BR: Dispositivo do perfil e diretório opcional de coleções.
+
+EN: Profile device and optional collection directory.
+
+### packages/python/src/mimetism/types.py:628 — TrainProfile
+
+class TrainProfile(_ProfileOptions)
+
+PT-BR: Treine com uma coleção e um perfil base opcional.
+
+EN: Fit a collection from scratch or refine an optional base profile.
+
+### packages/python/src/mimetism/types.py:638 — ImportProfile
+
+class ImportProfile(_ProfileOptions)
+
+PT-BR: Instale um perfil salvo em uma coleção.
+
+EN: Install a saved profile into a collection.
+
+### packages/python/src/mimetism/types.py:648 — ExportProfile
+
+class ExportProfile(_ProfileOptions)
+
+PT-BR: Grave o perfil escolhido em um arquivo portátil.
+
+EN: Write the selected profile to a portable file.
+
+### packages/python/src/mimetism/types.py:658 — InspectProfile
+
+class InspectProfile(_ProfileOptions)
+
+PT-BR: Consulte os metadados do perfil escolhido.
+
+EN: Inspect the selected profile's metadata.
+
+### packages/python/src/mimetism/types.py:667 — PlanProfile
+
+class PlanProfile(_ProfileOptions)
+
+PT-BR: Planeje com um perfil de teclado ou toque.
+
+EN: Plan with a fitted keyboard or touch profile.
+
+### packages/python/src/mimetism/types.py:680 — ProfileInfo
+
+class ProfileInfo(TypedDict)
+
+PT-BR: Dispositivo, origem, tempo de ajuste e quantidade de rodadas do perfil.
+
+EN: Profile device, collection, fit timestamp, and fitted round count.
 
 ### packages/typescript/src/index.ts:1 — <module>
 
@@ -3241,7 +3570,16 @@ exportCollection(collectionId: string, path: string): Promise<void>
    * EN: Write the selected collection to a JSON Lines file at the given path.
    */
 
-### packages/typescript/src/index.ts:273 — Mimetism.trainMouse
+### packages/typescript/src/index.ts:273 — Mimetism.profile
+
+profile(request: ProfileRequest): Promise<ProfileInfo | Timeline>
+
+  /**
+   * PT-BR: Treine, importe, exporte, consulte ou use um perfil pessoal de entrada.
+   * EN: Train, import, export, inspect, or use a personal input profile.
+   */
+
+### packages/typescript/src/index.ts:281 — Mimetism.trainMouse
 
 trainMouse(collectionId: string): Promise<ModelInfo>
 
@@ -3250,7 +3588,7 @@ trainMouse(collectionId: string): Promise<ModelInfo>
    * EN: Fit a mouse profile from the collection, save it, and return its metadata.
    */
 
-### packages/typescript/src/index.ts:281 — Mimetism.mouseModel
+### packages/typescript/src/index.ts:289 — Mimetism.mouseModel
 
 mouseModel(model: ModelSource, options: { layout?: Layout } = {}): Promise<ModelInfo>
 
@@ -3259,7 +3597,7 @@ mouseModel(model: ModelSource, options: { layout?: Layout } = {}): Promise<Model
    * EN: Read profile metadata. A supplied layout also returns the available fitted conditions for it.
    */
 
-### packages/typescript/src/index.ts:289 — Mimetism.planMouse
+### packages/typescript/src/index.ts:297 — Mimetism.planMouse
 
 planMouse(model: ModelSource, target: MouseTarget): Promise<Timeline>
 
@@ -3268,7 +3606,7 @@ planMouse(model: ModelSource, target: MouseTarget): Promise<Timeline>
    * EN: Generate a fitted mouse timeline from a model and a target in physical desktop pixels.
    */
 
-### packages/typescript/src/index.ts:297 — Mimetism.validateMouse
+### packages/typescript/src/index.ts:305 — Mimetism.validateMouse
 
 validateMouse(model: ModelSource, options: ValidationOptions = {}): Promise<MouseValidation>
 
@@ -3277,7 +3615,7 @@ validateMouse(model: ModelSource, options: ValidationOptions = {}): Promise<Mous
    * EN: Score a seeded batch of 1 to 50 modeled rounds against the game rules and return outcomes and plans.
    */
 
-### packages/typescript/src/index.ts:305 — Mimetism.savedInferencePlans
+### packages/typescript/src/index.ts:313 — Mimetism.savedInferencePlans
 
 savedInferencePlans(collectionId: string, options: { layout?: Layout } = {}): Promise<PlanBundle>
 
@@ -3286,7 +3624,7 @@ savedInferencePlans(collectionId: string, options: { layout?: Layout } = {}): Pr
    * EN: Read a collection's saved validation timelines. Supply a matching layout when recovering a legacy report.
    */
 
-### packages/typescript/src/index.ts:315 — Mimetism.layout
+### packages/typescript/src/index.ts:323 — Mimetism.layout
 
 layout(): Promise<Layout>
 
@@ -3295,7 +3633,7 @@ layout(): Promise<Layout>
    * EN: Read the current Windows display geometry, scaling, and touch capabilities.
    */
 
-### packages/typescript/src/index.ts:320 — Mimetism.cursorPosition
+### packages/typescript/src/index.ts:328 — Mimetism.cursorPosition
 
 cursorPosition(): Promise<Point>
 
@@ -3304,7 +3642,7 @@ cursorPosition(): Promise<Point>
    * EN: Read the cursor in signed physical desktop pixels.
    */
 
-### packages/typescript/src/index.ts:325 — Mimetism.exampleRecipe
+### packages/typescript/src/index.ts:333 — Mimetism.exampleRecipe
 
 exampleRecipe(): Promise<Recipe>
 
@@ -3313,7 +3651,7 @@ exampleRecipe(): Promise<Recipe>
    * EN: Create an editable baseline recipe for the current primary display.
    */
 
-### packages/typescript/src/index.ts:330 — Mimetism.plan
+### packages/typescript/src/index.ts:338 — Mimetism.plan
 
 plan(recipe: Recipe): Promise<Timeline>
 
@@ -3322,7 +3660,7 @@ plan(recipe: Recipe): Promise<Timeline>
    * EN: Generate a validated timeline from an ordered, seeded recipe.
    */
 
-### packages/typescript/src/index.ts:335 — Mimetism.loadPlan
+### packages/typescript/src/index.ts:343 — Mimetism.loadPlan
 
 loadPlan(path: string): Promise<Plan>
 
@@ -3331,7 +3669,7 @@ loadPlan(path: string): Promise<Plan>
    * EN: Read and validate a single timeline or bundle from a JSON file.
    */
 
-### packages/typescript/src/index.ts:340 — Mimetism.savePlan
+### packages/typescript/src/index.ts:348 — Mimetism.savePlan
 
 savePlan(plan: Plan, path: string): Promise<void>
 
@@ -3340,7 +3678,7 @@ savePlan(plan: Plan, path: string): Promise<void>
    * EN: Validate and write an event timeline or bundle to a JSON file.
    */
 
-### packages/typescript/src/index.ts:346 — Mimetism.inspect
+### packages/typescript/src/index.ts:354 — Mimetism.inspect
 
 inspect(plan: PlanSource, options: RoundOptions = {}): Promise<PlanSummary[]>
 
@@ -3349,7 +3687,7 @@ inspect(plan: PlanSource, options: RoundOptions = {}): Promise<PlanSummary[]>
    * EN: Summarize every plan in the input or select one by its one-based round number.
    */
 
-### packages/typescript/src/index.ts:354 — Mimetism.dryRun
+### packages/typescript/src/index.ts:362 — Mimetism.dryRun
 
 dryRun(plan: PlanSource, options: RoundOptions = {}): Promise<PlaybackReport>
 
@@ -3358,7 +3696,7 @@ dryRun(plan: PlanSource, options: RoundOptions = {}): Promise<PlaybackReport>
    * EN: Run a timeline against a virtual clock and return its dispatch report without sending desktop input.
    */
 
-### packages/typescript/src/index.ts:362 — Mimetism.play
+### packages/typescript/src/index.ts:370 — Mimetism.play
 
 play(plan: PlanSource, options: PlayOptions): Promise<PlaybackReport>
 
@@ -3581,17 +3919,18 @@ export interface MouseCondition
 
 export type Generator =
   | { kind: "baseline"; version: number }
+  | { kind: "timing_profile"; version: number; device: InputDevice; trained_unix_ms: number }
   | {
       kind: "mouse_model"; version: number; trained_unix_ms: number;
       fitted_layout_key: string; condition: MouseCondition;
     }
 
 /**
- * PT-BR: Origem de uma sequência de referência ou ajustada de mouse.
- * EN: Provenance of a baseline or fitted mouse timeline.
+ * PT-BR: Origem de uma sequência de referência ou de um perfil ajustado.
+ * EN: Provenance of a baseline or fitted profile timeline.
  */
 
-### packages/typescript/src/types.ts:167 — Timeline
+### packages/typescript/src/types.ts:168 — Timeline
 
 export interface Timeline
 
@@ -3600,7 +3939,7 @@ export interface Timeline
  * EN: Versioned sequence of events with a seed, provenance, and optional display snapshot.
  */
 
-### packages/typescript/src/types.ts:172 — PlanBundle
+### packages/typescript/src/types.ts:173 — PlanBundle
 
 export interface PlanBundle
 
@@ -3609,7 +3948,7 @@ export interface PlanBundle
  * EN: Versioned container for one or more independent timelines.
  */
 
-### packages/typescript/src/types.ts:177 — Plan
+### packages/typescript/src/types.ts:178 — Plan
 
 export type Plan = Timeline | PlanBundle
 
@@ -3618,7 +3957,7 @@ export type Plan = Timeline | PlanBundle
  * EN: A validated timeline or a bundle of timelines.
  */
 
-### packages/typescript/src/types.ts:182 — PlanSource
+### packages/typescript/src/types.ts:183 — PlanSource
 
 export type PlanSource = Plan | string
 
@@ -3627,7 +3966,7 @@ export type PlanSource = Plan | string
  * EN: An inline plan or the path to a JSON plan file.
  */
 
-### packages/typescript/src/types.ts:187 — PlanSummary
+### packages/typescript/src/types.ts:188 — PlanSummary
 
 export interface PlanSummary
 
@@ -3636,7 +3975,7 @@ export interface PlanSummary
  * EN: Event totals, duration, seed, and provenance for one timeline.
  */
 
-### packages/typescript/src/types.ts:202 — Dispatch
+### packages/typescript/src/types.ts:203 — Dispatch
 
 export interface Dispatch
 
@@ -3645,7 +3984,7 @@ export interface Dispatch
  * EN: Dispatch result with planned, attempted, and finished times in microseconds.
  */
 
-### packages/typescript/src/types.ts:213 — Cleanup
+### packages/typescript/src/types.ts:214 — Cleanup
 
 export interface Cleanup
 
@@ -3654,7 +3993,7 @@ export interface Cleanup
  * EN: Release attempted while stopping a run, with its acceptance and optional error.
  */
 
-### packages/typescript/src/types.ts:218 — PlaybackReport
+### packages/typescript/src/types.ts:219 — PlaybackReport
 
 export interface PlaybackReport
 
@@ -3663,7 +4002,7 @@ export interface PlaybackReport
  * EN: Run status, elapsed time, dispatch timings, and cleanup outcomes.
  */
 
-### packages/typescript/src/types.ts:230 — CollectionOptions
+### packages/typescript/src/types.ts:231 — CollectionOptions
 
 export interface CollectionOptions
 
@@ -3672,7 +4011,7 @@ export interface CollectionOptions
  * EN: Target display setup, exercise names, and optional per-layout display selection.
  */
 
-### packages/typescript/src/types.ts:239 — CollectionManifest
+### packages/typescript/src/types.ts:240 — CollectionManifest
 
 export interface CollectionManifest
 
@@ -3681,7 +4020,7 @@ export interface CollectionManifest
  * EN: Collection ID, creation timestamp, capture options, and storage versions.
  */
 
-### packages/typescript/src/types.ts:251 — CaptureSession
+### packages/typescript/src/types.ts:252 — CaptureSession
 
 export interface CaptureSession
 
@@ -3690,7 +4029,7 @@ export interface CaptureSession
  * EN: Session metadata with the Windows performance counter origin and the display snapshot.
  */
 
-### packages/typescript/src/types.ts:267 — Audit
+### packages/typescript/src/types.ts:268 — Audit
 
 export interface Audit
 
@@ -3699,7 +4038,7 @@ export interface Audit
  * EN: Counts used to audit fit candidates, successful samples, misses, exclusions, and post-click tails.
  */
 
-### packages/typescript/src/types.ts:283 — CollectionInfo
+### packages/typescript/src/types.ts:284 — CollectionInfo
 
 export interface CollectionInfo
 
@@ -3708,7 +4047,7 @@ export interface CollectionInfo
  * EN: Collection manifest, capture sessions, usable and recognized totals, and recovery warnings.
  */
 
-### packages/typescript/src/types.ts:296 — ModelSource
+### packages/typescript/src/types.ts:297 — ModelSource
 
 export type ModelSource = { kind: "collection"; collection_id: string } | { kind: "file"; path: string }
 
@@ -3717,7 +4056,7 @@ export type ModelSource = { kind: "collection"; collection_id: string } | { kind
  * EN: A model selected by collection ID or by standalone JSON file path.
  */
 
-### packages/typescript/src/types.ts:301 — Holdout
+### packages/typescript/src/types.ts:302 — Holdout
 
 export interface Holdout
 
@@ -3726,7 +4065,7 @@ export interface Holdout
  * EN: Scored approach counts, mean absolute timing errors in milliseconds, and comparison paths.
  */
 
-### packages/typescript/src/types.ts:316 — ModelInfo
+### packages/typescript/src/types.ts:317 — ModelInfo
 
 export interface ModelInfo
 
@@ -3735,7 +4074,7 @@ export interface ModelInfo
  * EN: Fitted profile provenance, audit, holdout metrics, and saved layout data.
  */
 
-### packages/typescript/src/types.ts:330 — ScrollList
+### packages/typescript/src/types.ts:331 — ScrollList
 
 export interface ScrollList
 
@@ -3744,7 +4083,7 @@ export interface ScrollList
  * EN: Scroll item index, row size, and maximum offset in physical pixels.
  */
 
-### packages/typescript/src/types.ts:335 — MouseTarget
+### packages/typescript/src/types.ts:336 — MouseTarget
 
 export interface MouseTarget
 
@@ -3753,7 +4092,7 @@ export interface MouseTarget
  * EN: Fitted mouse task, seed, start, target, and task-specific geometry or timing.
  */
 
-### packages/typescript/src/types.ts:352 — ValidationRound
+### packages/typescript/src/types.ts:353 — ValidationRound
 
 export interface ValidationRound
 
@@ -3762,13 +4101,46 @@ export interface ValidationRound
  * EN: Game scoring result and event counts for one simulated round.
  */
 
-### packages/typescript/src/types.ts:363 — MouseValidation
+### packages/typescript/src/types.ts:364 — MouseValidation
 
 export interface MouseValidation
 
 /**
  * PT-BR: Arranjo, instante do modelo, resultados por rodada e pacote de planos gerado.
  * EN: Layout, model timestamp, per-round results, and the generated plan bundle.
+ */
+
+### packages/typescript/src/types.ts:376 — InputDevice
+
+export type InputDevice = "mouse" | "keyboard" | "touch"
+
+/**
+ * PT-BR: Dispositivo representado pelo perfil pessoal.
+ * EN: Device represented by a personal profile.
+ */
+
+### packages/typescript/src/types.ts:382 — ProfileRequest
+
+export type ProfileRequest = { device: InputDevice; data_dir?: string } & (
+  | { action: "train"; collection_id: string; base?: ModelSource }
+  | { action: "import"; collection_id: string; path: string }
+  | { action: "export"; model: ModelSource; path: string }
+  | { action: "inspect"; model: ModelSource }
+  | { action: "plan"; model: ModelSource; recipe: Recipe }
+)
+
+/**
+ * PT-BR: Operação de perfil para treinar, importar, exportar, consultar ou planejar.
+ * EN: Profile operation for training, import, export, inspection, or planning.
+ */
+
+### packages/typescript/src/types.ts:394 — ProfileInfo
+
+export interface ProfileInfo
+
+/**
+ * PT-BR: Metadados e quantidade de rodadas do perfil ajustado.
+ * EN: Fitted profile metadata and round count.
  */
 
 
@@ -3780,7 +4152,7 @@ Static mapping does not prove runtime feature coverage. Review routes, commands,
 
 Version: 0.2.0
 Source revision: 8ce9c92ba1be14360a75b4eb746a43077f24b50f
-Source fingerprint: f8de7a053045c3a568498026aefc9d2525a0ea22e28afe35abb20ba22f81a9d9
+Source fingerprint: 347180b2e69da9be6dc5b0f52df0280df90c52ba07285df6e6db445166594b63
 
 # Mimetism
 
@@ -3795,6 +4167,8 @@ A saved collection in the Windows workspace. The screenshots in these guides use
 [Generate your first plan](quickstart.md)
 
 [Capture your own samples](walkthroughs.md)
+
+[Download and train a personal profile](profiles.md)
 
 ## Choose an entry point
 
@@ -3839,13 +4213,13 @@ python scripts/build_packages.py
 
 ## Install the SDK artifacts
 
-Run the appropriate command in your consuming project with the path to the artifact you built. The commands below show paths from the Mimetism repository root at SDK version 0.2.0. Both SDKs resolve the bundled executable by default. Supply an executable override when developing against a compatible local build.
+Run the appropriate command in your consuming project with the path to the artifact you built. The commands below show paths from the Mimetism repository root at SDK version 0.3.0. Both SDKs resolve the bundled executable by default. Supply an executable override when developing against a compatible local build.
 
 Install in the selected Python environment or Node.js project
 
 ```powershell
-python -m pip install .\dist\mimetism-0.2.0-py3-none-win_amd64.whl
-npm install .\dist\mimetism-0.2.0.tgz
+python -m pip install .\dist\mimetism-0.3.0-py3-none-win_amd64.whl
+npm install .\dist\mimetism-0.3.0.tgz
 ```
 
 Remove the Python SDK with python -m pip uninstall mimetism or the Node.js SDK with npm uninstall mimetism. Collections are files in the Windows data root and can be backed up or removed independently.
@@ -3938,7 +4312,7 @@ await client.savePlan(plan, "typing-plan.json");
 | Touch | Tap, double-tap, hold, drag and drop, flick, pan, edge swipe, and two- or three-finger exercises. | Seeded taps, strokes, flicks, and combined two-finger pinch, spread, rotate, and pan. Custom timelines allow additional contacts within backend limits. |
 | Mixed | Dropdown selection and focus-and-type exercises. | Sequences combine mouse, keyboard, and touch in caller-specified order. The caller supplies target geometry and waits. |
 
-The built-in fit is for mouse input. Keyboard and touch captures are available for analysis and export and use seeded baseline behavior in generated recipes. A general dropdown discovery or selection API is described in the design proposal as future work.
+The mouse fit learns trajectories and timing. Keyboard and touch profiles learn timing from captured rounds. Seeded recipes remain available for planning before training. A general dropdown discovery API remains in the design proposal.
 
 ## Sources
 
@@ -4003,7 +4377,7 @@ The manifest stores selected exercises and setup. Session files store clock orig
 
 ## Train model
 
-1. Select a saved collection and open Train model. Choose Train mouse model after recording successful mouse exercises.
+1. Select a saved collection and open Train model. Choose Train fresh after recording successful mouse exercises.
 2. Review recorded and fitted samples, the mouse path, and timing on held-out data when available. Save more samples for conditions that lack coverage.
 
 ![Train model dashboard with sample counts, trajectory and holdout timing](../assets/train.png)
@@ -4013,6 +4387,8 @@ Train model shows the number of fitted samples and the holdout timing errors in 
 The CPU trainer audits trial streams and fits recognized mouse rounds. The profile estimates approach timing from movement distance and target size, adapts recorded paths and samples timings for press, release, scroll, and post-click motion where captured. It saves mouse-model.json in the collection. It uses statistical fits and templates without CUDA.
 
 When a session split is available the trainer evaluates timing on the latest session using earlier data, then refits with the usable successful rounds. Cue-to-action, movement, and button-hold values are mean absolute errors in milliseconds. Review the number of scored approaches alongside the errors. Layout and exercise coverage determine where the fit can be used.
+
+[Train fresh, import, export, or fine-tune a profile](profiles.md)
 
 ## Inference tests
 
@@ -4062,6 +4438,128 @@ client.save_plan(plan, "mouse-plan.json")
 - src/platform/trainer.rs
 - src/platform/replay.rs
 - src/sdk.rs
+
+
+---
+
+# Train and share personal profiles
+
+## Get the Windows training app
+
+1. Download the Windows x64 ZIP from GitHub Releases and extract it. Open mimetism.exe to collect data and train on that Windows desktop.
+2. To build locally, clone the repository and build with Rust and the Windows MSVC tools. Choose the requested command below to run the app or build the same portable archive.
+
+[Download the latest Windows release](https://github.com/igormicadei/Mimetism/releases/latest)
+
+Compile and open the desktop app
+
+```powershell
+cargo build --release --locked
+.\target\release\mimetism.exe
+```
+
+Build the portable Windows archive and SHA-256 checksum
+
+```powershell
+python scripts/build_windows_release.py
+```
+
+## Start with a new dataset
+
+1. In Collect data, choose New collection and select the relevant mouse, typing, or touch exercises. Start a level to save the dataset and collect rounds, or resume it later.
+2. Open Train model and choose Mouse, Keyboard, or Touch in Profile. Select Train fresh after at least three successful rounds with usable timing for the selected device.
+3. Review the fitted round count and timing. Choose Export profile to save the model as portable JSON.
+
+![Keyboard profile dashboard with fitted timing and the Train fresh, Fine-tune, Import profile and Export profile controls](../assets/profiles.png)
+
+The profile selector and training actions share the same page for all devices.
+
+## Import and fine-tune an existing profile
+
+1. Select the destination collection and the device. Choose Import profile and open a matching JSON file. The profile is immediately available in that collection.
+2. Record new rounds for the same device in that collection. Return to Train model and choose Fine-tune to add the new successful rounds to the active profile.
+3. Export the updated profile to share or move it. Train fresh fits only the selected collection and replaces its active profile for that device.
+
+Current profiles track the identifiers of fitted trials and skip repeats during refinement. Older mouse profiles lack those identifiers. Fine-tune a legacy mouse profile against a separate new collection, or use Train fresh to fit again from its original collection.
+
+## What each profile carries
+
+| Device | File and fitted behavior |
+| --- | --- |
+| Mouse | mouse-model.json. Reuses the existing trajectory model, including reaction, path, buttons, wheel and movement after a click. Separate display layouts and exercises retain separate fitted conditions. |
+| Keyboard | keyboard-profile.json. Learns cue-to-key timing, key hold, gaps between keys, and pauses after spaces. The recipe still controls whether typing mistakes are permitted. |
+| Touch | touch-profile.json. Learns reaction time, tap contact duration, double-tap spacing and contact frame intervals from successful exercises. The recipe supplies geometry and any explicit gesture duration. |
+
+Profile files contain derived model parameters and trial identifiers. Use the separate collection export to transfer raw sample streams. The app’s animated Inference tests are for mouse models. Use a profiled keyboard or touch plan and dry_run to inspect its timing.
+
+## Use portable profiles from the engine
+
+The profile operation accepts actions train, import, export, inspect and plan. Select mouse, keyboard or touch with device. For train and import supply a collection_id. For inspect, export and plan supply model as a file path reference or collection ID reference. Export and import also take a path. Leave base out to train fresh, or supply a file or collection model reference to refine it. A data_dir override uses a different collections folder.
+
+Example request to fine-tune a keyboard profile
+
+```json
+{
+  "action": "train",
+  "device": "keyboard",
+  "collection_id": "<collection UUID>",
+  "base": {
+    "kind": "file",
+    "path": "keyboard-profile.json"
+  }
+}
+```
+
+Submit a saved profile request and write its result
+
+```powershell
+.\mimetism.exe profile request.json result.json | Out-Host
+```
+
+Generate a timed keyboard plan from a portable file
+
+```json
+{
+  "action": "plan",
+  "device": "keyboard",
+  "model": {
+    "kind": "file",
+    "path": "keyboard-profile.json"
+  },
+  "recipe": {
+    "seed": 21,
+    "actions": [
+      {
+        "action": "type_text",
+        "text": "Hello",
+        "mistakes": false
+      }
+    ]
+  }
+}
+```
+
+The same request can be sent to Mimetism.profile in Python and Node.js or to the profile MCP tool as its request argument. Profile calls return metadata, or a Timeline for plan. For mouse inference, use the existing plan_mouse operation with an imported collection or an exported mouse-model.json.
+
+[Python and Node.js method reference](api.md)
+
+[MCP client setup](mcp.md)
+
+## Sources
+
+- README.md
+- src/profile_store.rs
+- src/profiles.rs
+- src/training.rs
+- src/planner.rs
+- src/platform/trainer.rs
+- src/platform/paint/dashboard.rs
+- src/commands.rs
+- src/sdk.rs
+- src/mcp.rs
+- scripts/build_windows_release.py
+- tests/test_profiles.py
+- tests/test_profile_app.py
 
 
 ---
@@ -4181,6 +4679,12 @@ Collection IDs come from create or list. A ModelSource is either {"kind":"collec
 
 The final three methods accept a Plan object or a JSON file path. Round selection is one-based. Dry-run and live playback reports distinguish completed, cancelled, and failed. An invalid request or precondition can raise an SDK error before creating a report.
 
+## Personal profiles
+
+Call profile(request) in either SDK to train, import, export, inspect, or plan with a personal profile. Transfer commands return ProfileInfo with the device, collection ID, fit time, and fitted round count. A plan request returns a Timeline.
+
+[See the profile request fields](profiles.md)
+
 ## Modules, classes, methods and functions
 
 ### packages/python/src/mimetism/__init__.py:1 — <module>
@@ -4203,7 +4707,7 @@ packages/python/src/mimetism/client.py
 
 Python client for the Mimetism executable and its request protocol.
 
-### packages/python/src/mimetism/client.py:37 — MimetismError
+### packages/python/src/mimetism/client.py:39 — MimetismError
 
 Signature and location
 
@@ -4213,7 +4717,7 @@ class MimetismError(RuntimeError)
 
 The Windows runtime failed to start, rejected a request, or returned an invalid response.
 
-### packages/python/src/mimetism/client.py:44 — Mimetism
+### packages/python/src/mimetism/client.py:46 — Mimetism
 
 Signature and location
 
@@ -4223,7 +4727,7 @@ class Mimetism
 
 Invoke the Windows runtime using paths resolved from the caller's working directory.
 
-### packages/python/src/mimetism/client.py:50 — Mimetism.__init__
+### packages/python/src/mimetism/client.py:52 — Mimetism.__init__
 
 Signature and location
 
@@ -4233,7 +4737,7 @@ __init__(self, *, data_dir: PathInput | None=None, executable: PathInput | None=
 
 Configure an optional collection directory and executable override. The Windows runtime bundled with the package is the default.
 
-### packages/python/src/mimetism/client.py:63 — Mimetism._command
+### packages/python/src/mimetism/client.py:65 — Mimetism._command
 
 Signature and location
 
@@ -4243,7 +4747,7 @@ _command(self, *args: str) -> list[str]
 
 Check that the executable exists on Windows before preparing the subprocess invocation.
 
-### packages/python/src/mimetism/client.py:74 — Mimetism.launch_app
+### packages/python/src/mimetism/client.py:76 — Mimetism.launch_app
 
 Signature and location
 
@@ -4253,7 +4757,7 @@ launch_app(self) -> subprocess.Popen[bytes]
 
 Open the desktop workspace for capture, mouse training, and inference. Return a process handle without waiting for exit.
 
-### packages/python/src/mimetism/client.py:90 — Mimetism._request
+### packages/python/src/mimetism/client.py:92 — Mimetism._request
 
 Signature and location
 
@@ -4263,7 +4767,7 @@ _request(self, op: str, *, cancel: Event | None=None, **params: object) -> Any
 
 Send one protocol request to a child process and decode its result. Keep playback input open for cancellation.
 
-### packages/python/src/mimetism/client.py:143 — Mimetism._play_request
+### packages/python/src/mimetism/client.py:145 — Mimetism._play_request
 
 Signature and location
 
@@ -4273,7 +4777,7 @@ _play_request(child: subprocess.Popen, payload: bytes, cancel: Event | None) -> 
 
 Wait for the playback reply and close the input pipe when cancellation is signaled.
 
-### packages/python/src/mimetism/client.py:171 — Mimetism.list_collections
+### packages/python/src/mimetism/client.py:173 — Mimetism.list_collections
 
 Signature and location
 
@@ -4283,7 +4787,7 @@ list_collections(self) -> list[CollectionManifest]
 
 List collection manifests in the configured or default Windows data root.
 
-### packages/python/src/mimetism/client.py:178 — Mimetism.create_collection
+### packages/python/src/mimetism/client.py:180 — Mimetism.create_collection
 
 Signature and location
 
@@ -4293,7 +4797,7 @@ create_collection(self, name: str, options: CollectionOptions) -> CollectionMani
 
 Create a named collection with the specified tasks and display setup. Return its manifest.
 
-### packages/python/src/mimetism/client.py:189 — Mimetism.collection
+### packages/python/src/mimetism/client.py:191 — Mimetism.collection
 
 Signature and location
 
@@ -4303,7 +4807,7 @@ collection(self, collection_id: str) -> CollectionInfo
 
 Read a collection by ID and return its manifest, sessions, counts, and audit.
 
-### packages/python/src/mimetism/client.py:198 — Mimetism.export_collection
+### packages/python/src/mimetism/client.py:200 — Mimetism.export_collection
 
 Signature and location
 
@@ -4313,7 +4817,17 @@ export_collection(self, collection_id: str, path: PathInput) -> None
 
 Write the selected collection to a JSON Lines file at the given path.
 
-### packages/python/src/mimetism/client.py:210 — Mimetism.train_mouse
+### packages/python/src/mimetism/client.py:212 — Mimetism.profile
+
+Signature and location
+
+```python
+profile(self, request: ProfileRequest) -> ProfileInfo | Timeline
+```
+
+Train, import, export, inspect, or use a personal input profile.
+
+### packages/python/src/mimetism/client.py:219 — Mimetism.train_mouse
 
 Signature and location
 
@@ -4323,7 +4837,7 @@ train_mouse(self, collection_id: str) -> ModelInfo
 
 Fit a mouse profile from the collection, save it, and return its metadata.
 
-### packages/python/src/mimetism/client.py:219 — Mimetism.mouse_model
+### packages/python/src/mimetism/client.py:228 — Mimetism.mouse_model
 
 Signature and location
 
@@ -4333,7 +4847,7 @@ mouse_model(self, model: ModelSource, *, layout: Layout | None=None) -> ModelInf
 
 Read profile metadata. A supplied layout also returns the available fitted conditions for it.
 
-### packages/python/src/mimetism/client.py:230 — Mimetism.plan_mouse
+### packages/python/src/mimetism/client.py:239 — Mimetism.plan_mouse
 
 Signature and location
 
@@ -4343,7 +4857,7 @@ plan_mouse(self, model: ModelSource, target: MouseTarget) -> Timeline
 
 Generate a fitted mouse timeline from a model and a target in physical desktop pixels.
 
-### packages/python/src/mimetism/client.py:239 — Mimetism.validate_mouse
+### packages/python/src/mimetism/client.py:248 — Mimetism.validate_mouse
 
 Signature and location
 
@@ -4353,7 +4867,7 @@ validate_mouse(self, model: ModelSource, *, layout: Layout | None=None, rounds: 
 
 Score a seeded batch of 1 to 50 modeled rounds against the game rules and return outcomes and plans.
 
-### packages/python/src/mimetism/client.py:260 — Mimetism.saved_inference_plans
+### packages/python/src/mimetism/client.py:269 — Mimetism.saved_inference_plans
 
 Signature and location
 
@@ -4363,7 +4877,7 @@ saved_inference_plans(self, collection_id: str, *, layout: Layout | None=None) -
 
 Read a collection's saved validation timelines. Supply a matching layout when recovering a legacy report.
 
-### packages/python/src/mimetism/client.py:274 — Mimetism.layout
+### packages/python/src/mimetism/client.py:283 — Mimetism.layout
 
 Signature and location
 
@@ -4373,7 +4887,7 @@ layout(self) -> Layout
 
 Read the current Windows display geometry, scaling, and touch capabilities.
 
-### packages/python/src/mimetism/client.py:281 — Mimetism.cursor_position
+### packages/python/src/mimetism/client.py:290 — Mimetism.cursor_position
 
 Signature and location
 
@@ -4383,7 +4897,7 @@ cursor_position(self) -> Point
 
 Read the cursor in signed physical desktop pixels.
 
-### packages/python/src/mimetism/client.py:288 — Mimetism.example_recipe
+### packages/python/src/mimetism/client.py:297 — Mimetism.example_recipe
 
 Signature and location
 
@@ -4393,7 +4907,7 @@ example_recipe(self) -> Recipe
 
 Create an editable baseline recipe for the current primary display.
 
-### packages/python/src/mimetism/client.py:295 — Mimetism.plan
+### packages/python/src/mimetism/client.py:304 — Mimetism.plan
 
 Signature and location
 
@@ -4403,7 +4917,7 @@ plan(self, recipe: Recipe) -> Timeline
 
 Generate a validated timeline from an ordered, seeded recipe.
 
-### packages/python/src/mimetism/client.py:302 — Mimetism.load_plan
+### packages/python/src/mimetism/client.py:311 — Mimetism.load_plan
 
 Signature and location
 
@@ -4413,7 +4927,7 @@ load_plan(self, path: PathInput) -> Plan
 
 Read and validate a single timeline or bundle from a JSON file.
 
-### packages/python/src/mimetism/client.py:309 — Mimetism.save_plan
+### packages/python/src/mimetism/client.py:318 — Mimetism.save_plan
 
 Signature and location
 
@@ -4423,7 +4937,7 @@ save_plan(self, plan: Plan, path: PathInput) -> None
 
 Validate and write an event timeline or bundle to a JSON file.
 
-### packages/python/src/mimetism/client.py:316 — Mimetism.inspect
+### packages/python/src/mimetism/client.py:325 — Mimetism.inspect
 
 Signature and location
 
@@ -4433,7 +4947,7 @@ inspect(self, plan: Plan | PathInput, *, round: int | None=None) -> list[PlanSum
 
 Summarize every plan in the input or select one by its one-based round number.
 
-### packages/python/src/mimetism/client.py:325 — Mimetism.dry_run
+### packages/python/src/mimetism/client.py:334 — Mimetism.dry_run
 
 Signature and location
 
@@ -4443,7 +4957,7 @@ dry_run(self, plan: Plan | PathInput, *, round: int | None=None) -> PlaybackRepo
 
 Run a timeline against a virtual clock and return its dispatch report without sending desktop input.
 
-### packages/python/src/mimetism/client.py:334 — Mimetism.play
+### packages/python/src/mimetism/client.py:343 — Mimetism.play
 
 Signature and location
 
@@ -4453,7 +4967,7 @@ play(self, plan: Plan | PathInput, *, window_title: str, round: int | None=None,
 
 Send a timeline to the named foreground Windows window. Signal cancellation to stop and attempt releases.
 
-### packages/python/src/mimetism/client.py:355 — _plan_source
+### packages/python/src/mimetism/client.py:364 — _plan_source
 
 Signature and location
 
@@ -4473,7 +4987,7 @@ packages/python/src/mimetism/types.py
 
 Public recipe, layout, event, collection, and model contracts shared with the runtime.
 
-### packages/python/src/mimetism/types.py:39 — Point
+### packages/python/src/mimetism/types.py:40 — Point
 
 Signature and location
 
@@ -4483,7 +4997,7 @@ class Point(TypedDict)
 
 A signed physical desktop position in pixels.
 
-### packages/python/src/mimetism/types.py:48 — Rect
+### packages/python/src/mimetism/types.py:49 — Rect
 
 Signature and location
 
@@ -4493,7 +5007,7 @@ class Rect(TypedDict)
 
 Physical pixel bounds with exclusive right and bottom edges.
 
-### packages/python/src/mimetism/types.py:59 — Digitizer
+### packages/python/src/mimetism/types.py:60 — Digitizer
 
 Signature and location
 
@@ -4503,7 +5017,7 @@ class Digitizer(TypedDict)
 
 Digitizer mapping in HIMETRIC and desktop coordinates with its simultaneous contact capacity.
 
-### packages/python/src/mimetism/types.py:70 — Display
+### packages/python/src/mimetism/types.py:71 — Display
 
 Signature and location
 
@@ -4513,7 +5027,7 @@ class Display(TypedDict)
 
 Windows output geometry, DPI, rotation, refresh rate, and attached digitizers.
 
-### packages/python/src/mimetism/types.py:85 — Layout
+### packages/python/src/mimetism/types.py:86 — Layout
 
 Signature and location
 
@@ -4523,7 +5037,7 @@ class Layout(TypedDict)
 
 A display snapshot with the Windows output count and per-display geometry.
 
-### packages/python/src/mimetism/types.py:94 — ScanKey
+### packages/python/src/mimetism/types.py:95 — ScanKey
 
 Signature and location
 
@@ -4533,7 +5047,7 @@ class ScanKey(TypedDict)
 
 A Windows physical scan code with an optional extended-key flag.
 
-### packages/python/src/mimetism/types.py:104 — UnicodeKey
+### packages/python/src/mimetism/types.py:105 — UnicodeKey
 
 Signature and location
 
@@ -4543,7 +5057,7 @@ class UnicodeKey(TypedDict)
 
 One UTF-16 unit emitted as a Windows Unicode key event.
 
-### packages/python/src/mimetism/types.py:116 — Correction
+### packages/python/src/mimetism/types.py:117 — Correction
 
 Signature and location
 
@@ -4553,7 +5067,7 @@ class Correction(TypedDict)
 
 A scripted insertion and repair after a Unicode code-point offset.
 
-### packages/python/src/mimetism/types.py:126 — Park
+### packages/python/src/mimetism/types.py:127 — Park
 
 Signature and location
 
@@ -4563,7 +5077,7 @@ class Park(TypedDict)
 
 Move the cursor away from the clicked target toward another rectangle.
 
-### packages/python/src/mimetism/types.py:135 — Settle
+### packages/python/src/mimetism/types.py:136 — Settle
 
 Signature and location
 
@@ -4573,7 +5087,7 @@ class Settle(TypedDict)
 
 Select a small post-click drift or disable follow-through.
 
-### packages/python/src/mimetism/types.py:143 — Click
+### packages/python/src/mimetism/types.py:144 — Click
 
 Signature and location
 
@@ -4583,7 +5097,7 @@ class Click(TypedDict)
 
 Approach a rectangle and click, double-click, or hold the selected mouse button.
 
-### packages/python/src/mimetism/types.py:156 — Wait
+### packages/python/src/mimetism/types.py:157 — Wait
 
 Signature and location
 
@@ -4593,7 +5107,7 @@ class Wait(TypedDict)
 
 Pause further recipe events for a duration in milliseconds.
 
-### packages/python/src/mimetism/types.py:165 — MouseMove
+### packages/python/src/mimetism/types.py:166 — MouseMove
 
 Signature and location
 
@@ -4603,7 +5117,7 @@ class MouseMove(TypedDict)
 
 Approach a target rectangle from the planned cursor position.
 
-### packages/python/src/mimetism/types.py:185 — MousePress
+### packages/python/src/mimetism/types.py:186 — MousePress
 
 Signature and location
 
@@ -4613,7 +5127,7 @@ class MousePress(TypedDict)
 
 Schedule one press or release of the specified mouse button.
 
-### packages/python/src/mimetism/types.py:195 — Scroll
+### packages/python/src/mimetism/types.py:196 — Scroll
 
 Signature and location
 
@@ -4623,7 +5137,7 @@ class Scroll(TypedDict)
 
 Emit signed wheel increments, optionally after moving toward a target.
 
-### packages/python/src/mimetism/types.py:207 — KeyTap
+### packages/python/src/mimetism/types.py:208 — KeyTap
 
 Signature and location
 
@@ -4633,7 +5147,7 @@ class KeyTap(TypedDict)
 
 Press and release a scan code or Unicode unit with an optional hold duration.
 
-### packages/python/src/mimetism/types.py:217 — KeyPress
+### packages/python/src/mimetism/types.py:218 — KeyPress
 
 Signature and location
 
@@ -4643,7 +5157,7 @@ class KeyPress(TypedDict)
 
 Send one down or up event for the specified key.
 
-### packages/python/src/mimetism/types.py:227 — Chord
+### packages/python/src/mimetism/types.py:228 — Chord
 
 Signature and location
 
@@ -4653,7 +5167,7 @@ class Chord(TypedDict)
 
 Press physical scan keys in order and release them in reverse order.
 
-### packages/python/src/mimetism/types.py:237 — TypeText
+### packages/python/src/mimetism/types.py:238 — TypeText
 
 Signature and location
 
@@ -4663,7 +5177,7 @@ class TypeText(TypedDict)
 
 Send timed Unicode text with optional seeded or scripted mistakes and repairs.
 
-### packages/python/src/mimetism/types.py:251 — TouchTap
+### packages/python/src/mimetism/types.py:252 — TouchTap
 
 Signature and location
 
@@ -4673,7 +5187,7 @@ class TouchTap(TypedDict)
 
 Plan one or two touchscreen taps at a physical point.
 
-### packages/python/src/mimetism/types.py:274 — TwoFinger
+### packages/python/src/mimetism/types.py:275 — TwoFinger
 
 Signature and location
 
@@ -4683,7 +5197,7 @@ class TwoFinger(TypedDict)
 
 Translate, scale, or rotate a pair of contacts over the specified duration.
 
-### packages/python/src/mimetism/types.py:305 — Recipe
+### packages/python/src/mimetism/types.py:306 — Recipe
 
 Signature and location
 
@@ -4693,7 +5207,7 @@ class Recipe(TypedDict)
 
 Seeded action list with optional layout and initial cursor position.
 
-### packages/python/src/mimetism/types.py:316 — Contact
+### packages/python/src/mimetism/types.py:317 — Contact
 
 Signature and location
 
@@ -4703,7 +5217,7 @@ class Contact(TypedDict)
 
 One contact ID and phase with position and optional area, pressure, and orientation.
 
-### packages/python/src/mimetism/types.py:329 — EventKind
+### packages/python/src/mimetism/types.py:330 — EventKind
 
 Signature and location
 
@@ -4713,7 +5227,7 @@ class EventKind(TypedDict)
 
 Event payload for mouse, keyboard, or a complete touch frame.
 
-### packages/python/src/mimetism/types.py:344 — Event
+### packages/python/src/mimetism/types.py:345 — Event
 
 Signature and location
 
@@ -4723,7 +5237,7 @@ class Event(EventKind)
 
 One event with a microsecond timestamp and zero-based sequence index.
 
-### packages/python/src/mimetism/types.py:358 — Generator
+### packages/python/src/mimetism/types.py:359 — Generator
 
 Signature and location
 
@@ -4731,9 +5245,9 @@ Signature and location
 class Generator(TypedDict)
 ```
 
-Provenance of a baseline or fitted mouse timeline.
+Provenance of a baseline or fitted profile timeline.
 
-### packages/python/src/mimetism/types.py:370 — Timeline
+### packages/python/src/mimetism/types.py:372 — Timeline
 
 Signature and location
 
@@ -4743,7 +5257,7 @@ class Timeline(TypedDict)
 
 Versioned sequence of events with a seed, provenance, and optional display snapshot.
 
-### packages/python/src/mimetism/types.py:382 — PlanBundle
+### packages/python/src/mimetism/types.py:384 — PlanBundle
 
 Signature and location
 
@@ -4753,7 +5267,7 @@ class PlanBundle(TypedDict)
 
 Versioned container for one or more independent timelines.
 
-### packages/python/src/mimetism/types.py:394 — PlanSummary
+### packages/python/src/mimetism/types.py:396 — PlanSummary
 
 Signature and location
 
@@ -4763,7 +5277,7 @@ class PlanSummary(TypedDict)
 
 Event totals, duration, seed, and provenance for one timeline.
 
-### packages/python/src/mimetism/types.py:409 — Dispatch
+### packages/python/src/mimetism/types.py:411 — Dispatch
 
 Signature and location
 
@@ -4773,7 +5287,7 @@ class Dispatch(TypedDict)
 
 Dispatch result with planned, attempted, and finished times in microseconds.
 
-### packages/python/src/mimetism/types.py:421 — Cleanup
+### packages/python/src/mimetism/types.py:423 — Cleanup
 
 Signature and location
 
@@ -4783,7 +5297,7 @@ class Cleanup(TypedDict)
 
 Release attempted while stopping a run, with its acceptance and optional error.
 
-### packages/python/src/mimetism/types.py:431 — PlaybackReport
+### packages/python/src/mimetism/types.py:433 — PlaybackReport
 
 Signature and location
 
@@ -4793,7 +5307,7 @@ class PlaybackReport(TypedDict)
 
 Run status, elapsed time, dispatch timings, and cleanup outcomes.
 
-### packages/python/src/mimetism/types.py:443 — CollectionOptions
+### packages/python/src/mimetism/types.py:445 — CollectionOptions
 
 Signature and location
 
@@ -4803,7 +5317,7 @@ class CollectionOptions(TypedDict)
 
 Target display setup, exercise names, and optional per-layout display selection.
 
-### packages/python/src/mimetism/types.py:453 — CollectionManifest
+### packages/python/src/mimetism/types.py:455 — CollectionManifest
 
 Signature and location
 
@@ -4813,7 +5327,7 @@ class CollectionManifest(TypedDict)
 
 Collection ID, creation timestamp, capture options, and storage versions.
 
-### packages/python/src/mimetism/types.py:466 — CaptureSession
+### packages/python/src/mimetism/types.py:468 — CaptureSession
 
 Signature and location
 
@@ -4823,7 +5337,7 @@ class CaptureSession(TypedDict)
 
 Session metadata with the Windows performance counter origin and the display snapshot.
 
-### packages/python/src/mimetism/types.py:483 — Audit
+### packages/python/src/mimetism/types.py:485 — Audit
 
 Signature and location
 
@@ -4833,7 +5347,7 @@ class Audit(TypedDict)
 
 Counts used to audit fit candidates, successful samples, misses, exclusions, and post-click tails.
 
-### packages/python/src/mimetism/types.py:500 — CollectionInfo
+### packages/python/src/mimetism/types.py:502 — CollectionInfo
 
 Signature and location
 
@@ -4843,7 +5357,7 @@ class CollectionInfo(TypedDict)
 
 Collection manifest, capture sessions, usable and recognized totals, and recovery warnings.
 
-### packages/python/src/mimetism/types.py:514 — CollectionModel
+### packages/python/src/mimetism/types.py:516 — CollectionModel
 
 Signature and location
 
@@ -4853,7 +5367,7 @@ class CollectionModel(TypedDict)
 
 Select a fitted model using the collection ID.
 
-### packages/python/src/mimetism/types.py:523 — ModelFile
+### packages/python/src/mimetism/types.py:525 — ModelFile
 
 Signature and location
 
@@ -4863,7 +5377,7 @@ class ModelFile(TypedDict)
 
 Select a standalone fitted model JSON file.
 
-### packages/python/src/mimetism/types.py:535 — Holdout
+### packages/python/src/mimetism/types.py:537 — Holdout
 
 Signature and location
 
@@ -4873,7 +5387,7 @@ class Holdout(TypedDict)
 
 Scored approach counts, mean absolute timing errors in milliseconds, and comparison paths.
 
-### packages/python/src/mimetism/types.py:551 — ModelInfo
+### packages/python/src/mimetism/types.py:553 — ModelInfo
 
 Signature and location
 
@@ -4883,7 +5397,7 @@ class ModelInfo(TypedDict)
 
 Fitted profile provenance, audit, holdout metrics, and saved layout data.
 
-### packages/python/src/mimetism/types.py:566 — ScrollList
+### packages/python/src/mimetism/types.py:568 — ScrollList
 
 Signature and location
 
@@ -4893,7 +5407,7 @@ class ScrollList(TypedDict)
 
 Scroll item index, row size, and maximum offset in physical pixels.
 
-### packages/python/src/mimetism/types.py:576 — MouseTarget
+### packages/python/src/mimetism/types.py:578 — MouseTarget
 
 Signature and location
 
@@ -4903,7 +5417,7 @@ class MouseTarget(TypedDict)
 
 Fitted mouse task, seed, start, target, and task-specific geometry or timing.
 
-### packages/python/src/mimetism/types.py:594 — ValidationRound
+### packages/python/src/mimetism/types.py:596 — ValidationRound
 
 Signature and location
 
@@ -4913,7 +5427,7 @@ class ValidationRound(TypedDict)
 
 Game scoring result and event counts for one simulated round.
 
-### packages/python/src/mimetism/types.py:606 — MouseValidation
+### packages/python/src/mimetism/types.py:608 — MouseValidation
 
 Signature and location
 
@@ -4922,6 +5436,76 @@ class MouseValidation(TypedDict)
 ```
 
 Layout, model timestamp, per-round results, and the generated plan bundle.
+
+### packages/python/src/mimetism/types.py:619 — _ProfileOptions
+
+Signature and location
+
+```python
+class _ProfileOptions(TypedDict)
+```
+
+Profile device and optional collection directory.
+
+### packages/python/src/mimetism/types.py:628 — TrainProfile
+
+Signature and location
+
+```python
+class TrainProfile(_ProfileOptions)
+```
+
+Fit a collection from scratch or refine an optional base profile.
+
+### packages/python/src/mimetism/types.py:638 — ImportProfile
+
+Signature and location
+
+```python
+class ImportProfile(_ProfileOptions)
+```
+
+Install a saved profile into a collection.
+
+### packages/python/src/mimetism/types.py:648 — ExportProfile
+
+Signature and location
+
+```python
+class ExportProfile(_ProfileOptions)
+```
+
+Write the selected profile to a portable file.
+
+### packages/python/src/mimetism/types.py:658 — InspectProfile
+
+Signature and location
+
+```python
+class InspectProfile(_ProfileOptions)
+```
+
+Inspect the selected profile's metadata.
+
+### packages/python/src/mimetism/types.py:667 — PlanProfile
+
+Signature and location
+
+```python
+class PlanProfile(_ProfileOptions)
+```
+
+Plan with a fitted keyboard or touch profile.
+
+### packages/python/src/mimetism/types.py:680 — ProfileInfo
+
+Signature and location
+
+```python
+class ProfileInfo(TypedDict)
+```
+
+Profile device, collection, fit timestamp, and fitted round count.
 
 ### packages/typescript/src/index.ts:1 — <module>
 
@@ -5211,7 +5795,18 @@ exportCollection(collectionId: string, path: string): Promise<void>
 Write the selected collection to a JSON Lines file at the given path.
 /
 
-### packages/typescript/src/index.ts:273 — Mimetism.trainMouse
+### packages/typescript/src/index.ts:273 — Mimetism.profile
+
+Signature and location
+
+```text
+profile(request: ProfileRequest): Promise<ProfileInfo | Timeline>
+```
+
+Train, import, export, inspect, or use a personal input profile.
+/
+
+### packages/typescript/src/index.ts:281 — Mimetism.trainMouse
 
 Signature and location
 
@@ -5222,7 +5817,7 @@ trainMouse(collectionId: string): Promise<ModelInfo>
 Fit a mouse profile from the collection, save it, and return its metadata.
 /
 
-### packages/typescript/src/index.ts:281 — Mimetism.mouseModel
+### packages/typescript/src/index.ts:289 — Mimetism.mouseModel
 
 Signature and location
 
@@ -5233,7 +5828,7 @@ mouseModel(model: ModelSource, options: { layout?: Layout } = {}): Promise<Model
 Read profile metadata. A supplied layout also returns the available fitted conditions for it.
 /
 
-### packages/typescript/src/index.ts:289 — Mimetism.planMouse
+### packages/typescript/src/index.ts:297 — Mimetism.planMouse
 
 Signature and location
 
@@ -5244,7 +5839,7 @@ planMouse(model: ModelSource, target: MouseTarget): Promise<Timeline>
 Generate a fitted mouse timeline from a model and a target in physical desktop pixels.
 /
 
-### packages/typescript/src/index.ts:297 — Mimetism.validateMouse
+### packages/typescript/src/index.ts:305 — Mimetism.validateMouse
 
 Signature and location
 
@@ -5255,7 +5850,7 @@ validateMouse(model: ModelSource, options: ValidationOptions = {}): Promise<Mous
 Score a seeded batch of 1 to 50 modeled rounds against the game rules and return outcomes and plans.
 /
 
-### packages/typescript/src/index.ts:305 — Mimetism.savedInferencePlans
+### packages/typescript/src/index.ts:313 — Mimetism.savedInferencePlans
 
 Signature and location
 
@@ -5266,7 +5861,7 @@ savedInferencePlans(collectionId: string, options: { layout?: Layout } = {}): Pr
 Read a collection's saved validation timelines. Supply a matching layout when recovering a legacy report.
 /
 
-### packages/typescript/src/index.ts:315 — Mimetism.layout
+### packages/typescript/src/index.ts:323 — Mimetism.layout
 
 Signature and location
 
@@ -5277,7 +5872,7 @@ layout(): Promise<Layout>
 Read the current Windows display geometry, scaling, and touch capabilities.
 /
 
-### packages/typescript/src/index.ts:320 — Mimetism.cursorPosition
+### packages/typescript/src/index.ts:328 — Mimetism.cursorPosition
 
 Signature and location
 
@@ -5288,7 +5883,7 @@ cursorPosition(): Promise<Point>
 Read the cursor in signed physical desktop pixels.
 /
 
-### packages/typescript/src/index.ts:325 — Mimetism.exampleRecipe
+### packages/typescript/src/index.ts:333 — Mimetism.exampleRecipe
 
 Signature and location
 
@@ -5299,7 +5894,7 @@ exampleRecipe(): Promise<Recipe>
 Create an editable baseline recipe for the current primary display.
 /
 
-### packages/typescript/src/index.ts:330 — Mimetism.plan
+### packages/typescript/src/index.ts:338 — Mimetism.plan
 
 Signature and location
 
@@ -5310,7 +5905,7 @@ plan(recipe: Recipe): Promise<Timeline>
 Generate a validated timeline from an ordered, seeded recipe.
 /
 
-### packages/typescript/src/index.ts:335 — Mimetism.loadPlan
+### packages/typescript/src/index.ts:343 — Mimetism.loadPlan
 
 Signature and location
 
@@ -5321,7 +5916,7 @@ loadPlan(path: string): Promise<Plan>
 Read and validate a single timeline or bundle from a JSON file.
 /
 
-### packages/typescript/src/index.ts:340 — Mimetism.savePlan
+### packages/typescript/src/index.ts:348 — Mimetism.savePlan
 
 Signature and location
 
@@ -5332,7 +5927,7 @@ savePlan(plan: Plan, path: string): Promise<void>
 Validate and write an event timeline or bundle to a JSON file.
 /
 
-### packages/typescript/src/index.ts:346 — Mimetism.inspect
+### packages/typescript/src/index.ts:354 — Mimetism.inspect
 
 Signature and location
 
@@ -5343,7 +5938,7 @@ inspect(plan: PlanSource, options: RoundOptions = {}): Promise<PlanSummary[]>
 Summarize every plan in the input or select one by its one-based round number.
 /
 
-### packages/typescript/src/index.ts:354 — Mimetism.dryRun
+### packages/typescript/src/index.ts:362 — Mimetism.dryRun
 
 Signature and location
 
@@ -5354,7 +5949,7 @@ dryRun(plan: PlanSource, options: RoundOptions = {}): Promise<PlaybackReport>
 Run a timeline against a virtual clock and return its dispatch report without sending desktop input.
 /
 
-### packages/typescript/src/index.ts:362 — Mimetism.play
+### packages/typescript/src/index.ts:370 — Mimetism.play
 
 Signature and location
 
@@ -5622,16 +6217,17 @@ Signature and location
 ```text
 export type Generator =
   | { kind: "baseline"; version: number }
+  | { kind: "timing_profile"; version: number; device: InputDevice; trained_unix_ms: number }
   | {
       kind: "mouse_model"; version: number; trained_unix_ms: number;
       fitted_layout_key: string; condition: MouseCondition;
     }
 ```
 
-Provenance of a baseline or fitted mouse timeline.
+Provenance of a baseline or fitted profile timeline.
 /
 
-### packages/typescript/src/types.ts:167 — Timeline
+### packages/typescript/src/types.ts:168 — Timeline
 
 Signature and location
 
@@ -5642,7 +6238,7 @@ export interface Timeline
 Versioned sequence of events with a seed, provenance, and optional display snapshot.
 /
 
-### packages/typescript/src/types.ts:172 — PlanBundle
+### packages/typescript/src/types.ts:173 — PlanBundle
 
 Signature and location
 
@@ -5653,7 +6249,7 @@ export interface PlanBundle
 Versioned container for one or more independent timelines.
 /
 
-### packages/typescript/src/types.ts:177 — Plan
+### packages/typescript/src/types.ts:178 — Plan
 
 Signature and location
 
@@ -5664,7 +6260,7 @@ export type Plan = Timeline | PlanBundle
 A validated timeline or a bundle of timelines.
 /
 
-### packages/typescript/src/types.ts:182 — PlanSource
+### packages/typescript/src/types.ts:183 — PlanSource
 
 Signature and location
 
@@ -5675,7 +6271,7 @@ export type PlanSource = Plan | string
 An inline plan or the path to a JSON plan file.
 /
 
-### packages/typescript/src/types.ts:187 — PlanSummary
+### packages/typescript/src/types.ts:188 — PlanSummary
 
 Signature and location
 
@@ -5686,7 +6282,7 @@ export interface PlanSummary
 Event totals, duration, seed, and provenance for one timeline.
 /
 
-### packages/typescript/src/types.ts:202 — Dispatch
+### packages/typescript/src/types.ts:203 — Dispatch
 
 Signature and location
 
@@ -5697,7 +6293,7 @@ export interface Dispatch
 Dispatch result with planned, attempted, and finished times in microseconds.
 /
 
-### packages/typescript/src/types.ts:213 — Cleanup
+### packages/typescript/src/types.ts:214 — Cleanup
 
 Signature and location
 
@@ -5708,7 +6304,7 @@ export interface Cleanup
 Release attempted while stopping a run, with its acceptance and optional error.
 /
 
-### packages/typescript/src/types.ts:218 — PlaybackReport
+### packages/typescript/src/types.ts:219 — PlaybackReport
 
 Signature and location
 
@@ -5719,7 +6315,7 @@ export interface PlaybackReport
 Run status, elapsed time, dispatch timings, and cleanup outcomes.
 /
 
-### packages/typescript/src/types.ts:230 — CollectionOptions
+### packages/typescript/src/types.ts:231 — CollectionOptions
 
 Signature and location
 
@@ -5730,7 +6326,7 @@ export interface CollectionOptions
 Target display setup, exercise names, and optional per-layout display selection.
 /
 
-### packages/typescript/src/types.ts:239 — CollectionManifest
+### packages/typescript/src/types.ts:240 — CollectionManifest
 
 Signature and location
 
@@ -5741,7 +6337,7 @@ export interface CollectionManifest
 Collection ID, creation timestamp, capture options, and storage versions.
 /
 
-### packages/typescript/src/types.ts:251 — CaptureSession
+### packages/typescript/src/types.ts:252 — CaptureSession
 
 Signature and location
 
@@ -5752,7 +6348,7 @@ export interface CaptureSession
 Session metadata with the Windows performance counter origin and the display snapshot.
 /
 
-### packages/typescript/src/types.ts:267 — Audit
+### packages/typescript/src/types.ts:268 — Audit
 
 Signature and location
 
@@ -5763,7 +6359,7 @@ export interface Audit
 Counts used to audit fit candidates, successful samples, misses, exclusions, and post-click tails.
 /
 
-### packages/typescript/src/types.ts:283 — CollectionInfo
+### packages/typescript/src/types.ts:284 — CollectionInfo
 
 Signature and location
 
@@ -5774,7 +6370,7 @@ export interface CollectionInfo
 Collection manifest, capture sessions, usable and recognized totals, and recovery warnings.
 /
 
-### packages/typescript/src/types.ts:296 — ModelSource
+### packages/typescript/src/types.ts:297 — ModelSource
 
 Signature and location
 
@@ -5785,7 +6381,7 @@ export type ModelSource = { kind: "collection"; collection_id: string } | { kind
 A model selected by collection ID or by standalone JSON file path.
 /
 
-### packages/typescript/src/types.ts:301 — Holdout
+### packages/typescript/src/types.ts:302 — Holdout
 
 Signature and location
 
@@ -5796,7 +6392,7 @@ export interface Holdout
 Scored approach counts, mean absolute timing errors in milliseconds, and comparison paths.
 /
 
-### packages/typescript/src/types.ts:316 — ModelInfo
+### packages/typescript/src/types.ts:317 — ModelInfo
 
 Signature and location
 
@@ -5807,7 +6403,7 @@ export interface ModelInfo
 Fitted profile provenance, audit, holdout metrics, and saved layout data.
 /
 
-### packages/typescript/src/types.ts:330 — ScrollList
+### packages/typescript/src/types.ts:331 — ScrollList
 
 Signature and location
 
@@ -5818,7 +6414,7 @@ export interface ScrollList
 Scroll item index, row size, and maximum offset in physical pixels.
 /
 
-### packages/typescript/src/types.ts:335 — MouseTarget
+### packages/typescript/src/types.ts:336 — MouseTarget
 
 Signature and location
 
@@ -5829,7 +6425,7 @@ export interface MouseTarget
 Fitted mouse task, seed, start, target, and task-specific geometry or timing.
 /
 
-### packages/typescript/src/types.ts:352 — ValidationRound
+### packages/typescript/src/types.ts:353 — ValidationRound
 
 Signature and location
 
@@ -5840,7 +6436,7 @@ export interface ValidationRound
 Game scoring result and event counts for one simulated round.
 /
 
-### packages/typescript/src/types.ts:363 — MouseValidation
+### packages/typescript/src/types.ts:364 — MouseValidation
 
 Signature and location
 
@@ -5849,6 +6445,45 @@ export interface MouseValidation
 ```
 
 Layout, model timestamp, per-round results, and the generated plan bundle.
+/
+
+### packages/typescript/src/types.ts:376 — InputDevice
+
+Signature and location
+
+```text
+export type InputDevice = "mouse" | "keyboard" | "touch"
+```
+
+Device represented by a personal profile.
+/
+
+### packages/typescript/src/types.ts:382 — ProfileRequest
+
+Signature and location
+
+```text
+export type ProfileRequest = { device: InputDevice; data_dir?: string } & (
+  | { action: "train"; collection_id: string; base?: ModelSource }
+  | { action: "import"; collection_id: string; path: string }
+  | { action: "export"; model: ModelSource; path: string }
+  | { action: "inspect"; model: ModelSource }
+  | { action: "plan"; model: ModelSource; recipe: Recipe }
+)
+```
+
+Profile operation for training, import, export, inspection, or planning.
+/
+
+### packages/typescript/src/types.ts:394 — ProfileInfo
+
+Signature and location
+
+```text
+export interface ProfileInfo
+```
+
+Fitted profile metadata and round count.
 /
 
 ## Sources
@@ -5954,10 +6589,13 @@ A capture layout records positions, resolution, scale, and supported contacts. C
 | mimetism.exe play PLAN.json --window-title TITLE [--round N] [--report REPORT.json] | Plays one round through native Windows input and emits a dispatch report. |
 | mimetism.exe mcp [--data-dir DIRECTORY] | Runs the MCP stdio server on Windows when built with the mcp feature. |
 | mimetism.exe --help | Prints command syntax. |
+| mimetism.exe profile REQUEST.json [OUTPUT.json] | Runs a JSON profile command such as training, import, export or planning. |
 
 When scripting the GUI-subsystem executable in PowerShell, pipe stdout to Out-Host for commands that should finish before the next command. Use a report file for machine-readable output. The play command returns a failure exit status for a report that did not complete.
 
 [MCP setup and tool reference](mcp.md)
+
+[Profile command examples](profiles.md)
 
 ## Timeline and event schema
 
@@ -6134,10 +6772,13 @@ MCP clients using JavaScript number values can represent seeds exactly up to 900
 | train_mouse, mouse_model | Fit a mouse profile from a collection or inspect fitted conditions and holdout statistics. Training can replace mouse-model.json. |
 | plan_mouse, validate_mouse, saved_inference_plans | Plan a fitted mouse task, score simulated rounds, or load a saved inference bundle. Model references accept a collection ID or a standalone model file as indicated by each tool. |
 | play | Send real mouse, keyboard, or touch input to the named foreground Windows window. Returns a dispatch report. |
+| profile | Train fresh or refine a mouse, keyboard, or touch profile. Import, export, inspect, or plan from a compatible file or collection. |
 
 Paths refer to files on the Windows computer running the MCP server. Relative paths use the server process’s working directory. The host receives the runtime’s structured result or an isError tool result with a message. The application’s data directory write lock applies to collection creation and model fitting.
 
 [Shared data shapes for collections, models, and plans](api.md)
+
+[Profile training and exchange](profiles.md)
 
 ## Run a plan in a test window
 
@@ -6288,7 +6929,7 @@ PT-BR: Cliente Python para o executável Mimetism e seu protocolo de solicitaç�
 
 EN: Python client for the Mimetism executable and its request protocol.
 
-### packages/python/src/mimetism/client.py:37 — MimetismError
+### packages/python/src/mimetism/client.py:39 — MimetismError
 
 class MimetismError(RuntimeError)
 
@@ -6296,7 +6937,7 @@ PT-BR: O runtime Windows falhou ao iniciar, recusou uma solicitação ou retorno
 
 EN: The Windows runtime failed to start, rejected a request, or returned an invalid response.
 
-### packages/python/src/mimetism/client.py:44 — Mimetism
+### packages/python/src/mimetism/client.py:46 — Mimetism
 
 class Mimetism
 
@@ -6304,7 +6945,7 @@ PT-BR: Use o runtime Windows com caminhos resolvidos a partir do diretório atua
 
 EN: Invoke the Windows runtime using paths resolved from the caller's working directory.
 
-### packages/python/src/mimetism/client.py:50 — Mimetism.__init__
+### packages/python/src/mimetism/client.py:52 — Mimetism.__init__
 
 __init__(self, *, data_dir: PathInput | None=None, executable: PathInput | None=None)
 
@@ -6312,7 +6953,7 @@ PT-BR: Configure um diretório opcional de coleções e um executável alternati
 
 EN: Configure an optional collection directory and executable override. The Windows runtime bundled with the package is the default.
 
-### packages/python/src/mimetism/client.py:63 — Mimetism._command
+### packages/python/src/mimetism/client.py:65 — Mimetism._command
 
 _command(self, *args: str) -> list[str]
 
@@ -6320,7 +6961,7 @@ PT-BR: Verifique se o executável existe no Windows antes de preparar a chamada 
 
 EN: Check that the executable exists on Windows before preparing the subprocess invocation.
 
-### packages/python/src/mimetism/client.py:74 — Mimetism.launch_app
+### packages/python/src/mimetism/client.py:76 — Mimetism.launch_app
 
 launch_app(self) -> subprocess.Popen[bytes]
 
@@ -6328,7 +6969,7 @@ PT-BR: Abra o ambiente de captura, treino de mouse e inferência. Retorne um ide
 
 EN: Open the desktop workspace for capture, mouse training, and inference. Return a process handle without waiting for exit.
 
-### packages/python/src/mimetism/client.py:90 — Mimetism._request
+### packages/python/src/mimetism/client.py:92 — Mimetism._request
 
 _request(self, op: str, *, cancel: Event | None=None, **params: object) -> Any
 
@@ -6336,7 +6977,7 @@ PT-BR: Envie uma solicitação de protocolo a um processo filho e decodifique o 
 
 EN: Send one protocol request to a child process and decode its result. Keep playback input open for cancellation.
 
-### packages/python/src/mimetism/client.py:143 — Mimetism._play_request
+### packages/python/src/mimetism/client.py:145 — Mimetism._play_request
 
 _play_request(child: subprocess.Popen, payload: bytes, cancel: Event | None) -> bytes
 
@@ -6344,7 +6985,7 @@ PT-BR: Aguarde a resposta da reprodução e feche a entrada quando houver sinal 
 
 EN: Wait for the playback reply and close the input pipe when cancellation is signaled.
 
-### packages/python/src/mimetism/client.py:171 — Mimetism.list_collections
+### packages/python/src/mimetism/client.py:173 — Mimetism.list_collections
 
 list_collections(self) -> list[CollectionManifest]
 
@@ -6352,7 +6993,7 @@ PT-BR: Liste os manifestos no diretório de dados configurado ou padrão do Wind
 
 EN: List collection manifests in the configured or default Windows data root.
 
-### packages/python/src/mimetism/client.py:178 — Mimetism.create_collection
+### packages/python/src/mimetism/client.py:180 — Mimetism.create_collection
 
 create_collection(self, name: str, options: CollectionOptions) -> CollectionManifest
 
@@ -6360,7 +7001,7 @@ PT-BR: Crie uma coleção com o nome, exercícios e arranjo de telas informados.
 
 EN: Create a named collection with the specified tasks and display setup. Return its manifest.
 
-### packages/python/src/mimetism/client.py:189 — Mimetism.collection
+### packages/python/src/mimetism/client.py:191 — Mimetism.collection
 
 collection(self, collection_id: str) -> CollectionInfo
 
@@ -6368,7 +7009,7 @@ PT-BR: Leia uma coleção por ID e retorne manifesto, sessões, contagens e audi
 
 EN: Read a collection by ID and return its manifest, sessions, counts, and audit.
 
-### packages/python/src/mimetism/client.py:198 — Mimetism.export_collection
+### packages/python/src/mimetism/client.py:200 — Mimetism.export_collection
 
 export_collection(self, collection_id: str, path: PathInput) -> None
 
@@ -6376,7 +7017,15 @@ PT-BR: Grave a coleção selecionada em um arquivo JSON Lines no caminho informa
 
 EN: Write the selected collection to a JSON Lines file at the given path.
 
-### packages/python/src/mimetism/client.py:210 — Mimetism.train_mouse
+### packages/python/src/mimetism/client.py:212 — Mimetism.profile
+
+profile(self, request: ProfileRequest) -> ProfileInfo | Timeline
+
+PT-BR: Treine, importe, exporte, consulte ou use um perfil pessoal de entrada.
+
+EN: Train, import, export, inspect, or use a personal input profile.
+
+### packages/python/src/mimetism/client.py:219 — Mimetism.train_mouse
 
 train_mouse(self, collection_id: str) -> ModelInfo
 
@@ -6384,7 +7033,7 @@ PT-BR: Ajuste um perfil de mouse a partir da coleção, salve-o e retorne os met
 
 EN: Fit a mouse profile from the collection, save it, and return its metadata.
 
-### packages/python/src/mimetism/client.py:219 — Mimetism.mouse_model
+### packages/python/src/mimetism/client.py:228 — Mimetism.mouse_model
 
 mouse_model(self, model: ModelSource, *, layout: Layout | None=None) -> ModelInfo
 
@@ -6392,7 +7041,7 @@ PT-BR: Leia os metadados do perfil. Ao informar um arranjo, retorne também as c
 
 EN: Read profile metadata. A supplied layout also returns the available fitted conditions for it.
 
-### packages/python/src/mimetism/client.py:230 — Mimetism.plan_mouse
+### packages/python/src/mimetism/client.py:239 — Mimetism.plan_mouse
 
 plan_mouse(self, model: ModelSource, target: MouseTarget) -> Timeline
 
@@ -6400,7 +7049,7 @@ PT-BR: Gere uma sequência de mouse ajustada a partir de um modelo e de um alvo 
 
 EN: Generate a fitted mouse timeline from a model and a target in physical desktop pixels.
 
-### packages/python/src/mimetism/client.py:239 — Mimetism.validate_mouse
+### packages/python/src/mimetism/client.py:248 — Mimetism.validate_mouse
 
 validate_mouse(self, model: ModelSource, *, layout: Layout | None=None, rounds: int | None=None, seed: int | None=None) -> MouseValidation
 
@@ -6408,7 +7057,7 @@ PT-BR: Avalie de 1 a 50 rodadas com semente pelas regras do jogo e retorne resul
 
 EN: Score a seeded batch of 1 to 50 modeled rounds against the game rules and return outcomes and plans.
 
-### packages/python/src/mimetism/client.py:260 — Mimetism.saved_inference_plans
+### packages/python/src/mimetism/client.py:269 — Mimetism.saved_inference_plans
 
 saved_inference_plans(self, collection_id: str, *, layout: Layout | None=None) -> PlanBundle
 
@@ -6416,7 +7065,7 @@ PT-BR: Leia as sequências de validação salvas. Informe um arranjo compatível
 
 EN: Read a collection's saved validation timelines. Supply a matching layout when recovering a legacy report.
 
-### packages/python/src/mimetism/client.py:274 — Mimetism.layout
+### packages/python/src/mimetism/client.py:283 — Mimetism.layout
 
 layout(self) -> Layout
 
@@ -6424,7 +7073,7 @@ PT-BR: Leia a geometria, a escala e os recursos de toque das telas atuais do Win
 
 EN: Read the current Windows display geometry, scaling, and touch capabilities.
 
-### packages/python/src/mimetism/client.py:281 — Mimetism.cursor_position
+### packages/python/src/mimetism/client.py:290 — Mimetism.cursor_position
 
 cursor_position(self) -> Point
 
@@ -6432,7 +7081,7 @@ PT-BR: Leia a posição do cursor em pixels físicos com sinal.
 
 EN: Read the cursor in signed physical desktop pixels.
 
-### packages/python/src/mimetism/client.py:288 — Mimetism.example_recipe
+### packages/python/src/mimetism/client.py:297 — Mimetism.example_recipe
 
 example_recipe(self) -> Recipe
 
@@ -6440,7 +7089,7 @@ PT-BR: Crie uma receita de referência editável para a tela principal atual.
 
 EN: Create an editable baseline recipe for the current primary display.
 
-### packages/python/src/mimetism/client.py:295 — Mimetism.plan
+### packages/python/src/mimetism/client.py:304 — Mimetism.plan
 
 plan(self, recipe: Recipe) -> Timeline
 
@@ -6448,7 +7097,7 @@ PT-BR: Gere uma sequência validada a partir de uma receita ordenada com semente
 
 EN: Generate a validated timeline from an ordered, seeded recipe.
 
-### packages/python/src/mimetism/client.py:302 — Mimetism.load_plan
+### packages/python/src/mimetism/client.py:311 — Mimetism.load_plan
 
 load_plan(self, path: PathInput) -> Plan
 
@@ -6456,7 +7105,7 @@ PT-BR: Leia e valide uma sequência ou um pacote de um arquivo JSON.
 
 EN: Read and validate a single timeline or bundle from a JSON file.
 
-### packages/python/src/mimetism/client.py:309 — Mimetism.save_plan
+### packages/python/src/mimetism/client.py:318 — Mimetism.save_plan
 
 save_plan(self, plan: Plan, path: PathInput) -> None
 
@@ -6464,7 +7113,7 @@ PT-BR: Valide e grave uma sequência de eventos ou um pacote em arquivo JSON.
 
 EN: Validate and write an event timeline or bundle to a JSON file.
 
-### packages/python/src/mimetism/client.py:316 — Mimetism.inspect
+### packages/python/src/mimetism/client.py:325 — Mimetism.inspect
 
 inspect(self, plan: Plan | PathInput, *, round: int | None=None) -> list[PlanSummary]
 
@@ -6472,7 +7121,7 @@ PT-BR: Resuma todos os planos da entrada ou selecione um pelo número de rodada 
 
 EN: Summarize every plan in the input or select one by its one-based round number.
 
-### packages/python/src/mimetism/client.py:325 — Mimetism.dry_run
+### packages/python/src/mimetism/client.py:334 — Mimetism.dry_run
 
 dry_run(self, plan: Plan | PathInput, *, round: int | None=None) -> PlaybackReport
 
@@ -6480,7 +7129,7 @@ PT-BR: Execute uma sequência com relógio virtual e retorne o relatório sem en
 
 EN: Run a timeline against a virtual clock and return its dispatch report without sending desktop input.
 
-### packages/python/src/mimetism/client.py:334 — Mimetism.play
+### packages/python/src/mimetism/client.py:343 — Mimetism.play
 
 play(self, plan: Plan | PathInput, *, window_title: str, round: int | None=None, cancel: Event | None=None) -> PlaybackReport
 
@@ -6488,7 +7137,7 @@ PT-BR: Envie uma sequência à janela Windows identificada em primeiro plano. Si
 
 EN: Send a timeline to the named foreground Windows window. Signal cancellation to stop and attempt releases.
 
-### packages/python/src/mimetism/client.py:355 — _plan_source
+### packages/python/src/mimetism/client.py:364 — _plan_source
 
 _plan_source(plan: Plan | PathInput) -> Plan | str
 
@@ -6504,7 +7153,7 @@ PT-BR: Contratos públicos de receitas, arranjos, eventos, coleções e modelos 
 
 EN: Public recipe, layout, event, collection, and model contracts shared with the runtime.
 
-### packages/python/src/mimetism/types.py:39 — Point
+### packages/python/src/mimetism/types.py:40 — Point
 
 class Point(TypedDict)
 
@@ -6512,7 +7161,7 @@ PT-BR: Uma posição no desktop em pixels físicos com sinal.
 
 EN: A signed physical desktop position in pixels.
 
-### packages/python/src/mimetism/types.py:48 — Rect
+### packages/python/src/mimetism/types.py:49 — Rect
 
 class Rect(TypedDict)
 
@@ -6520,7 +7169,7 @@ PT-BR: Limites em pixels físicos com bordas direita e inferior exclusivas.
 
 EN: Physical pixel bounds with exclusive right and bottom edges.
 
-### packages/python/src/mimetism/types.py:59 — Digitizer
+### packages/python/src/mimetism/types.py:60 — Digitizer
 
 class Digitizer(TypedDict)
 
@@ -6528,7 +7177,7 @@ PT-BR: Mapeamento do digitalizador em HIMETRIC e coordenadas do desktop com sua 
 
 EN: Digitizer mapping in HIMETRIC and desktop coordinates with its simultaneous contact capacity.
 
-### packages/python/src/mimetism/types.py:70 — Display
+### packages/python/src/mimetism/types.py:71 — Display
 
 class Display(TypedDict)
 
@@ -6536,7 +7185,7 @@ PT-BR: Geometria, DPI, rotação, frequência e digitalizadores de uma tela do W
 
 EN: Windows output geometry, DPI, rotation, refresh rate, and attached digitizers.
 
-### packages/python/src/mimetism/types.py:85 — Layout
+### packages/python/src/mimetism/types.py:86 — Layout
 
 class Layout(TypedDict)
 
@@ -6544,7 +7193,7 @@ PT-BR: Retrato do arranjo com a contagem de saídas do Windows e a geometria de 
 
 EN: A display snapshot with the Windows output count and per-display geometry.
 
-### packages/python/src/mimetism/types.py:94 — ScanKey
+### packages/python/src/mimetism/types.py:95 — ScanKey
 
 class ScanKey(TypedDict)
 
@@ -6552,7 +7201,7 @@ PT-BR: Um código de varredura físico do Windows com indicador opcional de tecl
 
 EN: A Windows physical scan code with an optional extended-key flag.
 
-### packages/python/src/mimetism/types.py:104 — UnicodeKey
+### packages/python/src/mimetism/types.py:105 — UnicodeKey
 
 class UnicodeKey(TypedDict)
 
@@ -6560,7 +7209,7 @@ PT-BR: Uma unidade UTF-16 enviada como evento de tecla Unicode no Windows.
 
 EN: One UTF-16 unit emitted as a Windows Unicode key event.
 
-### packages/python/src/mimetism/types.py:116 — Correction
+### packages/python/src/mimetism/types.py:117 — Correction
 
 class Correction(TypedDict)
 
@@ -6568,7 +7217,7 @@ PT-BR: Uma inserção e correção programadas após um deslocamento em pontos d
 
 EN: A scripted insertion and repair after a Unicode code-point offset.
 
-### packages/python/src/mimetism/types.py:126 — Park
+### packages/python/src/mimetism/types.py:127 — Park
 
 class Park(TypedDict)
 
@@ -6576,7 +7225,7 @@ PT-BR: Afaste o cursor do alvo clicado em direção a outro retângulo.
 
 EN: Move the cursor away from the clicked target toward another rectangle.
 
-### packages/python/src/mimetism/types.py:135 — Settle
+### packages/python/src/mimetism/types.py:136 — Settle
 
 class Settle(TypedDict)
 
@@ -6584,7 +7233,7 @@ PT-BR: Selecione um pequeno deslocamento após o clique ou desative o movimento 
 
 EN: Select a small post-click drift or disable follow-through.
 
-### packages/python/src/mimetism/types.py:143 — Click
+### packages/python/src/mimetism/types.py:144 — Click
 
 class Click(TypedDict)
 
@@ -6592,7 +7241,7 @@ PT-BR: Aproxime-se de um retângulo e clique, dê clique duplo ou segure o botã
 
 EN: Approach a rectangle and click, double-click, or hold the selected mouse button.
 
-### packages/python/src/mimetism/types.py:156 — Wait
+### packages/python/src/mimetism/types.py:157 — Wait
 
 class Wait(TypedDict)
 
@@ -6600,7 +7249,7 @@ PT-BR: Pause os eventos seguintes da receita por uma duração em milissegundos.
 
 EN: Pause further recipe events for a duration in milliseconds.
 
-### packages/python/src/mimetism/types.py:165 — MouseMove
+### packages/python/src/mimetism/types.py:166 — MouseMove
 
 class MouseMove(TypedDict)
 
@@ -6608,7 +7257,7 @@ PT-BR: Aproxime-se de um retângulo a partir da posição planejada do cursor.
 
 EN: Approach a target rectangle from the planned cursor position.
 
-### packages/python/src/mimetism/types.py:185 — MousePress
+### packages/python/src/mimetism/types.py:186 — MousePress
 
 class MousePress(TypedDict)
 
@@ -6616,7 +7265,7 @@ PT-BR: Agende um pressionamento ou uma soltura do botão de mouse indicado.
 
 EN: Schedule one press or release of the specified mouse button.
 
-### packages/python/src/mimetism/types.py:195 — Scroll
+### packages/python/src/mimetism/types.py:196 — Scroll
 
 class Scroll(TypedDict)
 
@@ -6624,7 +7273,7 @@ PT-BR: Emita incrementos de roda com sinal, opcionalmente após mover para um al
 
 EN: Emit signed wheel increments, optionally after moving toward a target.
 
-### packages/python/src/mimetism/types.py:207 — KeyTap
+### packages/python/src/mimetism/types.py:208 — KeyTap
 
 class KeyTap(TypedDict)
 
@@ -6632,7 +7281,7 @@ PT-BR: Pressione e solte um código de varredura ou unidade Unicode com duraçã
 
 EN: Press and release a scan code or Unicode unit with an optional hold duration.
 
-### packages/python/src/mimetism/types.py:217 — KeyPress
+### packages/python/src/mimetism/types.py:218 — KeyPress
 
 class KeyPress(TypedDict)
 
@@ -6640,7 +7289,7 @@ PT-BR: Agende um evento de pressão ou soltura para a tecla indicada.
 
 EN: Send one down or up event for the specified key.
 
-### packages/python/src/mimetism/types.py:227 — Chord
+### packages/python/src/mimetism/types.py:228 — Chord
 
 class Chord(TypedDict)
 
@@ -6648,7 +7297,7 @@ PT-BR: Pressione teclas físicas em ordem e solte-as na ordem inversa.
 
 EN: Press physical scan keys in order and release them in reverse order.
 
-### packages/python/src/mimetism/types.py:237 — TypeText
+### packages/python/src/mimetism/types.py:238 — TypeText
 
 class TypeText(TypedDict)
 
@@ -6656,7 +7305,7 @@ PT-BR: Envie texto Unicode temporizado com erros e correções opcionais com sem
 
 EN: Send timed Unicode text with optional seeded or scripted mistakes and repairs.
 
-### packages/python/src/mimetism/types.py:251 — TouchTap
+### packages/python/src/mimetism/types.py:252 — TouchTap
 
 class TouchTap(TypedDict)
 
@@ -6664,7 +7313,7 @@ PT-BR: Planeje um ou dois toques em um ponto físico da tela.
 
 EN: Plan one or two touchscreen taps at a physical point.
 
-### packages/python/src/mimetism/types.py:274 — TwoFinger
+### packages/python/src/mimetism/types.py:275 — TwoFinger
 
 class TwoFinger(TypedDict)
 
@@ -6672,7 +7321,7 @@ PT-BR: Desloque, redimensione ou gire um par de contatos durante o período info
 
 EN: Translate, scale, or rotate a pair of contacts over the specified duration.
 
-### packages/python/src/mimetism/types.py:305 — Recipe
+### packages/python/src/mimetism/types.py:306 — Recipe
 
 class Recipe(TypedDict)
 
@@ -6680,7 +7329,7 @@ PT-BR: Lista de ações com semente e campos opcionais de arranjo de telas e pos
 
 EN: Seeded action list with optional layout and initial cursor position.
 
-### packages/python/src/mimetism/types.py:316 — Contact
+### packages/python/src/mimetism/types.py:317 — Contact
 
 class Contact(TypedDict)
 
@@ -6688,7 +7337,7 @@ PT-BR: ID e fase de um contato com posição, área opcional, pressão e orienta
 
 EN: One contact ID and phase with position and optional area, pressure, and orientation.
 
-### packages/python/src/mimetism/types.py:329 — EventKind
+### packages/python/src/mimetism/types.py:330 — EventKind
 
 class EventKind(TypedDict)
 
@@ -6696,7 +7345,7 @@ PT-BR: Dados do evento de mouse, teclado ou quadro completo de toque.
 
 EN: Event payload for mouse, keyboard, or a complete touch frame.
 
-### packages/python/src/mimetism/types.py:344 — Event
+### packages/python/src/mimetism/types.py:345 — Event
 
 class Event(EventKind)
 
@@ -6704,15 +7353,15 @@ PT-BR: Um evento com tempo em microssegundos e índice de sequência a partir de
 
 EN: One event with a microsecond timestamp and zero-based sequence index.
 
-### packages/python/src/mimetism/types.py:358 — Generator
+### packages/python/src/mimetism/types.py:359 — Generator
 
 class Generator(TypedDict)
 
-PT-BR: Origem de uma sequência de referência ou ajustada de mouse.
+PT-BR: Origem de uma sequência de referência ou de um perfil ajustado.
 
-EN: Provenance of a baseline or fitted mouse timeline.
+EN: Provenance of a baseline or fitted profile timeline.
 
-### packages/python/src/mimetism/types.py:370 — Timeline
+### packages/python/src/mimetism/types.py:372 — Timeline
 
 class Timeline(TypedDict)
 
@@ -6720,7 +7369,7 @@ PT-BR: Sequência versionada de eventos com semente, origem e retrato opcional d
 
 EN: Versioned sequence of events with a seed, provenance, and optional display snapshot.
 
-### packages/python/src/mimetism/types.py:382 — PlanBundle
+### packages/python/src/mimetism/types.py:384 — PlanBundle
 
 class PlanBundle(TypedDict)
 
@@ -6728,7 +7377,7 @@ PT-BR: Contêiner versionado de uma ou mais sequências independentes.
 
 EN: Versioned container for one or more independent timelines.
 
-### packages/python/src/mimetism/types.py:394 — PlanSummary
+### packages/python/src/mimetism/types.py:396 — PlanSummary
 
 class PlanSummary(TypedDict)
 
@@ -6736,7 +7385,7 @@ PT-BR: Totais de eventos, duração, semente e origem de uma sequência.
 
 EN: Event totals, duration, seed, and provenance for one timeline.
 
-### packages/python/src/mimetism/types.py:409 — Dispatch
+### packages/python/src/mimetism/types.py:411 — Dispatch
 
 class Dispatch(TypedDict)
 
@@ -6744,7 +7393,7 @@ PT-BR: Resultado de envio com tempos planejado, tentado e finalizado em microsse
 
 EN: Dispatch result with planned, attempted, and finished times in microseconds.
 
-### packages/python/src/mimetism/types.py:421 — Cleanup
+### packages/python/src/mimetism/types.py:423 — Cleanup
 
 class Cleanup(TypedDict)
 
@@ -6752,7 +7401,7 @@ PT-BR: Soltura tentada ao encerrar uma execução, com aceitação e erro opcion
 
 EN: Release attempted while stopping a run, with its acceptance and optional error.
 
-### packages/python/src/mimetism/types.py:431 — PlaybackReport
+### packages/python/src/mimetism/types.py:433 — PlaybackReport
 
 class PlaybackReport(TypedDict)
 
@@ -6760,7 +7409,7 @@ PT-BR: Estado da execução, tempo decorrido, tempos de envio e resultados de li
 
 EN: Run status, elapsed time, dispatch timings, and cleanup outcomes.
 
-### packages/python/src/mimetism/types.py:443 — CollectionOptions
+### packages/python/src/mimetism/types.py:445 — CollectionOptions
 
 class CollectionOptions(TypedDict)
 
@@ -6768,7 +7417,7 @@ PT-BR: Arranjo alvo, nomes dos exercícios e seleção opcional de telas por arr
 
 EN: Target display setup, exercise names, and optional per-layout display selection.
 
-### packages/python/src/mimetism/types.py:453 — CollectionManifest
+### packages/python/src/mimetism/types.py:455 — CollectionManifest
 
 class CollectionManifest(TypedDict)
 
@@ -6776,7 +7425,7 @@ PT-BR: ID da coleção, instante de criação, opções de captura e versões de
 
 EN: Collection ID, creation timestamp, capture options, and storage versions.
 
-### packages/python/src/mimetism/types.py:466 — CaptureSession
+### packages/python/src/mimetism/types.py:468 — CaptureSession
 
 class CaptureSession(TypedDict)
 
@@ -6784,7 +7433,7 @@ PT-BR: Metadados da sessão com a origem do contador de desempenho do Windows e 
 
 EN: Session metadata with the Windows performance counter origin and the display snapshot.
 
-### packages/python/src/mimetism/types.py:483 — Audit
+### packages/python/src/mimetism/types.py:485 — Audit
 
 class Audit(TypedDict)
 
@@ -6792,7 +7441,7 @@ PT-BR: Contagens para auditar candidatas ao ajuste, amostras bem-sucedidas, erro
 
 EN: Counts used to audit fit candidates, successful samples, misses, exclusions, and post-click tails.
 
-### packages/python/src/mimetism/types.py:500 — CollectionInfo
+### packages/python/src/mimetism/types.py:502 — CollectionInfo
 
 class CollectionInfo(TypedDict)
 
@@ -6800,7 +7449,7 @@ PT-BR: Manifesto, sessões de captura, totais aproveitáveis e reconhecidos e av
 
 EN: Collection manifest, capture sessions, usable and recognized totals, and recovery warnings.
 
-### packages/python/src/mimetism/types.py:514 — CollectionModel
+### packages/python/src/mimetism/types.py:516 — CollectionModel
 
 class CollectionModel(TypedDict)
 
@@ -6808,7 +7457,7 @@ PT-BR: Selecione um modelo ajustado pelo ID da coleção.
 
 EN: Select a fitted model using the collection ID.
 
-### packages/python/src/mimetism/types.py:523 — ModelFile
+### packages/python/src/mimetism/types.py:525 — ModelFile
 
 class ModelFile(TypedDict)
 
@@ -6816,7 +7465,7 @@ PT-BR: Selecione um arquivo JSON independente de modelo ajustado.
 
 EN: Select a standalone fitted model JSON file.
 
-### packages/python/src/mimetism/types.py:535 — Holdout
+### packages/python/src/mimetism/types.py:537 — Holdout
 
 class Holdout(TypedDict)
 
@@ -6824,7 +7473,7 @@ PT-BR: Contagem de aproximações avaliadas, erros absolutos médios em milisseg
 
 EN: Scored approach counts, mean absolute timing errors in milliseconds, and comparison paths.
 
-### packages/python/src/mimetism/types.py:551 — ModelInfo
+### packages/python/src/mimetism/types.py:553 — ModelInfo
 
 class ModelInfo(TypedDict)
 
@@ -6832,7 +7481,7 @@ PT-BR: Origem do perfil ajustado, auditoria, métricas de validação e dados do
 
 EN: Fitted profile provenance, audit, holdout metrics, and saved layout data.
 
-### packages/python/src/mimetism/types.py:566 — ScrollList
+### packages/python/src/mimetism/types.py:568 — ScrollList
 
 class ScrollList(TypedDict)
 
@@ -6840,7 +7489,7 @@ PT-BR: Índice do item de rolagem, altura da linha e deslocamento máximo em pix
 
 EN: Scroll item index, row size, and maximum offset in physical pixels.
 
-### packages/python/src/mimetism/types.py:576 — MouseTarget
+### packages/python/src/mimetism/types.py:578 — MouseTarget
 
 class MouseTarget(TypedDict)
 
@@ -6848,7 +7497,7 @@ PT-BR: Exercício de mouse ajustado, semente, início, alvo e geometria ou tempo
 
 EN: Fitted mouse task, seed, start, target, and task-specific geometry or timing.
 
-### packages/python/src/mimetism/types.py:594 — ValidationRound
+### packages/python/src/mimetism/types.py:596 — ValidationRound
 
 class ValidationRound(TypedDict)
 
@@ -6856,13 +7505,69 @@ PT-BR: Resultado das regras do jogo e contagens de eventos de uma rodada simulad
 
 EN: Game scoring result and event counts for one simulated round.
 
-### packages/python/src/mimetism/types.py:606 — MouseValidation
+### packages/python/src/mimetism/types.py:608 — MouseValidation
 
 class MouseValidation(TypedDict)
 
 PT-BR: Arranjo, instante do modelo, resultados por rodada e pacote de planos gerado.
 
 EN: Layout, model timestamp, per-round results, and the generated plan bundle.
+
+### packages/python/src/mimetism/types.py:619 — _ProfileOptions
+
+class _ProfileOptions(TypedDict)
+
+PT-BR: Dispositivo do perfil e diretório opcional de coleções.
+
+EN: Profile device and optional collection directory.
+
+### packages/python/src/mimetism/types.py:628 — TrainProfile
+
+class TrainProfile(_ProfileOptions)
+
+PT-BR: Treine com uma coleção e um perfil base opcional.
+
+EN: Fit a collection from scratch or refine an optional base profile.
+
+### packages/python/src/mimetism/types.py:638 — ImportProfile
+
+class ImportProfile(_ProfileOptions)
+
+PT-BR: Instale um perfil salvo em uma coleção.
+
+EN: Install a saved profile into a collection.
+
+### packages/python/src/mimetism/types.py:648 — ExportProfile
+
+class ExportProfile(_ProfileOptions)
+
+PT-BR: Grave o perfil escolhido em um arquivo portátil.
+
+EN: Write the selected profile to a portable file.
+
+### packages/python/src/mimetism/types.py:658 — InspectProfile
+
+class InspectProfile(_ProfileOptions)
+
+PT-BR: Consulte os metadados do perfil escolhido.
+
+EN: Inspect the selected profile's metadata.
+
+### packages/python/src/mimetism/types.py:667 — PlanProfile
+
+class PlanProfile(_ProfileOptions)
+
+PT-BR: Planeje com um perfil de teclado ou toque.
+
+EN: Plan with a fitted keyboard or touch profile.
+
+### packages/python/src/mimetism/types.py:680 — ProfileInfo
+
+class ProfileInfo(TypedDict)
+
+PT-BR: Dispositivo, origem, tempo de ajuste e quantidade de rodadas do perfil.
+
+EN: Profile device, collection, fit timestamp, and fitted round count.
 
 ### packages/typescript/src/index.ts:1 — <module>
 
@@ -7100,7 +7805,16 @@ exportCollection(collectionId: string, path: string): Promise<void>
    * EN: Write the selected collection to a JSON Lines file at the given path.
    */
 
-### packages/typescript/src/index.ts:273 — Mimetism.trainMouse
+### packages/typescript/src/index.ts:273 — Mimetism.profile
+
+profile(request: ProfileRequest): Promise<ProfileInfo | Timeline>
+
+  /**
+   * PT-BR: Treine, importe, exporte, consulte ou use um perfil pessoal de entrada.
+   * EN: Train, import, export, inspect, or use a personal input profile.
+   */
+
+### packages/typescript/src/index.ts:281 — Mimetism.trainMouse
 
 trainMouse(collectionId: string): Promise<ModelInfo>
 
@@ -7109,7 +7823,7 @@ trainMouse(collectionId: string): Promise<ModelInfo>
    * EN: Fit a mouse profile from the collection, save it, and return its metadata.
    */
 
-### packages/typescript/src/index.ts:281 — Mimetism.mouseModel
+### packages/typescript/src/index.ts:289 — Mimetism.mouseModel
 
 mouseModel(model: ModelSource, options: { layout?: Layout } = {}): Promise<ModelInfo>
 
@@ -7118,7 +7832,7 @@ mouseModel(model: ModelSource, options: { layout?: Layout } = {}): Promise<Model
    * EN: Read profile metadata. A supplied layout also returns the available fitted conditions for it.
    */
 
-### packages/typescript/src/index.ts:289 — Mimetism.planMouse
+### packages/typescript/src/index.ts:297 — Mimetism.planMouse
 
 planMouse(model: ModelSource, target: MouseTarget): Promise<Timeline>
 
@@ -7127,7 +7841,7 @@ planMouse(model: ModelSource, target: MouseTarget): Promise<Timeline>
    * EN: Generate a fitted mouse timeline from a model and a target in physical desktop pixels.
    */
 
-### packages/typescript/src/index.ts:297 — Mimetism.validateMouse
+### packages/typescript/src/index.ts:305 — Mimetism.validateMouse
 
 validateMouse(model: ModelSource, options: ValidationOptions = {}): Promise<MouseValidation>
 
@@ -7136,7 +7850,7 @@ validateMouse(model: ModelSource, options: ValidationOptions = {}): Promise<Mous
    * EN: Score a seeded batch of 1 to 50 modeled rounds against the game rules and return outcomes and plans.
    */
 
-### packages/typescript/src/index.ts:305 — Mimetism.savedInferencePlans
+### packages/typescript/src/index.ts:313 — Mimetism.savedInferencePlans
 
 savedInferencePlans(collectionId: string, options: { layout?: Layout } = {}): Promise<PlanBundle>
 
@@ -7145,7 +7859,7 @@ savedInferencePlans(collectionId: string, options: { layout?: Layout } = {}): Pr
    * EN: Read a collection's saved validation timelines. Supply a matching layout when recovering a legacy report.
    */
 
-### packages/typescript/src/index.ts:315 — Mimetism.layout
+### packages/typescript/src/index.ts:323 — Mimetism.layout
 
 layout(): Promise<Layout>
 
@@ -7154,7 +7868,7 @@ layout(): Promise<Layout>
    * EN: Read the current Windows display geometry, scaling, and touch capabilities.
    */
 
-### packages/typescript/src/index.ts:320 — Mimetism.cursorPosition
+### packages/typescript/src/index.ts:328 — Mimetism.cursorPosition
 
 cursorPosition(): Promise<Point>
 
@@ -7163,7 +7877,7 @@ cursorPosition(): Promise<Point>
    * EN: Read the cursor in signed physical desktop pixels.
    */
 
-### packages/typescript/src/index.ts:325 — Mimetism.exampleRecipe
+### packages/typescript/src/index.ts:333 — Mimetism.exampleRecipe
 
 exampleRecipe(): Promise<Recipe>
 
@@ -7172,7 +7886,7 @@ exampleRecipe(): Promise<Recipe>
    * EN: Create an editable baseline recipe for the current primary display.
    */
 
-### packages/typescript/src/index.ts:330 — Mimetism.plan
+### packages/typescript/src/index.ts:338 — Mimetism.plan
 
 plan(recipe: Recipe): Promise<Timeline>
 
@@ -7181,7 +7895,7 @@ plan(recipe: Recipe): Promise<Timeline>
    * EN: Generate a validated timeline from an ordered, seeded recipe.
    */
 
-### packages/typescript/src/index.ts:335 — Mimetism.loadPlan
+### packages/typescript/src/index.ts:343 — Mimetism.loadPlan
 
 loadPlan(path: string): Promise<Plan>
 
@@ -7190,7 +7904,7 @@ loadPlan(path: string): Promise<Plan>
    * EN: Read and validate a single timeline or bundle from a JSON file.
    */
 
-### packages/typescript/src/index.ts:340 — Mimetism.savePlan
+### packages/typescript/src/index.ts:348 — Mimetism.savePlan
 
 savePlan(plan: Plan, path: string): Promise<void>
 
@@ -7199,7 +7913,7 @@ savePlan(plan: Plan, path: string): Promise<void>
    * EN: Validate and write an event timeline or bundle to a JSON file.
    */
 
-### packages/typescript/src/index.ts:346 — Mimetism.inspect
+### packages/typescript/src/index.ts:354 — Mimetism.inspect
 
 inspect(plan: PlanSource, options: RoundOptions = {}): Promise<PlanSummary[]>
 
@@ -7208,7 +7922,7 @@ inspect(plan: PlanSource, options: RoundOptions = {}): Promise<PlanSummary[]>
    * EN: Summarize every plan in the input or select one by its one-based round number.
    */
 
-### packages/typescript/src/index.ts:354 — Mimetism.dryRun
+### packages/typescript/src/index.ts:362 — Mimetism.dryRun
 
 dryRun(plan: PlanSource, options: RoundOptions = {}): Promise<PlaybackReport>
 
@@ -7217,7 +7931,7 @@ dryRun(plan: PlanSource, options: RoundOptions = {}): Promise<PlaybackReport>
    * EN: Run a timeline against a virtual clock and return its dispatch report without sending desktop input.
    */
 
-### packages/typescript/src/index.ts:362 — Mimetism.play
+### packages/typescript/src/index.ts:370 — Mimetism.play
 
 play(plan: PlanSource, options: PlayOptions): Promise<PlaybackReport>
 
@@ -7440,17 +8154,18 @@ export interface MouseCondition
 
 export type Generator =
   | { kind: "baseline"; version: number }
+  | { kind: "timing_profile"; version: number; device: InputDevice; trained_unix_ms: number }
   | {
       kind: "mouse_model"; version: number; trained_unix_ms: number;
       fitted_layout_key: string; condition: MouseCondition;
     }
 
 /**
- * PT-BR: Origem de uma sequência de referência ou ajustada de mouse.
- * EN: Provenance of a baseline or fitted mouse timeline.
+ * PT-BR: Origem de uma sequência de referência ou de um perfil ajustado.
+ * EN: Provenance of a baseline or fitted profile timeline.
  */
 
-### packages/typescript/src/types.ts:167 — Timeline
+### packages/typescript/src/types.ts:168 — Timeline
 
 export interface Timeline
 
@@ -7459,7 +8174,7 @@ export interface Timeline
  * EN: Versioned sequence of events with a seed, provenance, and optional display snapshot.
  */
 
-### packages/typescript/src/types.ts:172 — PlanBundle
+### packages/typescript/src/types.ts:173 — PlanBundle
 
 export interface PlanBundle
 
@@ -7468,7 +8183,7 @@ export interface PlanBundle
  * EN: Versioned container for one or more independent timelines.
  */
 
-### packages/typescript/src/types.ts:177 — Plan
+### packages/typescript/src/types.ts:178 — Plan
 
 export type Plan = Timeline | PlanBundle
 
@@ -7477,7 +8192,7 @@ export type Plan = Timeline | PlanBundle
  * EN: A validated timeline or a bundle of timelines.
  */
 
-### packages/typescript/src/types.ts:182 — PlanSource
+### packages/typescript/src/types.ts:183 — PlanSource
 
 export type PlanSource = Plan | string
 
@@ -7486,7 +8201,7 @@ export type PlanSource = Plan | string
  * EN: An inline plan or the path to a JSON plan file.
  */
 
-### packages/typescript/src/types.ts:187 — PlanSummary
+### packages/typescript/src/types.ts:188 — PlanSummary
 
 export interface PlanSummary
 
@@ -7495,7 +8210,7 @@ export interface PlanSummary
  * EN: Event totals, duration, seed, and provenance for one timeline.
  */
 
-### packages/typescript/src/types.ts:202 — Dispatch
+### packages/typescript/src/types.ts:203 — Dispatch
 
 export interface Dispatch
 
@@ -7504,7 +8219,7 @@ export interface Dispatch
  * EN: Dispatch result with planned, attempted, and finished times in microseconds.
  */
 
-### packages/typescript/src/types.ts:213 — Cleanup
+### packages/typescript/src/types.ts:214 — Cleanup
 
 export interface Cleanup
 
@@ -7513,7 +8228,7 @@ export interface Cleanup
  * EN: Release attempted while stopping a run, with its acceptance and optional error.
  */
 
-### packages/typescript/src/types.ts:218 — PlaybackReport
+### packages/typescript/src/types.ts:219 — PlaybackReport
 
 export interface PlaybackReport
 
@@ -7522,7 +8237,7 @@ export interface PlaybackReport
  * EN: Run status, elapsed time, dispatch timings, and cleanup outcomes.
  */
 
-### packages/typescript/src/types.ts:230 — CollectionOptions
+### packages/typescript/src/types.ts:231 — CollectionOptions
 
 export interface CollectionOptions
 
@@ -7531,7 +8246,7 @@ export interface CollectionOptions
  * EN: Target display setup, exercise names, and optional per-layout display selection.
  */
 
-### packages/typescript/src/types.ts:239 — CollectionManifest
+### packages/typescript/src/types.ts:240 — CollectionManifest
 
 export interface CollectionManifest
 
@@ -7540,7 +8255,7 @@ export interface CollectionManifest
  * EN: Collection ID, creation timestamp, capture options, and storage versions.
  */
 
-### packages/typescript/src/types.ts:251 — CaptureSession
+### packages/typescript/src/types.ts:252 — CaptureSession
 
 export interface CaptureSession
 
@@ -7549,7 +8264,7 @@ export interface CaptureSession
  * EN: Session metadata with the Windows performance counter origin and the display snapshot.
  */
 
-### packages/typescript/src/types.ts:267 — Audit
+### packages/typescript/src/types.ts:268 — Audit
 
 export interface Audit
 
@@ -7558,7 +8273,7 @@ export interface Audit
  * EN: Counts used to audit fit candidates, successful samples, misses, exclusions, and post-click tails.
  */
 
-### packages/typescript/src/types.ts:283 — CollectionInfo
+### packages/typescript/src/types.ts:284 — CollectionInfo
 
 export interface CollectionInfo
 
@@ -7567,7 +8282,7 @@ export interface CollectionInfo
  * EN: Collection manifest, capture sessions, usable and recognized totals, and recovery warnings.
  */
 
-### packages/typescript/src/types.ts:296 — ModelSource
+### packages/typescript/src/types.ts:297 — ModelSource
 
 export type ModelSource = { kind: "collection"; collection_id: string } | { kind: "file"; path: string }
 
@@ -7576,7 +8291,7 @@ export type ModelSource = { kind: "collection"; collection_id: string } | { kind
  * EN: A model selected by collection ID or by standalone JSON file path.
  */
 
-### packages/typescript/src/types.ts:301 — Holdout
+### packages/typescript/src/types.ts:302 — Holdout
 
 export interface Holdout
 
@@ -7585,7 +8300,7 @@ export interface Holdout
  * EN: Scored approach counts, mean absolute timing errors in milliseconds, and comparison paths.
  */
 
-### packages/typescript/src/types.ts:316 — ModelInfo
+### packages/typescript/src/types.ts:317 — ModelInfo
 
 export interface ModelInfo
 
@@ -7594,7 +8309,7 @@ export interface ModelInfo
  * EN: Fitted profile provenance, audit, holdout metrics, and saved layout data.
  */
 
-### packages/typescript/src/types.ts:330 — ScrollList
+### packages/typescript/src/types.ts:331 — ScrollList
 
 export interface ScrollList
 
@@ -7603,7 +8318,7 @@ export interface ScrollList
  * EN: Scroll item index, row size, and maximum offset in physical pixels.
  */
 
-### packages/typescript/src/types.ts:335 — MouseTarget
+### packages/typescript/src/types.ts:336 — MouseTarget
 
 export interface MouseTarget
 
@@ -7612,7 +8327,7 @@ export interface MouseTarget
  * EN: Fitted mouse task, seed, start, target, and task-specific geometry or timing.
  */
 
-### packages/typescript/src/types.ts:352 — ValidationRound
+### packages/typescript/src/types.ts:353 — ValidationRound
 
 export interface ValidationRound
 
@@ -7621,13 +8336,46 @@ export interface ValidationRound
  * EN: Game scoring result and event counts for one simulated round.
  */
 
-### packages/typescript/src/types.ts:363 — MouseValidation
+### packages/typescript/src/types.ts:364 — MouseValidation
 
 export interface MouseValidation
 
 /**
  * PT-BR: Arranjo, instante do modelo, resultados por rodada e pacote de planos gerado.
  * EN: Layout, model timestamp, per-round results, and the generated plan bundle.
+ */
+
+### packages/typescript/src/types.ts:376 — InputDevice
+
+export type InputDevice = "mouse" | "keyboard" | "touch"
+
+/**
+ * PT-BR: Dispositivo representado pelo perfil pessoal.
+ * EN: Device represented by a personal profile.
+ */
+
+### packages/typescript/src/types.ts:382 — ProfileRequest
+
+export type ProfileRequest = { device: InputDevice; data_dir?: string } & (
+  | { action: "train"; collection_id: string; base?: ModelSource }
+  | { action: "import"; collection_id: string; path: string }
+  | { action: "export"; model: ModelSource; path: string }
+  | { action: "inspect"; model: ModelSource }
+  | { action: "plan"; model: ModelSource; recipe: Recipe }
+)
+
+/**
+ * PT-BR: Operação de perfil para treinar, importar, exportar, consultar ou planejar.
+ * EN: Profile operation for training, import, export, inspection, or planning.
+ */
+
+### packages/typescript/src/types.ts:394 — ProfileInfo
+
+export interface ProfileInfo
+
+/**
+ * PT-BR: Metadados e quantidade de rodadas do perfil ajustado.
+ * EN: Fitted profile metadata and round count.
  */
 
 

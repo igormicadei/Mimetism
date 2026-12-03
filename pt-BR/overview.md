@@ -12,6 +12,8 @@ Uma coleção salva no ambiente do Windows. As capturas de tela destes guias usa
 
 [Capture suas amostras](walkthroughs.md)
 
+[Baixe e treine um perfil pessoal](profiles.md)
+
 ## Escolha um ponto de entrada
 
 | Ponto de entrada | Use para |

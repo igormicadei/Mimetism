@@ -2,7 +2,7 @@
 
 ## Train model
 
-1. Selecione uma coleção salva e abra Train model. Escolha Train mouse model depois de registrar exercícios de mouse bem-sucedidos.
+1. Selecione uma coleção salva e abra Train model. Escolha Train fresh depois de registrar exercícios de mouse bem-sucedidos.
 2. Confira as amostras gravadas e ajustadas, a trajetória do mouse e os tempos em dados reservados quando disponíveis. Grave mais amostras para condições com baixa cobertura.
 
 ![Painel Train model com contagens, trajetória e tempos de validação](../assets/train.png)
@@ -12,6 +12,8 @@ Train model mostra quantas amostras foram usadas no ajuste e os erros de tempo e
 O treino em CPU audita os fluxos de eventos e ajusta rodadas de mouse reconhecidas. O perfil estima o tempo de aproximação pela distância e pelo tamanho do alvo, adapta trajetórias capturadas e sorteia tempos de pressionamento, soltura, rolagem e movimento após o clique quando houver registro. O arquivo mouse-model.json fica na coleção. O ajuste usa estatística e modelos de trajetórias, sem CUDA.
 
 Quando é possível separar as sessões, o treinador avalia os tempos da sessão mais recente usando dados anteriores e depois refaz o ajuste com as rodadas bem-sucedidas aproveitáveis. Os tempos entre sinal e ação, de movimento e de pressão do botão são erros absolutos médios em milissegundos. Leia os erros junto com o número de aproximações pontuadas. A cobertura por arranjo e exercício determina onde o ajuste pode ser usado.
+
+[Treine do zero, importe, exporte ou refine um perfil](profiles.md)
 
 ## Inference tests
 

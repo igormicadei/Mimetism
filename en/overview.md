@@ -12,6 +12,8 @@ A saved collection in the Windows workspace. The screenshots in these guides use
 
 [Capture your own samples](walkthroughs.md)
 
+[Download and train a personal profile](profiles.md)
+
 ## Choose an entry point
 
 | Entry point | Use it for |
