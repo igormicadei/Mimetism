@@ -15,6 +15,7 @@ CollectionTask = (
     | Literal[
         "copy_english",
         "copy_portuguese",
+        "copy_french",
         "edit",
         "tap",
         "double_tap",

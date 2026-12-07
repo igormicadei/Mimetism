@@ -64,6 +64,18 @@ impl Timing {
         (self.samples != 0).then(|| self.sum_ms as f64 / self.samples as f64)
     }
 
+    pub fn sample_count(self) -> u64 {
+        self.samples
+    }
+
+    pub fn stddev_ms(self) -> Option<f64> {
+        self.mean_ms().map(|mean| {
+            (self.squared_ms as f64 / self.samples as f64 - mean * mean)
+                .max(0.0)
+                .sqrt()
+        })
+    }
+
     fn validate(self) -> Result<()> {
         ensure!(
             self.samples <= MAX_MEASUREMENTS

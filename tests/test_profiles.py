@@ -11,7 +11,7 @@ from uuid import uuid4
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def add_timing_trials(folder, collection_id, layout, write_json):
+def add_timing_trials(folder, collection_id, layout, write_json, copy_task="copy_english"):
     session_id = str(uuid4())
     layout_key = f"timing-{session_id}"
     session = folder / "sessions" / session_id
@@ -31,11 +31,11 @@ def add_timing_trials(folder, collection_id, layout, write_json):
     def touch(flags, at):
         return {"contacts": [{"id": 1, "flags": flags, "input_us": at}]}
 
-    for task in ("copy_english", "tap"):
+    for task in (copy_task, "tap"):
         for i in range(3):
             trial_id = str(uuid4())
             cue = 100_000
-            if task == "copy_english":
+            if task == copy_task:
                 observations = [
                     (500_000, "raw_key", key(65, True)),
                     (640_000, "raw_key", key(65, False)),

@@ -279,6 +279,19 @@ impl Collection {
         Ok(directory)
     }
 
+    #[cfg(windows)]
+    pub fn save_options(&mut self, options: Options) -> Result<()> {
+        if self.manifest.options != options {
+            let manifest = Manifest {
+                options,
+                ..self.manifest.clone()
+            };
+            write_json(&self.path.join("collection.json"), &manifest)?;
+            self.manifest = manifest;
+        }
+        Ok(())
+    }
+
     pub fn delete(self, root: &Path) -> Result<()> {
         let path = self.path.canonicalize()?;
         ensure!(

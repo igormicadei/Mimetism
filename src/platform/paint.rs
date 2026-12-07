@@ -489,7 +489,11 @@ pub fn arena(
         MINT,
         DT_SINGLELINE | DT_END_ELLIPSIS,
     );
-    let caption = format!("{}  ·  Round {round_number} of {total}", r.task().label());
+    let caption = trf!(
+        "{}  ·  Round {round_number} of {total}",
+        "{}  ·  Rodada {round_number} de {total}",
+        super::localize::task_label(r.task())
+    );
     c.text(
         &caption,
         Rect {
@@ -505,11 +509,11 @@ pub fn arena(
     );
     let pause = relative(pause_rect(display), display);
     c.card(pause, Some(PLAY_PANEL), Some(PLAY_LINE));
-    c.center("Pause", pause, 14, PLAY_TEXT);
+    c.center(tr!("Pause", "Pausar"), pause, 14, PLAY_TEXT);
 
     let task = r.task();
     let advice = if !to && !from {
-        "Continue on the active display.".into()
+        tr!("Continue on the active display.", "Continue na tela ativa.").into()
     } else if task.mouse() && !matches!(r.phase, Phase::Lead(_)) {
         String::new()
     } else {
@@ -529,10 +533,15 @@ pub fn arena(
         DT_WORDBREAK | DT_CENTER,
     );
 
-    if r.phase == Phase::Home && from {
+    if r.awaiting_home() && from {
         let home = relative(r.home(display), display);
         c.rings(home, MINT, false);
-        c.instruction("Rest your cursor here", home, MINT, &[pause]);
+        c.instruction(
+            tr!("Rest your cursor here", "Deixe o cursor aqui"),
+            home,
+            MINT,
+            &[pause],
+        );
         return;
     }
     if r.phase == Phase::Complete || matches!(r.phase, Phase::Observe(_)) {
@@ -541,18 +550,26 @@ pub fn arena(
         {
             let result = relative(result, display);
             c.card(result, Some(PLAY_PANEL), Some(MINT));
-            c.center(&r.trial.prompt, result, 15, PLAY_TEXT);
+            c.center(
+                super::localize::read_result(&r.trial.prompt),
+                result,
+                15,
+                PLAY_TEXT,
+            );
             let instruction = if r.parking_prompted() {
-                "Move the cursor clear of the text"
+                tr!(
+                    "Move the cursor clear of the text",
+                    "Mova o cursor para fora do texto"
+                )
             } else {
-                "Read this result"
+                tr!("Read this result", "Leia o resultado")
             };
             c.instruction(instruction, result, MINT, &[pause]);
         } else if to && let Some((status, _)) = &r.outcome {
             let result = if *status == Status::Recognized {
-                "Captured"
+                tr!("Captured", "Registrado")
             } else {
-                "Round recorded"
+                tr!("Round recorded", "Rodada registrada")
             };
             let region = Rect::centered(
                 Point {
@@ -589,7 +606,12 @@ pub fn arena(
         } else {
             &[pause][..]
         };
-        if let Some(label) = c.instruction("Drag this tile", tile, MINT, avoid) {
+        if let Some(label) = c.instruction(
+            tr!("Drag this tile", "Arraste esta peça"),
+            tile,
+            MINT,
+            avoid,
+        ) {
             drag_obstacles[1] = label;
         }
         drag_obstacles[2] = tile;
@@ -613,8 +635,14 @@ pub fn arena(
     {
         panel(c, r, display);
         let instruction = match task {
-            Task::ScrollVertical => Some("Scroll with the vertical wheel"),
-            Task::ScrollHorizontal => Some("Tilt the wheel to scroll sideways"),
+            Task::ScrollVertical => Some(tr!(
+                "Scroll with the vertical wheel",
+                "Use a rolagem vertical"
+            )),
+            Task::ScrollHorizontal => Some(tr!(
+                "Tilt the wheel to scroll sideways",
+                "Incline a roda para rolar na horizontal"
+            )),
             _ => None,
         };
         if let Some(instruction) = instruction {
@@ -696,7 +724,12 @@ pub fn arena(
         c.tile(current, target.width(), Some(PLAY_PANEL), MINT);
     } else if task == Task::Drag {
         c.card(target, None, Some(ORANGE));
-        c.instruction("Drop here", target, ORANGE, &drag_obstacles);
+        c.instruction(
+            tr!("Drop here", "Solte aqui"),
+            target,
+            ORANGE,
+            &drag_obstacles,
+        );
     } else {
         let color = if r.release_ready {
             MINT
@@ -707,14 +740,29 @@ pub fn arena(
         };
         c.rings(target, color, true);
         let instruction = match (task, r.button(), r.release_ready) {
-            (Task::Double, _, _) => Some("Double-click"),
-            (Task::Hold, _, true) => Some("Release now"),
-            (Task::Hold, Button::Left, false) => Some("Hold the left button"),
-            (Task::Hold, Button::Right, false) => Some("Hold the right button"),
-            (Task::Hold, Button::Middle, false) => Some("Hold the middle button"),
-            (Task::Point | Task::Read, Button::Left, _) => Some("Left-click"),
-            (Task::Point | Task::Read, Button::Right, _) => Some("Right-click"),
-            (Task::Point | Task::Read, Button::Middle, _) => Some("Middle-click"),
+            (Task::Double, _, _) => Some(tr!("Double-click", "Clique duas vezes")),
+            (Task::Hold, _, true) => Some(tr!("Release now", "Solte agora")),
+            (Task::Hold, Button::Left, false) => Some(tr!(
+                "Hold the left button",
+                "Mantenha o botão esquerdo pressionado"
+            )),
+            (Task::Hold, Button::Right, false) => Some(tr!(
+                "Hold the right button",
+                "Mantenha o botão direito pressionado"
+            )),
+            (Task::Hold, Button::Middle, false) => Some(tr!(
+                "Hold the middle button",
+                "Mantenha o botão do meio pressionado"
+            )),
+            (Task::Point | Task::Read, Button::Left, _) => {
+                Some(tr!("Left-click", "Clique com o botão esquerdo"))
+            }
+            (Task::Point | Task::Read, Button::Right, _) => {
+                Some(tr!("Right-click", "Clique com o botão direito"))
+            }
+            (Task::Point | Task::Read, Button::Middle, _) => {
+                Some(tr!("Middle-click", "Clique com o botão do meio"))
+            }
             _ => None,
         };
         if let Some(instruction) = instruction {
@@ -730,7 +778,11 @@ fn panel(c: &Canvas, r: &Round, display: &Display) {
     let heading = if r.task().typing() {
         r.trial.prompt.clone()
     } else {
-        format!("Find {}", r.trial.prompt)
+        trf!(
+            "Find {}",
+            "Encontre {}",
+            super::localize::fruit(&r.trial.prompt)
+        )
     };
     c.text(
         &heading,
@@ -746,6 +798,24 @@ fn panel(c: &Canvas, r: &Round, display: &Display) {
         DT_WORDBREAK,
     );
     if r.task().typing() {
+        if r.task() == Task::Edit {
+            c.text(
+                tr!(
+                    "Use the arrow keys to edit. Press Enter to submit.",
+                    "Use as setas para editar. Pressione Enter para enviar."
+                ),
+                Rect {
+                    left: area.left + px(14),
+                    top: area.top + px(224),
+                    right: area.right - px(14),
+                    bottom: area.bottom - px(10),
+                },
+                16,
+                500,
+                PLAY_MUTED,
+                DT_WORDBREAK,
+            );
+        }
         return;
     }
     if r.task() == Task::Dropdown && !r.menu_open {
@@ -756,7 +826,12 @@ fn panel(c: &Canvas, r: &Round, display: &Display) {
             bottom: area.top + px(107),
         };
         c.card(field, Some(NIGHT), Some(PLAY_LINE));
-        c.center("Choose a fruit   ▾", field, 17, PLAY_TEXT);
+        c.center(
+            tr!("Choose a fruit   ▾", "Escolha uma fruta   ▾"),
+            field,
+            17,
+            PLAY_TEXT,
+        );
         return;
     }
     let horizontal = r.task() == Task::ScrollHorizontal;
@@ -801,7 +876,12 @@ fn panel(c: &Canvas, r: &Round, display: &Display) {
                 Some(if highlighted { MINT } else { PLAY_PANEL }),
                 Some(PLAY_LINE),
             );
-            c.center(label, row, 16, if highlighted { NIGHT } else { PLAY_TEXT });
+            c.center(
+                super::localize::fruit(label),
+                row,
+                16,
+                if highlighted { NIGHT } else { PLAY_TEXT },
+            );
         }
         if level != 0 {
             RestoreDC(c.dc, level);

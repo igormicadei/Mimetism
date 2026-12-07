@@ -25,6 +25,8 @@ pub enum Phase {
 
 pub use crate::model::MouseButton as Button;
 
+const HOME_DWELL_US: u64 = 350_000;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Method {
     Mouse,
@@ -35,6 +37,19 @@ pub enum Method {
 }
 
 impl Method {
+    fn instruction_label(self) -> &'static str {
+        super::localize::text(
+            self.label(),
+            match self {
+                Self::Mouse => "o mouse",
+                Self::Touch => "o toque",
+                Self::Keys => "as teclas de seta",
+                Self::Prefix => "as primeiras letras da opção",
+                Self::Any => "qualquer entrada",
+            },
+        )
+    }
+
     pub fn label(self) -> &'static str {
         match self {
             Self::Mouse => "mouse",
@@ -263,39 +278,67 @@ impl Round {
 
     pub fn instructions(&self) -> String {
         match (self.task(), self.phase) {
-            (_, Phase::Home) => "Rest the cursor on the start marker.".into(),
-            (_, Phase::Lead(_)) => "Get ready…".into(),
-            (Task::Read, Phase::Observe(_)) if self.parking_prompted() => {
-                "Read the result and move the cursor clear of it.".into()
+            (_, Phase::Home) => tr!(
+                "Rest the cursor on the start marker.",
+                "Deixe o cursor sobre o marcador inicial."
+            )
+            .into(),
+            (_, Phase::Lead(_)) => tr!("Get ready…", "Prepare-se…").into(),
+            (Task::Read, Phase::Observe(_)) if self.parking_prompted() => tr!(
+                "Read the result and move the cursor clear of it.",
+                "Leia o resultado e tire o cursor de cima do texto."
+            )
+            .into(),
+            (Task::Read, Phase::Observe(_)) => tr!("Read the result.", "Leia o resultado.").into(),
+            (_, Phase::Observe(_)) => tr!("Round complete", "Rodada concluída").into(),
+            (_, Phase::Coast) => {
+                tr!("Watch where the card stops.", "Veja onde o cartão para.").into()
             }
-            (Task::Read, Phase::Observe(_)) => "Read the result.".into(),
-            (_, Phase::Observe(_)) => "Round complete".into(),
-            (_, Phase::Coast) => "Watch where the card stops.".into(),
-            (_, Phase::Ending(_)) => "Round complete".into(),
-            (Task::Hold | Task::TouchHold, _) if self.release_ready => "Release now".into(),
+            (_, Phase::Ending(_)) => tr!("Round complete", "Rodada concluída").into(),
+            (Task::Hold | Task::TouchHold, _) if self.release_ready => {
+                tr!("Release now", "Solte agora").into()
+            }
             (Task::Point | Task::Hold, _) if self.button() != Button::Left => {
-                format!(
+                trf!(
                     "{} the target with the {} mouse button.",
+                    "{} o alvo com o botão {} do mouse.",
                     if self.task() == Task::Hold {
-                        "Hold"
+                        tr!("Hold", "Pressione")
                     } else {
-                        "Click"
+                        tr!("Click", "Clique")
                     },
-                    self.button().label()
+                    super::localize::button_label(self.button())
                 )
             }
-            (Task::Dropdown, _) => format!(
+            (Task::Dropdown, _) => trf!(
                 "Select {} using {}.",
-                self.trial.prompt,
-                self.method.label()
+                "Selecione {} usando {}.",
+                super::localize::fruit(&self.trial.prompt),
+                self.method.instruction_label()
             ),
             (Task::FocusAndType, _) => match self.method {
-                Method::Keys => "Press Tab to focus the field, then type the sentence.".into(),
-                Method::Touch => "Tap the field, then type the sentence.".into(),
-                Method::Mouse => "Click the field, then type the sentence.".into(),
-                _ => "Focus the field and type the sentence.".into(),
+                Method::Keys => tr!(
+                    "Press Tab to focus the field, then type the sentence.",
+                    "Pressione Tab para ativar o campo e digite a frase."
+                )
+                .into(),
+                Method::Touch => tr!(
+                    "Tap the field, then type the sentence.",
+                    "Toque no campo e digite a frase."
+                )
+                .into(),
+                Method::Mouse => tr!(
+                    "Click the field, then type the sentence.",
+                    "Clique no campo e digite a frase."
+                )
+                .into(),
+                _ => tr!(
+                    "Focus the field and type the sentence.",
+                    "Ative o campo e digite a frase."
+                )
+                .into(),
             },
-            _ => self.task().instruction().into(),
+            _ => super::localize::task_instruction(self.task()).into(),
         }
     }
 
@@ -327,6 +370,10 @@ impl Round {
         Rect::centered(self.trial.start, display.px(46), display.px(46))
     }
 
+    pub fn awaiting_home(&self) -> bool {
+        self.task().needs_home() && matches!(self.phase, Phase::Home | Phase::Lead(_))
+    }
+
     pub fn panel(&self, display: &Display) -> Rect {
         display.exercise_panel()
     }
@@ -343,7 +390,7 @@ impl Round {
                     .contains(self.cursor)
                 {
                     let dwell = *self.home_since.get_or_insert(at);
-                    if at - dwell >= 125_000 {
+                    if at - dwell >= HOME_DWELL_US {
                         self.phase = Phase::Lead(at + self.trial.lead_us);
                         self.event(at, "home_settled", json!({"position": self.cursor}));
                         return true;
@@ -355,6 +402,10 @@ impl Round {
                     self.complete(at, Status::Interrupted, "start_marker_timeout");
                     return true;
                 }
+            }
+            Phase::Lead(_) if self.task().needs_home() && self.home_since.is_none() => {
+                self.phase = Phase::Home;
+                return true;
             }
             Phase::Lead(until) if at >= until => {
                 self.phase = Phase::RenderCue;
@@ -528,6 +579,15 @@ impl Round {
     pub fn update_cursor(&mut self, at: u64, cursor: Point, layout: &Layout) -> bool {
         let changed = cursor != self.cursor;
         self.cursor = cursor;
+        if changed
+            && self.awaiting_home()
+            && (self.phase == Phase::Home
+                || !self
+                    .home(&layout.displays[self.trial.condition.from])
+                    .contains(cursor))
+        {
+            self.home_since = None;
+        }
         let display = layout.display_at(cursor);
         if display != self.last_display {
             self.event(
@@ -928,10 +988,11 @@ impl Round {
         self.prefix.extend(character.to_lowercase());
         self.prefix_at = at;
         self.menu_method = Method::Prefix;
-        if let Some(index) = MENU_ITEMS
-            .iter()
-            .position(|item| item.to_lowercase().starts_with(&self.prefix))
-        {
+        if let Some(index) = MENU_ITEMS.iter().position(|item| {
+            super::localize::fruit(item)
+                .to_lowercase()
+                .starts_with(&self.prefix)
+        }) {
             self.menu_highlight = index;
             self.keep_highlight_visible();
         }
@@ -1388,6 +1449,69 @@ mod tests {
         round.phase = Phase::RenderCue;
         round.rendered(100, 0);
         (layout, round)
+    }
+
+    #[test]
+    fn mouse_start_waits_for_a_still_cursor_and_restarts_if_it_leaves() {
+        let (layout, template) = fixture(Task::Point);
+        let start = template.trial.start;
+        let lead = template.trial.lead_us;
+        let mut round = Round::new(template.trial, &layout.displays[0], 0, start, false);
+        round.tick(0, &layout);
+        for at in [100_000, 200_000, 300_000, 400_000] {
+            let cursor = Point {
+                x: start.x + (at / 100_000) as i32,
+                y: start.y,
+            };
+            round.update_cursor(at, cursor, &layout);
+            assert!(!round.tick(at, &layout));
+            assert_eq!(round.phase, Phase::Home);
+        }
+        assert!(!round.tick(400_000 + HOME_DWELL_US - 1, &layout));
+        assert!(round.tick(400_000 + HOME_DWELL_US, &layout));
+        assert!(matches!(round.phase, Phase::Lead(_)));
+        let left_at = 400_000 + HOME_DWELL_US + 1;
+        let outside = Point {
+            x: start.x + 90,
+            y: start.y,
+        };
+        round.update_cursor(left_at, outside, &layout);
+        assert!(round.tick(left_at + lead, &layout));
+        assert_eq!(round.phase, Phase::Home);
+        let returned_at = left_at + lead + 1;
+        round.update_cursor(returned_at, start, &layout);
+        round.tick(returned_at, &layout);
+        round.tick(returned_at + HOME_DWELL_US, &layout);
+        round.tick(returned_at + HOME_DWELL_US + lead, &layout);
+        assert_eq!(round.phase, Phase::RenderCue);
+    }
+
+    #[test]
+    fn correction_uses_brazilian_portuguese_and_accepts_the_corrected_sentence() {
+        use crate::model::TypingLanguage;
+
+        let (layout, template) = fixture(Task::Edit);
+        for seed in 0..16 {
+            let trial = Trial::with_edit_language(
+                &layout,
+                template.trial.condition,
+                &Counts::default(),
+                seed,
+                TypingLanguage::BrazilianPortuguese,
+            );
+            assert!(!trial.prompt.is_ascii());
+            assert_ne!(trial.prompt, trial.initial_text);
+            assert_eq!(
+                trial.prompt.split_whitespace().count(),
+                trial.initial_text.split_whitespace().count()
+            );
+            let prompt = trial.prompt.clone();
+            let mut round = Round::new(trial, &layout.displays[0], 0, Point::default(), true);
+            round.phase = Phase::RenderCue;
+            round.rendered(100, 0);
+            round.submit_text(1_000, prompt);
+            assert_eq!(round.outcome.unwrap().0, Status::Recognized);
+        }
     }
 
     #[test]

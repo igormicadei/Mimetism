@@ -23,7 +23,7 @@ export type MouseTask = "point" | "read" | "double" | "hold" | "drag" | "scroll_
  * EN: Selectable mouse, typing, touch, and mixed-input exercises.
  */
 export type CollectionTask = MouseTask
-  | "copy_english" | "copy_portuguese" | "edit" | "tap" | "double_tap" | "touch_hold"
+  | "copy_english" | "copy_portuguese" | "copy_french" | "edit" | "tap" | "double_tap" | "touch_hold"
   | "touch_drag" | "swipe" | "pan" | "pinch" | "spread" | "rotate_left" | "rotate_right"
   | "two_finger_pan" | "transform" | "multi_tap" | "multi_swipe" | "edge_swipe" | "dropdown"
   | "focus_and_type";

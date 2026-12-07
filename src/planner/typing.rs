@@ -1,4 +1,4 @@
-use super::{Correction, Planner, limit_duration};
+use super::{Correction, Planner, TypingLanguage, limit_duration};
 use crate::profiles::InputDevice;
 use crate::timeline::Key;
 use anyhow::{Result, ensure};
@@ -13,17 +13,6 @@ pub enum KeyboardLayout {
     Us,
     Abnt2,
     Azerty,
-}
-
-#[cfg_attr(feature = "mcp", derive(schemars::JsonSchema))]
-#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
-pub enum TypingLanguage {
-    #[serde(rename = "en")]
-    English,
-    #[serde(rename = "pt-BR")]
-    BrazilianPortuguese,
-    #[serde(rename = "fr")]
-    French,
 }
 
 #[cfg_attr(feature = "mcp", derive(schemars::JsonSchema))]

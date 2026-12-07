@@ -11,9 +11,9 @@ pub enum Page {
 impl Page {
     pub fn label(self) -> &'static str {
         match self {
-            Self::Collect => "Collect data",
-            Self::Train => "Train model",
-            Self::Inference => "Inference tests",
+            Self::Collect => tr!("Collect data", "Coletar dados"),
+            Self::Train => tr!("Train model", "Treinar modelo"),
+            Self::Inference => tr!("Inference tests", "Testar inferência"),
         }
     }
 }
@@ -85,6 +85,9 @@ impl Frame {
     }
     pub fn exit(self) -> Rect {
         self.area(14, 586, RAIL - 14, 632)
+    }
+    pub fn language(self) -> Rect {
+        self.area(14, 465, RAIL - 8, 533)
     }
     pub fn setup(self) -> Rect {
         self.area(self.split + 30, 156, self.right - 17, 299)
@@ -176,6 +179,7 @@ mod tests {
                 frame.nav(2),
                 frame.collection(),
                 frame.full_screen(),
+                frame.language(),
                 frame.exit(),
                 frame.tasks(),
                 frame.displays(),
@@ -188,6 +192,8 @@ mod tests {
             assert!(frame.collection().intersect(frame.full_screen()).is_none());
             assert!(frame.tasks().intersect(frame.displays()).is_none());
             assert!(frame.nav(2).intersect(frame.exit()).is_none());
+            assert!(frame.nav(2).intersect(frame.language()).is_none());
+            assert!(frame.language().intersect(frame.exit()).is_none());
         }
     }
 }

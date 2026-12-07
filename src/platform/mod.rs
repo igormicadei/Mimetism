@@ -1,4 +1,7 @@
+#[macro_use]
+mod localize;
 mod game;
+mod keyboard_test;
 mod paint;
 pub(super) mod player;
 pub(super) mod replay;
@@ -9,17 +12,18 @@ mod workspace;
 use crate::{
     model::{
         self, Condition, Counts, LEVEL_SIZE, Layout, Options, SCHEMA_VERSION, Setup, Status,
-        Summary, Task, Trial, level_name, requirements,
+        Summary, Task, Trial, TypingLanguage, requirements_with_warnings,
     },
     profiles::InputDevice,
     storage::{self, Collection, Event, Manifest, Session},
 };
 use anyhow::{Context, Result, bail, ensure};
 use game::{Button, Devices, Method, Phase, Round};
+use localize::{Language, device_label, level_label, setup_label, task_label};
 use rand::RngExt;
 use serde_json::json;
 use std::{
-    cell::RefCell,
+    cell::{Cell, RefCell},
     collections::{BTreeMap, BTreeSet},
     fs::File,
     io,
@@ -40,6 +44,7 @@ use windows_sys::Win32::{
         Controls::{DRAWITEMSTRUCT, EM_GETSEL, EM_LIMITTEXT, EM_SETSEL, ODT_BUTTON, ODT_LISTBOX},
         HiDpi::*,
         Input::KeyboardAndMouse::*,
+        Shell::{DefSubclassProc, SetWindowSubclass},
         WindowsAndMessaging::*,
     },
 };
@@ -76,17 +81,22 @@ const PROFILE_DEVICE: usize = 125;
 const FINE_TUNE: usize = 126;
 const IMPORT_PROFILE: usize = 127;
 const EXPORT_PROFILE: usize = 128;
+const APP_LANGUAGE: usize = 129;
 const TASK_GROUPS: usize = 120;
-const GROUP_LABELS: [&str; 5] = ["All", "Mouse", "Typing", "Touch", "Mixed"];
+const TASK_GROUP_COUNT: usize = 5;
 const EDIT: usize = 201;
 const SUBMIT: usize = 202;
 
-thread_local! { static APP: RefCell<Option<App>> = const { RefCell::new(None) }; }
+thread_local! {
+    static APP: RefCell<Option<App>> = const { RefCell::new(None) };
+    // Native controls can request a repaint while the app is updating them.
+    static CONTROL_PAINT: Cell<(u32, Page)> = const { Cell::new((96, Page::Collect)) };
+}
 
 #[derive(Default)]
 struct Selector {
     nav: [HWND; 3],
-    groups: [HWND; 5],
+    groups: [HWND; TASK_GROUP_COUNT],
     collection: HWND,
     setup: HWND,
     tasks: HWND,
@@ -99,6 +109,7 @@ struct Selector {
     exit: HWND,
     folder: HWND,
     full_screen: HWND,
+    language: HWND,
     train_model: HWND,
     profile_device: HWND,
     fine_tune: HWND,
@@ -186,6 +197,7 @@ pub fn run() -> Result<()> {
     if train {
         return replay::train_latest(&root);
     }
+    localize::set(storage::read_json(&root.join(".workspace-language.json")).unwrap_or_default());
     unsafe {
         SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     }
@@ -193,7 +205,10 @@ pub fn run() -> Result<()> {
     let native = win::enumerate()?;
     let entries = storage::list(&root)?;
     let main = main_window(&native.layout)?;
-    win::register_raw(main).context("Could not enable foreground mouse and keyboard capture")?;
+    win::register_raw(main).context(tr!(
+        "Could not enable foreground mouse and keyboard capture",
+        "Não foi possível ativar a captura de mouse e teclado em primeiro plano"
+    ))?;
     let clock = win::Clock::new()?;
     let layout_key = native.layout.key();
     let mut app = App {
@@ -357,7 +372,10 @@ fn make_window(
         )
     };
     if handle.is_null() {
-        return Err(io::Error::last_os_error()).context("Could not create a window");
+        return Err(io::Error::last_os_error()).context(tr!(
+            "Could not create a window",
+            "Não foi possível criar a janela"
+        ));
     }
     Ok(handle)
 }
@@ -425,58 +443,132 @@ impl App {
                     | WS_VSCROLL,
             )
         };
-        let button = |id, label| child(main, "BUTTON", label, id, BS_OWNERDRAW as u32);
+        let button = |id| child(main, "BUTTON", "", id, BS_OWNERDRAW as u32);
         self.selector = Selector {
             nav: [
-                button(NAV_COLLECT, Page::Collect.label())?,
-                button(NAV_TRAIN, Page::Train.label())?,
-                button(NAV_INFERENCE, Page::Inference.label())?,
+                button(NAV_COLLECT)?,
+                button(NAV_TRAIN)?,
+                button(NAV_INFERENCE)?,
             ],
             groups: [
-                button(TASK_GROUPS, GROUP_LABELS[0])?,
-                button(TASK_GROUPS + 1, GROUP_LABELS[1])?,
-                button(TASK_GROUPS + 2, GROUP_LABELS[2])?,
-                button(TASK_GROUPS + 3, GROUP_LABELS[3])?,
-                button(TASK_GROUPS + 4, GROUP_LABELS[4])?,
+                button(TASK_GROUPS)?,
+                button(TASK_GROUPS + 1)?,
+                button(TASK_GROUPS + 2)?,
+                button(TASK_GROUPS + 3)?,
+                button(TASK_GROUPS + 4)?,
             ],
             collection: combo(COLLECTION)?,
             setup: combo(SETUP)?,
             tasks: list(TASKS)?,
             displays: list(DISPLAYS)?,
-            start: button(START, "Start level")?,
-            practice: button(PRACTICE, "Practice")?,
-            coverage: button(COVERAGE, "Coverage")?,
-            export: button(EXPORT, "Export")?,
-            delete: button(DELETE, "Delete")?,
-            exit: button(EXIT, "Save and exit")?,
-            folder: button(OPEN_FOLDER, "Data folder")?,
-            full_screen: button(FULL_SCREEN, "Full screen  ·  F11")?,
-            train_model: button(TRAIN_MODEL, "Train fresh")?,
+            start: button(START)?,
+            practice: button(PRACTICE)?,
+            coverage: button(COVERAGE)?,
+            export: button(EXPORT)?,
+            delete: button(DELETE)?,
+            exit: button(EXIT)?,
+            folder: button(OPEN_FOLDER)?,
+            full_screen: button(FULL_SCREEN)?,
+            language: combo(APP_LANGUAGE)?,
+            train_model: button(TRAIN_MODEL)?,
             profile_device: combo(PROFILE_DEVICE)?,
-            fine_tune: button(FINE_TUNE, "Fine-tune")?,
-            import_profile: button(IMPORT_PROFILE, "Import profile")?,
-            export_profile: button(EXPORT_PROFILE, "Export profile")?,
-            validate_model: button(VALIDATE_MODEL, "Run 5 tests")?,
-            export_plans: button(EXPORT_PLANS, "Export plans…")?,
+            fine_tune: button(FINE_TUNE)?,
+            import_profile: button(IMPORT_PROFILE)?,
+            export_profile: button(EXPORT_PROFILE)?,
+            validate_model: button(VALIDATE_MODEL)?,
+            export_plans: button(EXPORT_PLANS)?,
         };
-        for device in InputDevice::ALL {
-            combo_add(self.selector.profile_device, device.label());
-        }
-        win::send(self.selector.profile_device, CB_SETCURSEL, 0, 0);
-        for setup in [Setup::Single, Setup::Multi, Setup::Both] {
-            combo_add(self.selector.setup, setup.label());
+        for language in Language::ALL {
+            combo_add(self.selector.language, language.name());
         }
         win::send(
-            self.selector.setup,
+            self.selector.language,
             CB_SETCURSEL,
-            usize::from(self.layout.mode() == Setup::Multi),
+            localize::current() as usize,
             0,
         );
-        for task in Task::ALL {
-            list_add(self.selector.tasks, task.label());
-        }
+        self.localize_selector();
         self.layout_selector();
         self.refresh_workspace_controls();
+        Ok(())
+    }
+
+    fn localize_selector(&self) {
+        let s = &self.selector;
+        for (handle, label) in s
+            .nav
+            .into_iter()
+            .zip([Page::Collect, Page::Train, Page::Inference])
+        {
+            win::set_text(handle, label.label());
+        }
+        let groups = [
+            tr!("All", "Todos"),
+            "Mouse",
+            tr!("Typing", "Digitar"),
+            tr!("Touch", "Toque"),
+            tr!("Mixed", "Mistos"),
+        ];
+        for (handle, label) in s.groups.into_iter().zip(groups) {
+            win::set_text(handle, label);
+        }
+        for (handle, label) in [
+            (s.practice, tr!("Practice", "Praticar")),
+            (s.coverage, tr!("Coverage", "Cobertura")),
+            (s.export, tr!("Export", "Exportar")),
+            (s.delete, tr!("Delete", "Excluir")),
+            (s.folder, tr!("Data folder", "Pasta")),
+            (s.fine_tune, tr!("Fine-tune", "Ajustar perfil")),
+            (s.import_profile, tr!("Import profile", "Importar perfil")),
+            (s.export_profile, tr!("Export profile", "Exportar perfil")),
+            (s.export_plans, tr!("Export plans…", "Exportar planos…")),
+        ] {
+            win::set_text(handle, label);
+        }
+        self.refresh_fullscreen_label();
+        let device = self.profile_device();
+        win::send(s.profile_device, CB_RESETCONTENT, 0, 0);
+        for device in InputDevice::ALL {
+            combo_add(s.profile_device, device_label(device));
+        }
+        win::send(s.profile_device, CB_SETCURSEL, device as usize, 0);
+        win::send(s.setup, CB_RESETCONTENT, 0, 0);
+        for setup in [Setup::Single, Setup::Multi, Setup::Both] {
+            combo_add(s.setup, setup_label(setup));
+        }
+        win::send(s.tasks, LB_RESETCONTENT, 0, 0);
+        for task in Task::ALL {
+            list_add(s.tasks, task_label(task));
+        }
+    }
+
+    fn change_language(&mut self) -> Result<()> {
+        let index = win::send(self.selector.language, CB_GETCURSEL, 0, 0).max(0) as usize;
+        let language = Language::ALL[index];
+        if let Err(error) =
+            storage::write_json(&self.root.join(".workspace-language.json"), &language)
+        {
+            win::send(
+                self.selector.language,
+                CB_SETCURSEL,
+                localize::current() as usize,
+                0,
+            );
+            return Err(error);
+        }
+        let collection = win::send(self.selector.collection, CB_GETCURSEL, 0, 0).max(0) as usize;
+        let options = self.selected_options();
+        let top = win::send(self.selector.tasks, LB_GETTOPINDEX, 0, 0).max(0) as usize;
+        localize::set(language);
+        self.localize_selector();
+        self.populate_collections(collection);
+        self.populate_options(&options);
+        win::send(self.selector.tasks, LB_SETTOPINDEX, top, 0);
+        self.note.clear();
+        if let Some(trainer) = &mut self.trainer {
+            trainer.note.clear();
+        }
+        self.refresh_selector();
         Ok(())
     }
 
@@ -491,6 +583,7 @@ impl App {
         self.dash_dpi = (unsafe { GetDpiForWindow(self.main) })
             .min((bounds.bottom * 96 / 656).max(36) as u32)
             .min((bounds.right * 96 / MIN_WIDTH_DIP).max(36) as u32);
+        self.refresh_control_paint();
         if !self.dash_font.is_null() {
             unsafe {
                 DeleteObject(self.dash_font);
@@ -505,6 +598,7 @@ impl App {
         }
         let controls = [
             (s.full_screen, frame.full_screen()),
+            (s.language, frame.language()),
             (s.collection, frame.collection()),
             (s.setup, frame.setup()),
             (s.tasks, frame.tasks()),
@@ -522,15 +616,15 @@ impl App {
             (s.export_plans, frame.action(172, 144)),
             (
                 s.folder,
-                frame.area(frame.right - 223, 598, frame.right - 132, 630),
+                frame.area(frame.right - 223, 598, frame.right - 135, 630),
             ),
             (
                 s.export,
-                frame.area(frame.right - 125, 598, frame.right - 66, 630),
+                frame.area(frame.right - 130, 598, frame.right - 61, 630),
             ),
             (
                 s.delete,
-                frame.area(frame.right - 59, 598, frame.right, 630),
+                frame.area(frame.right - 56, 598, frame.right, 630),
             ),
         ];
         for (window, rect) in controls
@@ -565,7 +659,10 @@ impl App {
         };
         let monitor = unsafe { MonitorFromWindow(self.main, MONITOR_DEFAULTTONEAREST) };
         if unsafe { GetMonitorInfoW(monitor, &mut info) } == 0 {
-            return Err(io::Error::last_os_error()).context("Could not find the current display");
+            return Err(io::Error::last_os_error()).context(tr!(
+                "Could not find the current display",
+                "Não foi possível localizar a tela atual"
+            ));
         }
         Ok(info.rcMonitor)
     }
@@ -599,7 +696,10 @@ impl App {
             {
                 let error = io::Error::last_os_error();
                 SetWindowLongPtrW(self.main, GWL_STYLE, previous);
-                return Err(error).context("Could not change the window mode");
+                return Err(error).context(tr!(
+                    "Could not change the window mode",
+                    "Não foi possível mudar o modo de exibição"
+                ));
             }
         }
         self.layout_selector();
@@ -619,22 +719,28 @@ impl App {
         } else {
             let mut windowed = RECT::default();
             if unsafe { GetWindowRect(self.main, &mut windowed) } == 0 {
-                return Err(io::Error::last_os_error())
-                    .context("Could not save the window position");
+                return Err(io::Error::last_os_error()).context(tr!(
+                    "Could not save the window position",
+                    "Não foi possível salvar a posição da janela"
+                ));
             }
             let maximized = unsafe { IsZoomed(self.main) } != 0;
             self.set_dashboard_frame(self.dashboard_monitor()?, true)?;
             self.windowed_bounds = Some((windowed, maximized));
         }
+        self.refresh_fullscreen_label();
+        Ok(())
+    }
+
+    fn refresh_fullscreen_label(&self) {
         win::set_text(
             self.selector.full_screen,
             if self.windowed_bounds.is_some() {
-                "Exit full screen  ·  F11"
+                tr!("Exit full screen  ·  F11", "Sair da tela cheia · F11")
             } else {
-                "Full screen  ·  F11"
+                tr!("Full screen  ·  F11", "Tela cheia · F11")
             },
         );
-        Ok(())
     }
 
     fn update_fullscreen_layer(&self, active: bool) {
@@ -652,7 +758,10 @@ impl App {
 
     fn populate_collections(&self, selected: usize) {
         win::send(self.selector.collection, CB_RESETCONTENT, 0, 0);
-        combo_add(self.selector.collection, "New collection");
+        combo_add(
+            self.selector.collection,
+            tr!("New collection", "Nova coleção"),
+        );
         for collection in &self.collections {
             combo_add(self.selector.collection, &collection.name);
         }
@@ -675,6 +784,7 @@ impl App {
                             | Task::MultiTap
                             | Task::EdgeSwipe
                             | Task::ScrollHorizontal
+                            | Task::CopyFrench
                     )
             })
             .collect();
@@ -706,6 +816,7 @@ impl App {
 
     fn select_group(&mut self, group: usize) {
         let defaults = self.default_options();
+        let mut first = None;
         for (index, task) in Task::ALL.into_iter().enumerate() {
             let selected = match group {
                 0 => defaults.tasks.contains(&task),
@@ -714,6 +825,9 @@ impl App {
                 3 => task.touch(),
                 _ => matches!(task, Task::Dropdown | Task::FocusAndType),
             };
+            if selected {
+                first.get_or_insert(index);
+            }
             win::send(
                 self.selector.tasks,
                 LB_SETSEL,
@@ -721,7 +835,8 @@ impl App {
                 index as isize,
             );
         }
-        let first = [0, 0, 7, 10, Task::ALL.len() - 2][group];
+        let first = first.unwrap_or(0);
+        win::send(self.selector.tasks, LB_SETCARETINDEX, first, 0);
         win::send(self.selector.tasks, LB_SETTOPINDEX, first, 0);
         self.refresh_selector();
     }
@@ -730,8 +845,9 @@ impl App {
         win::send(self.selector.displays, LB_RESETCONTENT, 0, 0);
         let selection = options.displays.get(&self.layout_key);
         for (i, display) in self.layout.displays.iter().enumerate() {
-            let size = format!(
-                "Display {}  ·  {}×{}  ·  {}%{}",
+            let size = trf!(
+                "Display {} · {}×{} · {}%{}",
+                "Tela {} · {}×{} · {}%{}",
                 i + 1,
                 display.bounds.width(),
                 display.bounds.height(),
@@ -739,7 +855,7 @@ impl App {
                 if display.digitizers.is_empty() {
                     ""
                 } else {
-                    "  ·  touch"
+                    tr!(" · touch", " · toque")
                 }
             );
             list_add(self.selector.displays, &size);
@@ -753,15 +869,6 @@ impl App {
     }
 
     fn selected_options(&self) -> Options {
-        if let Some(collection) = &self.collection {
-            let mut options = collection.manifest.options.clone();
-            if let Some(selected) = collection.selected_displays(&self.layout) {
-                options
-                    .displays
-                    .insert(self.layout_key.clone(), selected.clone());
-            }
-            return options;
-        }
         let setup = match win::send(self.selector.setup, CB_GETCURSEL, 0, 0) {
             0 => Setup::Single,
             1 => Setup::Multi,
@@ -784,8 +891,17 @@ impl App {
                     .then_some(display.device.clone())
             })
             .collect();
-        let mut displays = BTreeMap::new();
-        if selected.len() < self.layout.displays.len() {
+        let mut displays = self
+            .collection
+            .as_ref()
+            .map_or_else(BTreeMap::new, |collection| {
+                collection.manifest.options.displays.clone()
+            });
+        let has_saved_selection = self
+            .collection
+            .as_ref()
+            .is_some_and(|collection| collection.selected_displays(&self.layout).is_some());
+        if has_saved_selection || selected.len() < self.layout.displays.len() {
             displays.insert(self.layout_key.clone(), selected);
         }
         Options {
@@ -793,6 +909,33 @@ impl App {
             tasks,
             displays,
         }
+    }
+
+    fn saved_options(&self) -> Options {
+        let Some(collection) = &self.collection else {
+            return self.default_options();
+        };
+        let mut options = collection.manifest.options.clone();
+        if let Some(selected) = collection.selected_displays(&self.layout) {
+            options
+                .displays
+                .insert(self.layout_key.clone(), selected.clone());
+        }
+        options
+    }
+
+    fn typing_languages(&self, options: &Options) -> Vec<TypingLanguage> {
+        let mut languages: Vec<_> = TypingLanguage::ALL
+            .into_iter()
+            .filter(|language| options.tasks.contains(&language.copy_task()))
+            .collect();
+        if languages.is_empty() {
+            languages.push(match localize::current() {
+                Language::En => TypingLanguage::English,
+                Language::PtBr => TypingLanguage::BrazilianPortuguese,
+            });
+        }
+        languages
     }
 
     fn pick_collection(&mut self) -> Result<()> {
@@ -803,7 +946,7 @@ impl App {
             let info = self
                 .collections
                 .get(selected - 1)
-                .context("Collection was removed")?;
+                .context(tr!("Collection was removed", "A coleção foi removida"))?;
             Some(Collection::open(&self.root, &info.collection_id)?)
         };
         self.session_dir = None;
@@ -812,19 +955,16 @@ impl App {
         if self.page != Page::Collect {
             self.load_selected_trainer();
         }
-        let options = if self.collection.is_some() {
-            self.selected_options()
-        } else {
-            self.default_options()
-        };
+        let options = self.saved_options();
         self.populate_options(&options);
         self.note = self
             .collection
             .as_ref()
             .filter(|collection| !collection.warnings.is_empty())
             .map_or_else(String::new, |collection| {
-                format!(
+                trf!(
                     "{} saved files could not be read.",
+                    "Não foi possível ler {} arquivos salvos.",
                     collection.warnings.len()
                 )
             });
@@ -838,12 +978,13 @@ impl App {
         }
         let s = &self.selector;
         let saved = self.collection.is_some();
-        enable(s.setup, !saved);
-        enable(s.tasks, !saved);
+        let can_edit = self.job.is_none();
+        enable(s.setup, can_edit);
+        enable(s.tasks, can_edit);
         for &button in &s.groups {
-            enable(button, !saved);
+            enable(button, can_edit);
         }
-        enable(s.displays, !saved);
+        enable(s.displays, can_edit);
         enable(s.export, saved && self.job.is_none());
         let options = self.selected_options();
         self.current_progress = self.progress(&self.layout, &options);
@@ -858,21 +999,21 @@ impl App {
         win::set_text(
             s.start,
             if self.job.is_some() {
-                "Retry saving"
+                tr!("Retry saving", "Tentar salvar de novo")
             } else if ready {
-                "Keep collecting"
+                tr!("Keep collecting", "Continuar coleta")
             } else if saved {
-                "Resume collection"
+                tr!("Resume collection", "Retomar coleta")
             } else {
-                "Start level"
+                tr!("Start level", "Iniciar nível")
             },
         );
         win::set_text(
             s.exit,
             if ready && self.page == Page::Collect {
-                "Finish"
+                tr!("Finish", "Concluir")
             } else {
-                "Save and exit"
+                tr!("Save and exit", "Salvar e sair")
             },
         );
         self.refresh_workspace_controls();
@@ -883,7 +1024,10 @@ impl App {
         if !options.setup.accepts(layout.mode()) {
             return Progress::default();
         }
-        let (required, unavailable) = requirements(layout, options);
+        let mut unavailable = Vec::new();
+        let required = requirements_with_warnings(layout, options, |warning| {
+            unavailable.push(localize::requirement_warning(warning));
+        });
         let counts = self
             .collection
             .as_ref()
@@ -948,14 +1092,19 @@ impl App {
         if condition.from != condition.to {
             format!(
                 "{} {} → {}",
-                condition.task.label(),
+                task_label(condition.task),
                 condition.from + 1,
                 condition.to + 1
             )
         } else if condition.task.mouse() || condition.task.touch() {
-            format!("{} · display {}", condition.task.label(), condition.to + 1)
+            trf!(
+                "{} · display {}",
+                "{} · tela {}",
+                task_label(condition.task),
+                condition.to + 1
+            )
         } else {
-            condition.task.label().into()
+            task_label(condition.task).into()
         }
     }
 
@@ -963,9 +1112,10 @@ impl App {
         let options = self.selected_options();
         let p = &self.current_progress;
         let message = if options.setup.accepts(self.layout.mode()) {
-            let mut lines = vec![format!(
+            let mut lines = vec![trf!(
                 "{} · {} / {} target rounds",
-                self.layout.mode().label(),
+                "{} · {} / {} rodadas previstas",
+                setup_label(self.layout.mode()),
                 p.current,
                 p.target
             )];
@@ -973,11 +1123,11 @@ impl App {
                 for mode in [Setup::Single, Setup::Multi] {
                     lines.push(format!(
                         "{} — {}",
-                        mode.label(),
+                        setup_label(mode),
                         if self.completed_setup(mode, &options) {
-                            "ready"
+                            tr!("ready", "concluído")
                         } else {
-                            "collecting"
+                            tr!("collecting", "em coleta")
                         }
                     ));
                 }
@@ -989,8 +1139,9 @@ impl App {
                     collection.layout_counts(&self.layout)
                 });
             for (condition, remaining) in p.missing.iter().take(12) {
-                let mut line = format!(
+                let mut line = trf!(
                     "{} · ~{} rounds left",
+                    "{} · faltam cerca de {} rodadas",
                     self.condition_label(*condition),
                     remaining
                 );
@@ -998,7 +1149,17 @@ impl App {
                     && matches!(condition.task, Task::Point | Task::Tap)
                 {
                     let count = counts.get(condition).cloned().unwrap_or_default();
-                    let zones = ["NW", "N", "NE", "W", "Center", "E", "SW", "S", "SE"];
+                    let zones = [
+                        tr!("NW", "NO"),
+                        "N",
+                        "NE",
+                        tr!("W", "O"),
+                        tr!("Center", "Centro"),
+                        tr!("E", "L"),
+                        tr!("SW", "SO"),
+                        "S",
+                        tr!("SE", "SL"),
+                    ];
                     let missing: Vec<_> = zones
                         .into_iter()
                         .enumerate()
@@ -1011,8 +1172,9 @@ impl App {
                 lines.push(line);
             }
             if p.missing.len() > 12 {
-                lines.push(format!(
+                lines.push(trf!(
                     "{} additional exercise conditions",
+                    "Mais {} condições de exercício",
                     p.missing.len() - 12
                 ));
             }
@@ -1043,8 +1205,9 @@ impl App {
                             )
                         })
                         .collect();
-                    lines.push(format!(
+                    lines.push(trf!(
                         "Saved layout · {} · {} / {}",
+                        "Configuração salva · {} · {} / {}",
                         resolution.join(" + "),
                         previous.current,
                         previous.target
@@ -1053,15 +1216,16 @@ impl App {
             }
             lines.join("\n")
         } else {
-            format!(
+            trf!(
                 "The current setup is {}. This collection is for {}.",
-                self.layout.mode().label(),
-                options.setup.label()
+                "Configuração atual: {}. Configuração da coleção: {}.",
+                setup_label(self.layout.mode()),
+                setup_label(options.setup)
             )
         };
         dialog(
             self.main,
-            "Collection coverage",
+            tr!("Collection coverage", "Cobertura da coleção"),
             &message,
             MB_OK | MB_ICONINFORMATION,
         );
@@ -1070,7 +1234,7 @@ impl App {
     fn create_collection(&mut self, options: Options) -> Result<()> {
         let collection = Collection::create(
             &self.root,
-            format!("Collection {}", self.collections.len() + 1),
+            trf!("Collection {}", "Coleção {}", self.collections.len() + 1),
             options,
         )?;
         self.collections.insert(0, collection.manifest.clone());
@@ -1087,7 +1251,7 @@ impl App {
         let collection = self
             .collection
             .as_mut()
-            .context("No collection is selected")?;
+            .context(tr!("No collection is selected", "Selecione uma coleção"))?;
         self.clock = win::Clock::new()?;
         self.devices.raw.clear();
         self.session_id = storage::id();
@@ -1121,17 +1285,25 @@ impl App {
         let options = self.selected_options();
         ensure!(
             options.setup.accepts(self.layout.mode()),
-            "Connect or enable the displays for this collection, then resume"
+            tr!(
+                "Connect or enable the displays for this collection, then resume",
+                "Conecte ou ative as telas desta coleção antes de retomar"
+            )
         );
-        let (available, _) = requirements(&self.layout, &options);
+        let available = requirements_with_warnings(&self.layout, &options, |_| {});
         ensure!(
             !available.is_empty(),
-            "Select at least one exercise and a compatible display"
+            tr!(
+                "Select at least one exercise and a compatible display",
+                "Selecione pelo menos um exercício e uma tela compatível"
+            )
         );
-        if !practice && self.collection.is_none() {
-            self.create_collection(options)?;
-        }
         if !practice {
+            if let Some(collection) = &mut self.collection {
+                collection.save_options(options)?;
+            } else {
+                self.create_collection(options)?;
+            }
             self.session()?;
         }
         self.practice = practice;
@@ -1202,7 +1374,7 @@ impl App {
             return Ok(());
         }
         let options = self.selected_options();
-        let (available, _) = requirements(&self.layout, &options);
+        let available = requirements_with_warnings(&self.layout, &options, |_| {});
         let current = self
             .collection
             .as_ref()
@@ -1224,7 +1396,10 @@ impl App {
             .collect();
         ensure!(
             !candidates.is_empty(),
-            "There are no exercises for this setup"
+            tr!(
+                "There are no exercises for this setup",
+                "Não há exercícios para esta configuração"
+            )
         );
         let needed: BTreeSet<_> = available
             .iter()
@@ -1257,7 +1432,19 @@ impl App {
                 .max_by(|left, right| left.2.total_cmp(&right.2))
                 .unwrap()
         };
-        let trial = Trial::new(&self.layout, chosen.0, chosen.1, rand::random());
+        let seed = rand::random();
+        let trial = if chosen.0.task == Task::Edit {
+            let languages = self.typing_languages(&options);
+            let previous_edits = if self.practice {
+                self.level_round
+            } else {
+                chosen.1.usable
+            };
+            let language = languages[previous_edits % languages.len()];
+            Trial::with_edit_language(&self.layout, chosen.0, chosen.1, seed, language)
+        } else {
+            Trial::new(&self.layout, chosen.0, chosen.1, seed)
+        };
         self.previous = Some(trial.condition.task);
         self.level_round += 1;
         self.last_input = Method::Any;
@@ -1297,20 +1484,35 @@ impl App {
             EDIT,
             ES_LEFT as u32 | ES_MULTILINE as u32 | ES_AUTOVSCROLL as u32,
         )?;
-        self.submit = child(parent, "BUTTON", "Submit", SUBMIT, BS_DEFPUSHBUTTON as u32)?;
         self.edit_font = paint::font(display.dpi, 20, 400);
-        for handle in [self.edit, self.submit] {
-            win::send(handle, WM_SETFONT, self.edit_font as usize, 1);
+        if round.task() == Task::Edit {
+            ensure!(
+                unsafe { SetWindowSubclass(self.edit, Some(keyboard_only_editor), 0, 0) } != 0,
+                tr!(
+                    "Could not set up keyboard-only editing",
+                    "Não foi possível ativar a edição por teclado"
+                )
+            );
+        } else {
+            self.submit = child(
+                parent,
+                "BUTTON",
+                tr!("Submit", "Enviar"),
+                SUBMIT,
+                BS_DEFPUSHBUTTON as u32,
+            )?;
+            win::send(self.submit, WM_SETFONT, self.edit_font as usize, 1);
+            move_child(self.submit, x, y + d(227), d(124), d(42));
         }
+        win::send(self.edit, WM_SETFONT, self.edit_font as usize, 1);
         win::send(self.edit, EM_LIMITTEXT, 4096, 0);
         move_child(self.edit, x, y + d(111), panel.width() - d(30), d(98));
-        move_child(self.submit, x, y + d(227), d(124), d(42));
-        win::send(
-            self.edit,
-            EM_SETSEL,
-            round.trial.initial_text.encode_utf16().count(),
-            round.trial.initial_text.encode_utf16().count() as isize,
-        );
+        let caret = if round.task() == Task::Edit {
+            0
+        } else {
+            round.trial.initial_text.encode_utf16().count()
+        };
+        win::send(self.edit, EM_SETSEL, caret, caret as isize);
         if round.task() != Task::FocusAndType {
             unsafe {
                 SetFocus(self.edit);
@@ -1389,7 +1591,10 @@ impl App {
         let directory = self
             .session_dir
             .as_ref()
-            .context("No active session directory")?
+            .context(tr!(
+                "No active session directory",
+                "Não há pasta para a sessão atual"
+            ))?
             .clone();
         let (status, outcome) = round
             .outcome
@@ -1430,12 +1635,18 @@ impl App {
             return Ok(false);
         };
         let result = if blocking {
-            receiver.recv().context("The save worker stopped")?
+            receiver.recv().context(tr!(
+                "The save worker stopped",
+                "O processo de salvamento foi interrompido"
+            ))?
         } else {
             match receiver.try_recv() {
                 Ok(result) => result,
                 Err(TryRecvError::Empty) => return Ok(false),
-                Err(TryRecvError::Disconnected) => Err(anyhow::anyhow!("The save worker stopped")),
+                Err(TryRecvError::Disconnected) => Err(anyhow::anyhow!(tr!(
+                    "The save worker stopped",
+                    "O processo de salvamento foi interrompido"
+                ))),
             }
         };
         job.result = None;
@@ -1471,9 +1682,21 @@ impl App {
             }
         }
         self.note = match reason {
-            "focus_lost" => "Paused when focus changed. Resume when you are ready.".into(),
-            "display_changed" => "The display setup changed. Previous progress is saved.".into(),
-            _ => "Paused. Completed rounds are saved.".into(),
+            "focus_lost" => tr!(
+                "Paused when focus changed. Resume when you are ready.",
+                "A coleta pausou porque a janela perdeu o foco. Retome quando quiser."
+            )
+            .into(),
+            "display_changed" => tr!(
+                "The display setup changed. Previous progress is saved.",
+                "A configuração de telas mudou. O progresso foi salvo."
+            )
+            .into(),
+            _ => tr!(
+                "Paused. Completed rounds are saved.",
+                "Coleta pausada. As rodadas concluídas foram salvas."
+            )
+            .into(),
         };
     }
 
@@ -1513,16 +1736,20 @@ impl App {
             match self.settle_job(true) {
                 Ok(true) => break,
                 state => {
-                    let details = state
-                        .err()
-                        .map_or("A round still needs to be saved".into(), |error| {
-                            format!("{error:#}")
-                        });
+                    let details = state.err().map_or(
+                        tr!(
+                            "A round still needs to be saved",
+                            "Ainda há uma rodada para salvar"
+                        )
+                        .into(),
+                        |error| format!("{error:#}"),
+                    );
                     if dialog(
                         self.main,
-                        "Save progress",
-                        &format!(
-                            "{details}\n\nRetry saving the last round? Cancel returns to the collection."
+                        tr!("Save progress", "Salvar progresso"),
+                        &trf!(
+                            "{details}\n\nRetry saving the last round? Cancel returns to the collection.",
+                            "{details}\n\nTentar salvar a última rodada novamente? Cancele para voltar à coleção."
                         ),
                         MB_RETRYCANCEL | MB_ICONWARNING,
                     ) != IDRETRY
@@ -1552,6 +1779,7 @@ impl App {
 
     fn tick(&mut self) -> Result<()> {
         self.poll_model_training();
+        self.poll_keyboard_test()?;
         if self.topology_dirty && !self.screens.is_empty() {
             let current = win::enumerate()?;
             if self.layout.same_capture_layout(&current.layout) {
@@ -1563,7 +1791,7 @@ impl App {
         }
         let at = self.clock.now();
         if let Some(round) = &mut self.active {
-            if round.phase == Phase::Home && self.playback.is_none() {
+            if round.awaiting_home() && self.playback.is_none() {
                 round.update_cursor(at, win::cursor(), &self.layout);
             }
             let mut redraw = round.tick(at, &self.layout);
@@ -1572,7 +1800,10 @@ impl App {
                     .trainer
                     .as_ref()
                     .and_then(|trainer| trainer.profile.as_ref())
-                    .context("Training profile unavailable")?;
+                    .context(tr!(
+                        "Training profile unavailable",
+                        "Perfil de treino indisponível"
+                    ))?;
                 redraw |= playback.player.tick(profile, round, &self.layout, at)?;
             }
             let editor = round.phase == Phase::RenderCue && round.task().typing();
@@ -1594,7 +1825,10 @@ impl App {
                 Ok(true) => {}
                 Ok(false) => return Ok(()),
                 Err(error) => {
-                    self.note = format!("Save failed. {error:#}");
+                    self.note = trf!(
+                        "Save failed. {error:#}",
+                        "Não foi possível salvar. {error:#}"
+                    );
                     self.close_screens();
                     return Ok(());
                 }
@@ -1608,9 +1842,13 @@ impl App {
                 self.finish_model_validation()?;
                 if self.note.is_empty() {
                     self.note = if self.practice {
-                        "Practice complete.".into()
+                        tr!("Practice complete.", "Prática concluída.").into()
                     } else {
-                        "Level complete. Your rounds are saved.".into()
+                        tr!(
+                            "Level complete. Your rounds are saved.",
+                            "Nível concluído. Suas rodadas foram salvas."
+                        )
+                        .into()
                     };
                 }
                 self.close_screens();
@@ -1622,7 +1860,8 @@ impl App {
             self.topology_dirty = false;
             let current = win::enumerate()?;
             let layout_key = current.layout.key();
-            if layout_key != self.layout_key {
+            let previous_options = (layout_key == self.layout_key).then(|| self.selected_options());
+            if previous_options.is_none() {
                 self.session_dir = None;
             }
             self.layout = current.layout;
@@ -1631,7 +1870,7 @@ impl App {
             if self.windowed_bounds.is_some() && unsafe { GetForegroundWindow() } == self.main {
                 self.set_dashboard_frame(self.dashboard_monitor()?, true)?;
             }
-            let options = self.selected_options();
+            let options = previous_options.unwrap_or_else(|| self.saved_options());
             self.populate_displays(&options);
             self.refresh_selector();
         }
@@ -1639,12 +1878,13 @@ impl App {
     }
 
     fn command(&mut self, id: usize, detail: usize) -> Result<()> {
-        if (TASK_GROUPS..TASK_GROUPS + GROUP_LABELS.len()).contains(&id) {
+        if (TASK_GROUPS..TASK_GROUPS + TASK_GROUP_COUNT).contains(&id) {
             self.select_group(id - TASK_GROUPS);
             return Ok(());
         }
         match id {
             COLLECTION if detail == CBN_SELCHANGE as usize => self.pick_collection()?,
+            APP_LANGUAGE if detail == CBN_SELCHANGE as usize => self.change_language()?,
             SETUP | DISPLAYS | TASKS => self.refresh_selector(),
             START => self.start(false)?,
             PRACTICE => self.start(true)?,
@@ -1684,7 +1924,11 @@ impl App {
                     "JSON Lines",
                 )? {
                     self.collection.as_ref().unwrap().export(&path)?;
-                    self.note = "Exported the collection as JSON Lines.".into();
+                    self.note = tr!(
+                        "Exported the collection as JSON Lines.",
+                        "Coleção exportada como JSON Lines."
+                    )
+                    .into();
                     self.invalidate(self.main);
                 }
             }
@@ -1692,8 +1936,11 @@ impl App {
                 let name = &self.collection.as_ref().unwrap().manifest.name;
                 if dialog(
                     self.main,
-                    "Delete collection",
-                    &format!("Permanently delete {name} and its recorded trials?"),
+                    tr!("Delete collection", "Excluir coleção"),
+                    &trf!(
+                        "Permanently delete {name} and its recorded trials?",
+                        "Excluir permanentemente {name} e as rodadas registradas?"
+                    ),
                     MB_YESNO | MB_ICONWARNING | MB_DEFBUTTON2,
                 ) == IDYES
                 {
@@ -1859,14 +2106,19 @@ impl App {
 
     fn paint_dashboard(&self) {
         let display_status = if let [display] = self.layout.displays.as_slice() {
-            format!(
+            trf!(
                 "Single display · {}×{} · {}%",
+                "Uma tela · {}×{} · {}%",
                 display.bounds.width(),
                 display.bounds.height(),
                 (display.dpi * 100 + 48) / 96
             )
         } else {
-            format!("{} active displays", self.layout.displays.len())
+            trf!(
+                "{} active displays",
+                "{} telas ativas",
+                self.layout.displays.len()
+            )
         };
         let trainer = self.trainer.as_ref();
         paint::draw(self.main, self.dash_dpi, |canvas| {
@@ -1881,7 +2133,9 @@ impl App {
             match self.page {
                 Page::Collect => self.paint_collection(canvas, frame),
                 Page::Train => paint::training(canvas, frame, trainer, self.profile_device()),
-                Page::Inference => paint::inference(canvas, frame, trainer, &self.layout),
+                Page::Inference => {
+                    paint::inference(canvas, frame, trainer, &self.layout, self.profile_device())
+                }
             }
         });
     }
@@ -1894,24 +2148,36 @@ impl App {
             .displays
             .get(&self.layout_key)
             .map_or(self.layout.displays.len(), BTreeSet::len);
-        let display_summary = format!(
+        let display_summary = trf!(
             "{selected} of {} displays selected\n{} saved rounds in this collection",
+            "{selected} de {} telas selecionadas\n{} rodadas salvas nesta coleção",
             self.layout.displays.len(),
             self.total_usable()
         );
         let headline = if ready {
-            "You have enough samples for initial calibration. You can stop now.".into()
+            tr!(
+                "You have enough samples for initial calibration. You can stop now.",
+                "Já há amostras suficientes para a calibração inicial."
+            )
+            .into()
         } else if !options.setup.accepts(self.layout.mode()) {
-            format!(
+            trf!(
                 "Switch Windows to {} to resume",
-                options.setup.label().to_lowercase()
+                "Altere a configuração do Windows para {} e retome a coleta",
+                setup_label(options.setup).to_lowercase()
             )
         } else if progress.ready {
-            "This display setup is ready".into()
+            tr!(
+                "This display setup is ready",
+                "Esta configuração está pronta"
+            )
+            .into()
         } else {
-            format!(
+            trf!(
                 "{} / {} target rounds on this layout",
-                progress.current, progress.target
+                "{} / {} rodadas nesta configuração",
+                progress.current,
+                progress.target
             )
         };
         let mut details: Vec<_> = progress
@@ -1925,17 +2191,18 @@ impl App {
         if options.setup == Setup::Both {
             details.insert(
                 0,
-                format!(
+                trf!(
                     "Single {} · Multi {}",
+                    "Uma tela · {}   |   Várias telas · {}",
                     if self.completed_setup(Setup::Single, &options) {
-                        "ready"
+                        tr!("ready", "concluído")
                     } else {
-                        "collecting"
+                        tr!("collecting", "em coleta")
                     },
                     if self.completed_setup(Setup::Multi, &options) {
-                        "ready"
+                        tr!("ready", "concluído")
                     } else {
-                        "collecting"
+                        tr!("collecting", "em coleta")
                     }
                 ),
             );
@@ -1947,7 +2214,12 @@ impl App {
             details.insert(0, self.note.clone());
         }
         let details = details.join("   ·   ");
-        let level = format!("Level {} · {}", self.level(), level_name(self.level()));
+        let level = trf!(
+            "Level {} · {}",
+            "Nível {} · {}",
+            self.level(),
+            level_label(self.level())
+        );
         paint::collection(
             canvas,
             frame,
@@ -1964,35 +2236,21 @@ impl App {
         );
     }
 
-    fn paint_control(&self, item: &DRAWITEMSTRUCT) {
-        if item.CtlType == ODT_LISTBOX {
-            paint::list_row(item, self.dash_dpi);
-            return;
-        }
-        let style = match item.CtlID as usize {
-            NAV_COLLECT => paint::ButtonStyle::Navigation(self.page == Page::Collect),
-            NAV_TRAIN => paint::ButtonStyle::Navigation(self.page == Page::Train),
-            NAV_INFERENCE => paint::ButtonStyle::Navigation(self.page == Page::Inference),
-            START | TRAIN_MODEL | VALIDATE_MODEL => paint::ButtonStyle::Primary,
-            EXIT => paint::ButtonStyle::Rail,
-            id if (TASK_GROUPS..TASK_GROUPS + GROUP_LABELS.len()).contains(&id) => {
-                paint::ButtonStyle::Filter
-            }
-            _ => paint::ButtonStyle::Secondary,
-        };
-        paint::owner_button(item, self.dash_dpi, style);
+    fn refresh_control_paint(&self) {
+        CONTROL_PAINT.set((self.dash_dpi, self.page));
     }
 
     fn paint_screen(&mut self, window: HWND, index: usize) {
         let level = if self.playback.is_some() {
-            "Inference test".into()
+            tr!("Inference test", "Teste de inferência").into()
         } else if self.practice {
-            "Practice".into()
+            tr!("Practice", "Prática").into()
         } else {
-            format!(
+            trf!(
                 "Level {} · {}",
+                "Nível {} · {}",
                 self.active_level,
-                level_name(self.active_level)
+                level_label(self.active_level)
             )
         };
         let Some(round) = self.active.as_mut() else {
@@ -2131,8 +2389,9 @@ fn profile_file_dialog(
         let default = win::wide(filename);
         file[..default.len()].copy_from_slice(&default);
     }
-    let filter = win::wide(&format!(
-        "{label} (*.{extension})\0*.{extension}\0All files (*.*)\0*.*\0"
+    let filter = win::wide(&trf!(
+        "{label} (*.{extension})\0*.{extension}\0All files (*.*)\0*.*\0",
+        "{label} (*.{extension})\0*.{extension}\0Todos os arquivos (*.*)\0*.*\0"
     ));
     let extension = win::wide(extension);
     let initial = win::wide(&root.to_string_lossy());
@@ -2168,6 +2427,22 @@ fn profile_file_dialog(
     Ok(None)
 }
 
+unsafe extern "system" fn keyboard_only_editor(
+    window: HWND,
+    message: u32,
+    wparam: WPARAM,
+    lparam: LPARAM,
+    _: usize,
+    _: usize,
+) -> LRESULT {
+    match message {
+        WM_LBUTTONDOWN | WM_LBUTTONUP | WM_LBUTTONDBLCLK | WM_RBUTTONDOWN | WM_RBUTTONUP
+        | WM_RBUTTONDBLCLK | WM_MBUTTONDOWN | WM_MBUTTONUP | WM_MBUTTONDBLCLK | WM_MOUSEMOVE
+        | WM_POINTERDOWN | WM_POINTERUP | WM_POINTERUPDATE | WM_CONTEXTMENU | WM_PASTE => 0,
+        _ => unsafe { DefSubclassProc(window, message, wparam, lparam) },
+    }
+}
+
 unsafe extern "system" fn window_proc(
     window: HWND,
     message: u32,
@@ -2186,11 +2461,28 @@ unsafe extern "system" fn window_proc(
     }
     if message == WM_DRAWITEM && kind == 1 && lparam != 0 {
         let item = unsafe { &*(lparam as *const DRAWITEMSTRUCT) };
-        if (item.CtlType == ODT_BUTTON
-            || item.CtlType == ODT_LISTBOX && matches!(item.CtlID as usize, TASKS | DISPLAYS))
-            && with_app(|app| app.paint_control(item)).is_some()
-        {
-            return 1;
+        let (dpi, page) = CONTROL_PAINT.get();
+        match (item.CtlType, item.CtlID as usize) {
+            (ODT_LISTBOX, TASKS | DISPLAYS) => {
+                paint::list_row(item, dpi);
+                return 1;
+            }
+            (ODT_BUTTON, id) => {
+                let style = match id {
+                    NAV_COLLECT => paint::ButtonStyle::Navigation(page == Page::Collect),
+                    NAV_TRAIN => paint::ButtonStyle::Navigation(page == Page::Train),
+                    NAV_INFERENCE => paint::ButtonStyle::Navigation(page == Page::Inference),
+                    START | TRAIN_MODEL | VALIDATE_MODEL => paint::ButtonStyle::Primary,
+                    EXIT => paint::ButtonStyle::Rail,
+                    id if (TASK_GROUPS..TASK_GROUPS + TASK_GROUP_COUNT).contains(&id) => {
+                        paint::ButtonStyle::Filter
+                    }
+                    _ => paint::ButtonStyle::Secondary,
+                };
+                paint::owner_button(item, dpi, style);
+                return 1;
+            }
+            _ => {}
         }
     }
     let handled = with_app(|app| -> Result<bool> {

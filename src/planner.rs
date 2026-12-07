@@ -12,7 +12,8 @@ use serde::{Deserialize, Serialize};
 use std::collections::VecDeque;
 
 mod typing;
-pub use typing::{KeyboardLayout, MistakeCharacters, TypingLanguage};
+pub use crate::model::TypingLanguage;
+pub use typing::{KeyboardLayout, MistakeCharacters};
 
 pub const GENERATOR_VERSION: u32 = 2;
 

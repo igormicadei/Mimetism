@@ -261,6 +261,96 @@ impl Layout {
 }
 
 #[cfg_attr(feature = "mcp", derive(schemars::JsonSchema))]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub enum TypingLanguage {
+    #[serde(rename = "en")]
+    English,
+    #[serde(rename = "pt-BR")]
+    BrazilianPortuguese,
+    #[serde(rename = "fr")]
+    French,
+}
+
+impl TypingLanguage {
+    pub const ALL: [Self; 3] = [Self::English, Self::BrazilianPortuguese, Self::French];
+
+    pub fn copy_task(self) -> Task {
+        match self {
+            Self::English => Task::CopyEnglish,
+            Self::BrazilianPortuguese => Task::CopyPortuguese,
+            Self::French => Task::CopyFrench,
+        }
+    }
+
+    pub fn sentences(self) -> &'static [&'static str] {
+        match self {
+            Self::English => ENGLISH,
+            Self::BrazilianPortuguese => PORTUGUESE,
+            Self::French => FRENCH,
+        }
+    }
+
+    fn corrections(self) -> &'static [(&'static str, &'static str)] {
+        match self {
+            Self::English => &[
+                (
+                    "The receipt is inside the envelope.",
+                    "The reciept is inside the envelope.",
+                ),
+                (
+                    "Please bring a jacket and an umbrella.",
+                    "Please bring a jaket and an umbrella.",
+                ),
+                (
+                    "I left your keys beside the book.",
+                    "I left your keys besides the book.",
+                ),
+                (
+                    "We took the train home after dinner.",
+                    "We took the train home aftre dinner.",
+                ),
+            ],
+            Self::BrazilianPortuguese => &[
+                (
+                    "O ônibus passa às oito horas.",
+                    "O onibus passa às oito horas.",
+                ),
+                (
+                    "Comprei pão e queijo para o café.",
+                    "Comprei pão e quejo para o café.",
+                ),
+                (
+                    "A próxima reunião será na quarta-feira.",
+                    "A próxima reunião será na qaurta-feira.",
+                ),
+                (
+                    "Deixei as chaves na mesa da cozinha às seis.",
+                    "Deixei as chaves na mesa da cosinha às seis.",
+                ),
+            ],
+            Self::French => &[
+                (
+                    "Les clés sont dans le tiroir.",
+                    "Les cles sont dans le tiroir.",
+                ),
+                (
+                    "J'ai acheté du pain à la boulangerie.",
+                    "J'ai acheté du pain à la boulangrie.",
+                ),
+                (
+                    "Nous prendrons le train demain matin.",
+                    "Nous prendrons le train deamin matin.",
+                ),
+                (
+                    "Le spectacle commence à vingt heures.",
+                    "Le spectacle comence à vingt heures.",
+                ),
+            ],
+        }
+    }
+}
+
+#[cfg_attr(feature = "mcp", derive(schemars::JsonSchema))]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Setup {
@@ -296,6 +386,7 @@ pub enum Task {
     ScrollHorizontal,
     CopyEnglish,
     CopyPortuguese,
+    CopyFrench,
     Edit,
     Tap,
     DoubleTap,
@@ -317,7 +408,7 @@ pub enum Task {
 }
 
 impl Task {
-    pub const ALL: [Self; 27] = [
+    pub const ALL: [Self; 28] = [
         Self::Point,
         Self::Read,
         Self::Double,
@@ -327,6 +418,7 @@ impl Task {
         Self::ScrollHorizontal,
         Self::CopyEnglish,
         Self::CopyPortuguese,
+        Self::CopyFrench,
         Self::Edit,
         Self::Tap,
         Self::DoubleTap,
@@ -357,7 +449,8 @@ impl Task {
             Self::ScrollVertical => "Vertical wheel",
             Self::ScrollHorizontal => "Horizontal wheel",
             Self::CopyEnglish => "Copy English",
-            Self::CopyPortuguese => "Copy Portuguese",
+            Self::CopyPortuguese => "Copy Brazilian Portuguese",
+            Self::CopyFrench => "Copy French",
             Self::Edit => "Correct a sentence",
             Self::Tap => "Tap",
             Self::DoubleTap => "Double-tap",
@@ -388,7 +481,7 @@ impl Task {
             Self::Drag | Self::TouchDrag => "Drag the tile to the outlined drop zone.",
             Self::ScrollVertical => "Use the vertical wheel to find the named row, then select it.",
             Self::ScrollHorizontal => "Use the horizontal wheel or tilt to find the named tile.",
-            Self::CopyEnglish | Self::CopyPortuguese => {
+            Self::CopyEnglish | Self::CopyPortuguese | Self::CopyFrench => {
                 "Copy the sentence at your usual pace, then submit it."
             }
             Self::Edit => "Edit the sentence in the field to match the prompt, then submit it.",
@@ -430,7 +523,11 @@ impl Task {
     pub fn typing(self) -> bool {
         matches!(
             self,
-            Self::CopyEnglish | Self::CopyPortuguese | Self::Edit | Self::FocusAndType
+            Self::CopyEnglish
+                | Self::CopyPortuguese
+                | Self::CopyFrench
+                | Self::Edit
+                | Self::FocusAndType
         )
     }
     pub fn needs_home(self) -> bool {
@@ -472,7 +569,7 @@ impl Task {
             Self::Read => 12,
             Self::Drag | Self::ScrollVertical | Self::ScrollHorizontal => 20,
             Self::Double | Self::Hold => 8,
-            Self::CopyEnglish | Self::CopyPortuguese => 22,
+            Self::CopyEnglish | Self::CopyPortuguese | Self::CopyFrench => 22,
             Self::Edit => 8,
             Self::Tap => 30,
             Self::DoubleTap => 6,
@@ -508,9 +605,33 @@ pub struct Requirement {
     pub zones: bool,
 }
 
+#[derive(Debug, Clone, Copy)]
+pub enum RequirementWarning {
+    IncompatibleDisplay(Task),
+    NoSharedRoute { from: usize, to: usize },
+}
+
 pub fn requirements(layout: &Layout, options: &Options) -> (Vec<Requirement>, Vec<String>) {
-    let mut required = Vec::new();
     let mut unavailable = Vec::new();
+    let required = requirements_with_warnings(layout, options, |warning| {
+        unavailable.push(match warning {
+            RequirementWarning::IncompatibleDisplay(task) => {
+                format!("{} needs a compatible display", task.label())
+            }
+            RequirementWarning::NoSharedRoute { from, to } => {
+                format!("Display {} → {} has no shared route", from + 1, to + 1)
+            }
+        });
+    });
+    (required, unavailable)
+}
+
+pub fn requirements_with_warnings(
+    layout: &Layout,
+    options: &Options,
+    mut warn: impl FnMut(RequirementWarning),
+) -> Vec<Requirement> {
+    let mut required = Vec::new();
     let selection = options.displays.get(&layout.key());
     let active: Vec<_> = layout
         .displays
@@ -547,7 +668,7 @@ pub fn requirements(layout: &Layout, options: &Options) -> (Vec<Requirement>, Ve
                 });
             }
             if !available {
-                unavailable.push(format!("{} needs a compatible display", task.label()));
+                warn(RequirementWarning::IncompatibleDisplay(task));
             }
             if matches!(task, Task::Point | Task::Drag) && active.len() > 1 {
                 for &from in &active {
@@ -557,11 +678,7 @@ pub fn requirements(layout: &Layout, options: &Options) -> (Vec<Requirement>, Ve
                         }
                         if !layout.reachable(from, to) {
                             if task == Task::Point {
-                                unavailable.push(format!(
-                                    "Display {} → {} has no shared route",
-                                    from + 1,
-                                    to + 1
-                                ));
+                                warn(RequirementWarning::NoSharedRoute { from, to });
                             }
                             continue;
                         }
@@ -593,7 +710,7 @@ pub fn requirements(layout: &Layout, options: &Options) -> (Vec<Requirement>, Ve
             });
         }
     }
-    (required, unavailable)
+    required
 }
 
 #[derive(Debug, Clone, Default)]
@@ -694,6 +811,20 @@ const PORTUGUESE: &[&str] = &[
     "A exposição começa no mês que vem.",
     "João comprou açúcar, limão e hortelã.",
 ];
+const FRENCH: &[&str] = &[
+    "Le café est prêt depuis huit heures.",
+    "Nous avons rendez-vous à la gare à 9 h 30.",
+    "La fillette a trouvé un crayon bleu.",
+    "Où as-tu mis les clés de la maison ?",
+    "Le garçon a acheté des pommes et du pain.",
+    "L'exposition ouvre mercredi prochain.",
+    "Après la pluie, l'air était plus frais.",
+    "Il reste douze places pour le concert.",
+    "Ma sœur prépare le dîner ce soir.",
+    "Pourriez-vous fermer la fenêtre ?",
+    "Écris ton adresse au dos de l'enveloppe.",
+    "Les pêcheurs sont rentrés avant l'orage.",
+];
 pub const MENU_ITEMS: &[&str] = &[
     "Apricot",
     "Banana",
@@ -714,6 +845,16 @@ pub const MENU_ITEMS: &[&str] = &[
 
 impl Trial {
     pub fn new(layout: &Layout, condition: Condition, counts: &Counts, seed: u64) -> Self {
+        Self::with_edit_language(layout, condition, counts, seed, TypingLanguage::English)
+    }
+
+    pub fn with_edit_language(
+        layout: &Layout,
+        condition: Condition,
+        counts: &Counts,
+        seed: u64,
+        edit_language: TypingLanguage,
+    ) -> Self {
         let mut rng = SmallRng::seed_from_u64(seed);
         let home = &layout.displays[condition.from];
         let display = &layout.displays[condition.to];
@@ -821,26 +962,28 @@ impl Trial {
         } else {
             Rect::centered(center, size, size)
         };
-        let prompt = match task {
-            Task::CopyEnglish | Task::Edit | Task::FocusAndType => {
-                ENGLISH[rng.random_range(0..ENGLISH.len())].to_string()
+        let (prompt, initial_text) = match task {
+            Task::CopyEnglish | Task::FocusAndType => {
+                (ENGLISH[rng.random_range(0..ENGLISH.len())], "")
             }
-            Task::CopyPortuguese => PORTUGUESE[rng.random_range(0..PORTUGUESE.len())].to_string(),
+            Task::CopyPortuguese => (PORTUGUESE[rng.random_range(0..PORTUGUESE.len())], ""),
+            Task::CopyFrench => (FRENCH[rng.random_range(0..FRENCH.len())], ""),
+            Task::Edit => {
+                let examples = edit_language.corrections();
+                examples[rng.random_range(0..examples.len())]
+            }
             Task::Dropdown | Task::ScrollHorizontal | Task::ScrollVertical => {
-                MENU_ITEMS[rng.random_range(6..MENU_ITEMS.len())].to_string()
+                (MENU_ITEMS[rng.random_range(6..MENU_ITEMS.len())], "")
             }
-            Task::Read => [
-                "The harbor light is green.",
-                "The parcel is ready to collect.",
-                "The next train leaves at 8:20.",
-            ][variant % 3]
-                .to_string(),
-            _ => String::new(),
-        };
-        let initial_text = if task == Task::Edit {
-            prompt.replacen(' ', " teh ", 1)
-        } else {
-            String::new()
+            Task::Read => (
+                [
+                    "The harbor light is green.",
+                    "The parcel is ready to collect.",
+                    "The next train leaves at 8:20.",
+                ][variant % 3],
+                "",
+            ),
+            _ => ("", ""),
         };
         Self {
             seed,
@@ -856,8 +999,8 @@ impl Trial {
             lead_us: rng.random_range(450_000..1_050_000),
             hold_us: rng.random_range(650_000..1_350_000),
             follow_us: rng.random_range(650_000..1_300_000),
-            prompt,
-            initial_text,
+            prompt: prompt.into(),
+            initial_text: initial_text.into(),
             requested_scale: scale,
             requested_rotation: rotation,
         }
